@@ -442,3 +442,39 @@ for chunk_np in audio_stream:
 | 500ms | 8000 | Lower CPU, higher detection latency |
 
 With MFCC extractor and 250ms chunks, per-chunk latency is well under 1ms on any hardware including RPi Zero.
+
+---
+
+## Deploy in OpenVoiceOS (OVOS)
+
+A trained wakeforge model runs in OVOS via the companion plugin
+[`ovos-ww-plugin-wakeforge`](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge),
+a thin `HotWordEngine` over the same ONNX runtime used above (no PyTorch).
+
+```bash
+pip install ovos-ww-plugin-wakeforge
+wakeforge-quickstart "hey jarvis" ./hey_jarvis
+# → ./hey_jarvis/best_f1_featurizer.onnx  +  ./hey_jarvis/best_f1.onnx
+```
+
+Point a hotword at the two ONNX files in `mycroft.conf` (`featurizer` + `model`
+accept local paths or HTTP URLs):
+
+```json
+{
+  "listener": {"wake_word": "hey_jarvis"},
+  "hotwords": {
+    "hey_jarvis": {
+      "module": "ovos-ww-plugin-wakeforge",
+      "listen": true,
+      "featurizer": "~/hey_jarvis/best_f1_featurizer.onnx",
+      "model": "~/hey_jarvis/best_f1.onnx",
+      "threshold": 0.5
+    }
+  }
+}
+```
+
+Set `"streaming": true` for a GRU streaming head. Smoothing (`smoothing`,
+`patience`, `debounce_sec`) maps directly to `PredictionSmoother`. See the plugin
+README for the full config table.
