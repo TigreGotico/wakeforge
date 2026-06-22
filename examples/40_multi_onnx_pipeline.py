@@ -17,9 +17,9 @@ import os
 from pathlib import Path
 import torch
 
-from ww_trainer.feats import MfccExtractor, SileroVadWrapper
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.feats import MfccExtractor, SileroVadWrapper
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.inference import OnnxWakeWordInferencer
 
 def main() -> None:
     print("=== Multi-ONNX production Pipeline (No PyTorch for Inference) ===")

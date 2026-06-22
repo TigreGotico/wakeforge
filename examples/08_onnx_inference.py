@@ -14,8 +14,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead
 
 
 def main() -> None:
@@ -38,7 +38,7 @@ def main() -> None:
     # ========================================================
     # STEP 2: Inference (numpy + onnxruntime ONLY — no torch!)
     # ========================================================
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
 
     inferencer = OnnxWakeWordInferencer(
         extractor_path=ext_path,

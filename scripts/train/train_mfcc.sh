@@ -4,11 +4,11 @@ WW="hey_mycroft"
 ARCH="gru" # ffn / cnn
 
 
-python ww_trainer/trainer.py \
+python wakeforge/trainer.py \
   --wake-word $WW \
   --metadata /run/media/miro/endeavouros/ww/$WW/train/metadata.csv \
   --test-metadata /run/media/miro/endeavouros/ww/$WW/test/metadata.csv \
-  --featurizer /home/miro/PycharmProjects/ww-trainer/scripts/distillhubert_int8.onnx \
+  --featurizer /home/miro/PycharmProjects/wakeforge/scripts/distillhubert_int8.onnx \
   --export-onnx \
   --feature-dim 768 \
   --epochs 50 \

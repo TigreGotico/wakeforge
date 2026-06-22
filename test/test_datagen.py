@@ -1,4 +1,4 @@
-"""Tests for ww_trainer.datagen — synthetic data pipeline."""
+"""Tests for wakeforge.datagen — synthetic data pipeline."""
 
 import csv
 import tempfile
@@ -10,7 +10,7 @@ import pytest
 import torch
 import torchaudio
 
-from ww_trainer.datagen import (
+from wakeforge.datagen import (
     DatagenConfig,
     DatagenResult,
     GraphemeAugmenter,
@@ -36,7 +36,7 @@ def _make_wav(path: Path, sr: int = 16000, duration: float = 0.5) -> Path:
     n_samples = int(sr * duration)
     wav = torch.randn(1, n_samples) * 0.5
     path.parent.mkdir(parents=True, exist_ok=True)
-    from ww_trainer.dataset import _save_audio
+    from wakeforge.dataset import _save_audio
     _save_audio(str(path), wav, sr)
     return path
 
@@ -106,7 +106,7 @@ class TestMetadataCSV:
 
 class TestPreprocessAudio:
     def test_creates_16khz_mono(self, tmp_path: Path) -> None:
-        from ww_trainer.dataset import _load_audio
+        from wakeforge.dataset import _load_audio
         src = _make_wav(tmp_path / "src.wav", sr=22050)
         dst = tmp_path / "out" / "dst.wav"
         ok = preprocess_audio(src, dst, sr=16000, vad_trim=False)
@@ -165,7 +165,7 @@ class TestCollectTTSPluginsMocked:
     def test_discovers_plugins(self) -> None:
         """Mock find_tts_plugins to verify OPM discovery."""
         import sys
-        from ww_trainer.datagen import _collect_tts_plugins
+        from wakeforge.datagen import _collect_tts_plugins
 
         fake_cls = MagicMock()
         fake_instance = MagicMock()
@@ -187,7 +187,7 @@ class TestCollectTTSPluginsMocked:
 
 
 class TestSynthesizeNoTTS:
-    @patch("ww_trainer.datagen._collect_tts_plugins", side_effect=RuntimeError("No TTS plugins installed"))
+    @patch("wakeforge.datagen._collect_tts_plugins", side_effect=RuntimeError("No TTS plugins installed"))
     def test_raises_runtime_error(self, _mock: MagicMock, tmp_path: Path) -> None:
         with pytest.raises(RuntimeError, match="No TTS plugins"):
             synthesize_positives("hey_test", tmp_path / "pos", n=5)
@@ -300,7 +300,7 @@ class TestDatagenResultSuggestedCommand:
 # ---------------------------------------------------------------------------
 
 class TestPipelineMockedEndToEnd:
-    @patch("ww_trainer.datagen.download_hf_audio_dataset")
+    @patch("wakeforge.datagen.download_hf_audio_dataset")
     def test_known_wakeword_pipeline(
         self, mock_download: MagicMock, tmp_path: Path
     ) -> None:

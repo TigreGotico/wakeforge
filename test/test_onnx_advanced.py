@@ -6,13 +6,13 @@ from pathlib import Path
 import onnx
 import onnxruntime as ort
 
-from ww_trainer.utils import embed_onnx_metadata
-from ww_trainer.feats import (
+from wakeforge.utils import embed_onnx_metadata
+from wakeforge.feats import (
     MfccExtractor,
     MarkovTransitionExtractor,
     HMMStateExtractor,
 )
-from ww_trainer.model import FfnClassifierHead
+from wakeforge.model import FfnClassifierHead
 def test_markov_boundary_training():
     base = MfccExtractor(n_mfcc=13, sr=16000)
     # Use order 2, n_codes 4
@@ -97,7 +97,7 @@ def test_multi_onnx_inferencer(tmp_path):
     onnx.save(model_head, head_path)
     
     # 4. Test Inferencer
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
     inferencer = OnnxWakeWordInferencer(
         extractor_path=base_path,
         head_path=head_path,

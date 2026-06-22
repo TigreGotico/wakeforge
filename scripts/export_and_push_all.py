@@ -15,7 +15,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ww_trainer.feats import (
+from wakeforge.feats import (
     MfccExtractor,
     FilterbankExtractor,
     DeltaExtractor,
@@ -229,10 +229,10 @@ features = sess.run(None, {{"input_values": audio}})[0]
 print(features.shape)
 ```
 
-## With ww_trainer
+## With wakeforge
 
 ```python
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 model = OnnxWakeWordInferencer("{slug}.onnx", "best_f1.onnx")
 score = model.infer(wav_float32_array)  # float in [0, 1]
 ```

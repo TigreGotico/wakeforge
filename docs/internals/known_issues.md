@@ -6,7 +6,7 @@ Open issues and known limitations. Evidence-based, with `file:line` citations.
 
 ## STFT parity (Low)
 
-**File:** `ww_trainer/feats.py:317`
+**File:** `wakeforge/feats.py:317`
 
 `torch.stft` in MFCC and Filterbank extractors produces slightly different
 results in the exported ONNX graph vs. native PyTorch — internal FFT windowing
@@ -19,14 +19,14 @@ and floating-point optimisations in ONNX Runtime differ by ~`1e-4`. Use
 
 **File:** `test/conftest.py:6`
 
-`uv run pytest --cov=ww_trainer` raises
+`uv run pytest --cov=wakeforge` raises
 `ImportError: cannot load module more than once per process` from
 `numpy._core`. Known CPython 3.13 + numpy + coverage interaction when
 coverage instruments the numpy C extension at import time.
 
 Workarounds:
 - `uv run pytest test/` (no `--cov`)
-- `uv run pytest test/ --cov=ww_trainer --no-cov-on-fail`
+- `uv run pytest test/ --cov=wakeforge --no-cov-on-fail`
 - Python 3.11 / 3.12 for coverage runs.
 
 ---
@@ -68,6 +68,6 @@ on GPU.
 
 ## Reporting new issues
 
-GitHub Issues: <https://github.com/TigreGotico/ww-trainer/issues>. Include
+GitHub Issues: <https://github.com/TigreGotico/wakeforge/issues>. Include
 your `pyproject.toml` extras, Python and torch versions, and a minimal
 repro script.

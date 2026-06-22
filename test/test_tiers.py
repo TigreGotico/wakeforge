@@ -1,7 +1,7 @@
-"""Tests for ww_trainer/tiers.py — hardware tier presets."""
+"""Tests for wakeforge/tiers.py — hardware tier presets."""
 import pytest
 
-from ww_trainer.tiers import get_tier, list_tiers, HARDWARE_TIERS, TierConfig
+from wakeforge.tiers import get_tier, list_tiers, HARDWARE_TIERS, TierConfig
 
 
 # ---- get_tier ----
@@ -96,8 +96,8 @@ def test_all_tiers_in_dict():
 
 def test_micro_tier_model_instantiation():
     """micro tier (mfcc + ffn) can be instantiated without external deps."""
-    from ww_trainer.feats import MfccExtractor
-    from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+    from wakeforge.feats import MfccExtractor
+    from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
     cfg = get_tier("micro")
     extractor = MfccExtractor(sr=16000, n_mfcc=cfg.n_mfcc)
@@ -108,8 +108,8 @@ def test_micro_tier_model_instantiation():
 
 def test_small_tier_model_instantiation():
     """small tier (mfcc + gru) can be instantiated without external deps."""
-    from ww_trainer.feats import MfccExtractor
-    from ww_trainer.model import GruClassifierHead, BaseWakeModel
+    from wakeforge.feats import MfccExtractor
+    from wakeforge.model import GruClassifierHead, BaseWakeModel
 
     cfg = get_tier("small")
     extractor = MfccExtractor(sr=16000, n_mfcc=cfg.n_mfcc)

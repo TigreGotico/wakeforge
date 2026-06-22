@@ -58,9 +58,9 @@ import tempfile
 import time
 from pathlib import Path
 
-from ww_trainer.env import load_env
+from wakeforge.env import load_env
 load_env()
-from ww_trainer.utils import read_dataset_csv
+from wakeforge.utils import read_dataset_csv
 
 os.environ.setdefault("OMP_NUM_THREADS", "12")
 os.environ.setdefault("MKL_NUM_THREADS", "12")
@@ -204,7 +204,7 @@ def _probe_vc() -> bool:
 
     Returns True if probe passes.
     """
-    from ww_trainer.vc_helpers import load_vc_backend
+    from wakeforge.vc_helpers import load_vc_backend
     import torchaudio
     import torch.nn.functional as F
 
@@ -269,7 +269,7 @@ def _probe_vc() -> bool:
     # Check: embedding similarity between originals and generated
     if csv_wakes:
         try:
-            from ww_trainer.trainer import WakeWordTrainer
+            from wakeforge.trainer import WakeWordTrainer
             _probe_trainer = WakeWordTrainer(
                 arch=args.arch, featurizer="", feature_dim=None,
                 hidden_dim=args.hidden_dim, dropout=0.1, device="cpu",
@@ -344,8 +344,8 @@ if args.probe_only:
 
 
 # ── Training loop over conditions ─────────────────────────────────────────
-from ww_trainer.trainer import WakeWordTrainer
-from ww_trainer.infinite_loop import StoppingGoal, infinite_training_loop
+from wakeforge.trainer import WakeWordTrainer
+from wakeforge.infinite_loop import StoppingGoal, infinite_training_loop
 
 results: list[dict] = []
 
@@ -434,8 +434,8 @@ for cond in conditions:
     n_generated = len(list(vc_out_dir.glob("*.wav"))) if vc_out_dir.exists() else 0
 
     # Reload best checkpoint and re-evaluate for clean final metrics
-    from ww_trainer.evaluation import evaluate_model
-    from ww_trainer.metrics import find_optimal_threshold
+    from wakeforge.evaluation import evaluate_model
+    from wakeforge.metrics import find_optimal_threshold
     import numpy as np
 
     best_ckpt = cond_dir / "best_f1.pt"

@@ -1,6 +1,6 @@
 # Feature Enrichment Wrappers
 
-Wrappers that decorate any `BaseExtractor`, appending extra feature channels without modifying the base extractor. All defined in `ww_trainer/feats.py:1318-1700`.
+Wrappers that decorate any `BaseExtractor`, appending extra feature channels without modifying the base extractor. All defined in `wakeforge/feats.py:1318-1700`.
 
 **Key constraint:** Wrappers cannot be ONNX-exported directly. Export the base extractor separately; enrichment features must be computed at runtime or replicated in a custom ONNX graph.
 
@@ -33,7 +33,7 @@ Time alignment: if VAD frame count differs from base extractor output, linear in
 **When NOT to use:** Pre-trimmed, clean audio where all frames contain speech.
 
 ```python
-from ww_trainer.feats import MfccExtractor, VoiceActivityExtractor
+from wakeforge.feats import MfccExtractor, VoiceActivityExtractor
 
 base = MfccExtractor(n_mfcc=40)
 extractor = VoiceActivityExtractor(base)  # output dim: 44
@@ -56,7 +56,7 @@ Pitch detection uses windowed autocorrelation via FFT (`feats.py:1506-1510`), se
 **When NOT to use:** Single short wake words where pitch carries little discriminative information.
 
 ```python
-from ww_trainer.feats import MfccExtractor, PitchExtractor
+from wakeforge.feats import MfccExtractor, PitchExtractor
 
 base = MfccExtractor(n_mfcc=40)
 extractor = PitchExtractor(base, f0_min=50.0, f0_max=600.0)  # output dim: 43
@@ -71,7 +71,7 @@ Runs two extractors with different hop lengths and concatenates outputs. Coarse 
 **When to use:** Capture both fine temporal detail (short hop) and broad temporal patterns (long hop) simultaneously.
 
 ```python
-from ww_trainer.feats import MfccExtractor, MultiResolutionExtractor
+from wakeforge.feats import MfccExtractor, MultiResolutionExtractor
 
 fine = MfccExtractor(n_mfcc=40, hop_length=160)    # 10ms hop
 coarse = MfccExtractor(n_mfcc=40, hop_length=480)  # 30ms hop
@@ -92,7 +92,7 @@ Appends 2 per-frame SNR features (`feats.py:1665`):
 **When NOT to use:** Clean, controlled environments.
 
 ```python
-from ww_trainer.feats import PNCCExtractor, SNRAwareExtractor
+from wakeforge.feats import PNCCExtractor, SNRAwareExtractor
 
 base = PNCCExtractor(n_pncc=13)
 extractor = SNRAwareExtractor(base, noise_percentile=10.0)  # output dim: 15
@@ -105,7 +105,7 @@ extractor = SNRAwareExtractor(base, noise_percentile=10.0)  # output dim: 15
 Wrappers can be composed. Each adds its features to the previous output.
 
 ```python
-from ww_trainer.feats import MfccExtractor, VoiceActivityExtractor, PitchExtractor, SNRAwareExtractor
+from wakeforge.feats import MfccExtractor, VoiceActivityExtractor, PitchExtractor, SNRAwareExtractor
 
 base = MfccExtractor(n_mfcc=40)                      # 40
 vad = VoiceActivityExtractor(base)                     # 44

@@ -5,9 +5,9 @@ import torch
 import numpy as np
 import onnx
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
-from ww_trainer.utils import embed_onnx_metadata
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.utils import embed_onnx_metadata
 
 
 def test_base_extractor_export_accepts_metadata(tmp_path: str) -> None:

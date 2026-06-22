@@ -10,7 +10,7 @@
 
 Goal: go from typing a phrase like `"hey jarvis"` to a deployable ONNX model in **one command**, on a laptop, in under 10 minutes for a small smoke test.
 
-How it works under the hood — `train_from_wakeword` — `ww_trainer/quickstart.py:231`:
+How it works under the hood — `train_from_wakeword` — `wakeforge/quickstart.py:231`:
 
 1. **Synthesise positives** — TTS produces 1000 utterances of the phrase in varied voices/speeds/pitches.
 2. **Mine negatives** — short common-speech clips that do *not* contain the phrase, optionally adversarial graphemes ("hay janice", "hey jarvi…").
@@ -27,7 +27,7 @@ How it works under the hood — `train_from_wakeword` — `ww_trainer/quickstart
 | You're prototyping a new phrase | You're shipping to production |
 | You're benchmarking the framework | You're sweeping architectures / losses |
 
-`ww_trainer-quickstart` generates a synthetic dataset and trains a wake-word detector in one command.
+`wakeforge-quickstart` generates a synthetic dataset and trains a wake-word detector in one command.
 
 ## Install
 
@@ -44,7 +44,7 @@ uv pip install -e ".[dev,datagen,torchcodec]"
 ## CLI
 
 ```bash
-ww_trainer-quickstart \
+wakeforge-quickstart \
   --wake-word "hey jarvis" \
   --output-dir ./hey_jarvis \
   --tier small \          # default
@@ -65,7 +65,7 @@ All options:
 |------|---------|-------------|
 | `--wake-word` | required | Wake-word phrase |
 | `--output-dir` | required | Root output directory |
-| `--tier` | `small` | Hardware tier (see `ww_trainer-tiers`) |
+| `--tier` | `small` | Hardware tier (see `wakeforge-tiers`) |
 | `--epochs` | `50` | Training epochs |
 | `--batch-size` | `16` | Batch size |
 | `--lr` | `5e-4` | Learning rate |
@@ -82,7 +82,7 @@ All options:
 ## Python API
 
 ```python
-from ww_trainer.quickstart import train_from_wakeword
+from wakeforge.quickstart import train_from_wakeword
 
 result = train_from_wakeword(
     "hey jarvis",
@@ -106,10 +106,10 @@ Production inference always requires **two** ONNX files:
 | `best_f1_featurizer.onnx` | Feature extractor — input: `[B, T]` float32 waveform; output: `[B, T_frames, F]` |
 | `best_f1.onnx` | Classifier head — input: `[B, T_frames, F]`; output: `[B]` logit |
 
-The CLI exports both automatically when `--export-onnx` is on (default). Pass both paths to `OnnxWakeWordInferencer` — `ww_trainer/inference.py:8`:
+The CLI exports both automatically when `--export-onnx` is on (default). Pass both paths to `OnnxWakeWordInferencer` — `wakeforge/inference.py:8`:
 
 ```python
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 
 model = OnnxWakeWordInferencer(
     "hey_jarvis/model/best_f1_featurizer.onnx",
@@ -153,7 +153,7 @@ VC is opt-in and requires:
 Then pass `--vc-refs`:
 
 ```bash
-ww_trainer-quickstart \
+wakeforge-quickstart \
   --wake-word "hey jarvis" \
   --output-dir ./hey_jarvis \
   --vc-refs ./my_voices/
@@ -165,10 +165,10 @@ fails fast with a pointer to `[vc]`.
 
 ## Skipping Datagen
 
-If you already have a dataset from `ww_trainer-datagen`, pass `--reuse-dataset` to skip the generation step and jump straight to training:
+If you already have a dataset from `wakeforge-datagen`, pass `--reuse-dataset` to skip the generation step and jump straight to training:
 
 ```bash
-ww_trainer-quickstart \
+wakeforge-quickstart \
   --wake-word "hey jarvis" \
   --output-dir ./hey_jarvis \
   --reuse-dataset
@@ -178,8 +178,8 @@ The dataset directory must follow the layout above.
 
 ## Source References
 
-- `train_from_wakeword` — `ww_trainer/quickstart.py:231`
-- `QuickstartConfig` — `ww_trainer/quickstart.py:23`
-- `QuickstartResult` — `ww_trainer/quickstart.py:71`
-- `_run_or_load_datagen` — `ww_trainer/quickstart.py:97`
-- `_train_from_datagen_result` — `ww_trainer/quickstart.py:144`
+- `train_from_wakeword` — `wakeforge/quickstart.py:231`
+- `QuickstartConfig` — `wakeforge/quickstart.py:23`
+- `QuickstartResult` — `wakeforge/quickstart.py:71`
+- `_run_or_load_datagen` — `wakeforge/quickstart.py:97`
+- `_train_from_datagen_result` — `wakeforge/quickstart.py:144`

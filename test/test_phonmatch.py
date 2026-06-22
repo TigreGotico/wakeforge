@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from ww_trainer.phonmatch import (
+from wakeforge.phonmatch import (
     IPA_VOCAB,
     ARPABET_TO_IPA,
     PHONEME_VOCAB,
@@ -15,7 +15,7 @@ from ww_trainer.phonmatch import (
     PhonMatchTextEncoder,
     PhonMatchHead,
 )
-from ww_trainer.factory import create_model, HEAD_REGISTRY
+from wakeforge.factory import create_model, HEAD_REGISTRY
 
 
 # ---------------------------------------------------------------------------
@@ -122,7 +122,7 @@ class TestPhonMatchTextEncoder:
         assert np.allclose(pt_out, ort_out, atol=1e-4)
 
     def test_onnx_integrates_with_onnx_text_extractor(self, tmp_path):
-        from ww_trainer.feats import OnnxTextExtractor
+        from wakeforge.feats import OnnxTextExtractor
 
         enc = PhonMatchTextEncoder(emb_dim=32)
         out_path = str(tmp_path / "text_enc.onnx")
@@ -137,7 +137,7 @@ class TestPhonMatchTextEncoder:
 
     def test_arpabet_compat_path(self, tmp_path):
         """ARPAbet IDs (via arpabet_to_ids) work with the encoder."""
-        from ww_trainer.feats import OnnxTextExtractor
+        from wakeforge.feats import OnnxTextExtractor
 
         enc = PhonMatchTextEncoder(emb_dim=32)
         out_path = str(tmp_path / "text_enc.onnx")

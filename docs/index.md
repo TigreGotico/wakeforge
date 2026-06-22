@@ -1,10 +1,10 @@
-# ww-trainer Documentation
+# wakeforge Documentation
 
 Training and research suite for wake-word detection — from microcontrollers
 to GPU servers. Every component exports to ONNX; production inference
 requires only `onnxruntime` and `numpy`.
 
-Version: `0.4.0a1` — `ww_trainer/version.py`
+Version: `0.4.0a1` — `wakeforge/version.py`
 
 ---
 
@@ -94,32 +94,32 @@ Version: `0.4.0a1` — `ww_trainer/version.py`
 
 | Module | Purpose |
 |---|---|
-| `ww_trainer.feats` | Feature extractors and `SlidingFeatureCacheTensor` |
-| `ww_trainer.model` | Classifier heads and `BaseWakeModel` |
-| `ww_trainer.loss` | Loss functions via `LossManager` |
-| `ww_trainer.sweep` | Hyperparameter search (Optuna / Grid / Random / Genetic) |
-| `ww_trainer.quickstart` | String → ONNX in one call |
-| `ww_trainer.trainer` + `ww_trainer.loop` | Training driver and per-epoch loop |
-| `ww_trainer.dataset` + `ww_trainer.cache` + `ww_trainer.mining` | Data loading, feature cache, hard-negative mining |
-| `ww_trainer.inference` | PyTorch-free inference |
-| `ww_trainer.benchmark` | Latency and RTF measurement |
-| `ww_trainer.tiers` | Hardware tier presets |
-| `ww_trainer.datagen` | Synthetic dataset generation |
-| `ww_trainer.export_c` | C-header export for ESP32 FFN models |
-| `ww_trainer.calibration` | Platt scaling |
-| `ww_trainer.qat` | Quantization-aware training |
-| `ww_trainer.ddp` | Multi-GPU (DDP) |
-| `ww_trainer.visualization` | PCA, t-SNE, UMAP, ROC/PR/DET, RPPL dashboard |
-| `ww_trainer.evaluation` | `compute_fitness_score`, `compute_readiness` |
-| `ww_trainer.checkpoint` | Save / load / average checkpoints |
-| `ww_trainer.infinite_loop` | Goal-based open-ended training |
-| `ww_trainer.vc_helpers` | voiceclonnx VC delegation |
-| `ww_trainer.env` | `.env` loader |
+| `wakeforge.feats` | Feature extractors and `SlidingFeatureCacheTensor` |
+| `wakeforge.model` | Classifier heads and `BaseWakeModel` |
+| `wakeforge.loss` | Loss functions via `LossManager` |
+| `wakeforge.sweep` | Hyperparameter search (Optuna / Grid / Random / Genetic) |
+| `wakeforge.quickstart` | String → ONNX in one call |
+| `wakeforge.trainer` + `wakeforge.loop` | Training driver and per-epoch loop |
+| `wakeforge.dataset` + `wakeforge.cache` + `wakeforge.mining` | Data loading, feature cache, hard-negative mining |
+| `wakeforge.inference` | PyTorch-free inference |
+| `wakeforge.benchmark` | Latency and RTF measurement |
+| `wakeforge.tiers` | Hardware tier presets |
+| `wakeforge.datagen` | Synthetic dataset generation |
+| `wakeforge.export_c` | C-header export for ESP32 FFN models |
+| `wakeforge.calibration` | Platt scaling |
+| `wakeforge.qat` | Quantization-aware training |
+| `wakeforge.ddp` | Multi-GPU (DDP) |
+| `wakeforge.visualization` | PCA, t-SNE, UMAP, ROC/PR/DET, RPPL dashboard |
+| `wakeforge.evaluation` | `compute_fitness_score`, `compute_readiness` |
+| `wakeforge.checkpoint` | Save / load / average checkpoints |
+| `wakeforge.infinite_loop` | Goal-based open-ended training |
+| `wakeforge.vc_helpers` | voiceclonnx VC delegation |
+| `wakeforge.env` | `.env` loader |
 
 ---
 
 ## External
 
-- GitHub: <https://github.com/TigreGotico/ww-trainer>
+- GitHub: <https://github.com/TigreGotico/wakeforge>
 - Pre-exported MFCC ONNX: <https://huggingface.co/TigreGotico/mfcc-onnx>
 - Funded by NGI0 Commons Fund / NLnet

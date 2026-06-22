@@ -30,7 +30,7 @@ except ImportError:
 
 def demo_hubert() -> None:
     """HuBERT extractor demo."""
-    from ww_trainer.feats import HubertExtractor
+    from wakeforge.feats import HubertExtractor
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Using device: {device}")
@@ -56,13 +56,13 @@ def demo_hubert() -> None:
     print(f"ONNX size: {Path(onnx_path).stat().st_size / 1024 / 1024:.1f} MB")
 
     # --- Load back via OnnxFeatureExtractor ---
-    from ww_trainer.feats import OnnxFeatureExtractor
+    from wakeforge.feats import OnnxFeatureExtractor
 
     onnx_ext = OnnxFeatureExtractor(onnx_path, device="cpu")
     print(f"ONNX feature_dim: {onnx_ext.feature_dim}")
 
     # --- Pair with GRU head ---
-    from ww_trainer.model import GruClassifierHead, BaseWakeModel
+    from wakeforge.model import GruClassifierHead, BaseWakeModel
 
     head = GruClassifierHead(
         input_size=onnx_ext.feature_dim,
@@ -79,7 +79,7 @@ def demo_hubert() -> None:
 
 def demo_wav2vec2() -> None:
     """Wav2Vec2 extractor demo."""
-    from ww_trainer.feats import Wav2Vec2Extractor
+    from wakeforge.feats import Wav2Vec2Extractor
 
     device = "cpu"
     extractor = Wav2Vec2Extractor(

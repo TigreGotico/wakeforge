@@ -5,7 +5,7 @@ This script takes a folder of wake-word samples, fits a MarkovTransitionExtracto
 and exports the full pipeline (Base + Markov) to a single ONNX file.
 
 The resulting ONNX file can then be used as a "blackbox" featurizer in the 
-standard ww-trainer pipeline via the `onnx` featurizer type.
+standard wakeforge pipeline via the `onnx` featurizer type.
 """
 import os
 import torch
@@ -13,8 +13,8 @@ import click
 from pathlib import Path
 from typing import List
 
-from ww_trainer.feats import MfccExtractor, MarkovTransitionExtractor, FilterbankExtractor
-from ww_trainer.utils import embed_onnx_metadata
+from wakeforge.feats import MfccExtractor, MarkovTransitionExtractor, FilterbankExtractor
+from wakeforge.utils import embed_onnx_metadata
 
 def load_audio_list(folder: str) -> List[torch.Tensor]:
     """Load all .wav files from a folder as a list of 1D tensors."""
@@ -81,7 +81,7 @@ def main(wake_folder, out, base, n_codes, order, n_mfcc, wake_name):
     
     if os.path.exists(out):
         print(f"Success! Model size: {os.path.getsize(out) / 1024:.1f} KB")
-        print(f"You can now use this featurizer in ww-trainer with:")
+        print(f"You can now use this featurizer in wakeforge with:")
         print(f"  --featurizer {out} --featurizer-type onnx")
 
 if __name__ == "__main__":

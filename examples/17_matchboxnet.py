@@ -4,8 +4,8 @@
 1D time-channel separable convolutions. Architecture: MatchboxNet-B×R×C.
 """
 import torch
-from ww_trainer.feats import FilterbankExtractor
-from ww_trainer.model import MatchboxNetHead, BaseWakeModel
+from wakeforge.feats import FilterbankExtractor
+from wakeforge.model import MatchboxNetHead, BaseWakeModel
 
 
 def main() -> None:

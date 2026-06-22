@@ -12,10 +12,10 @@ import sys
 
 import torch
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
-from ww_trainer.tiers import get_tier
-from ww_trainer.sweep import _estimate_ffn_params
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.tiers import get_tier
+from wakeforge.sweep import _estimate_ffn_params
 
 
 def main() -> None:

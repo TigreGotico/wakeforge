@@ -114,7 +114,7 @@ if args.dry_run:
 
 # ── Load backend ───────────────────────────────────────────────────────────────
 
-from ww_trainer.vc_helpers import load_vc_backend
+from wakeforge.vc_helpers import load_vc_backend
 
 try:
     vc = load_vc_backend(backend=args.vc_backend, device=args.vc_device)

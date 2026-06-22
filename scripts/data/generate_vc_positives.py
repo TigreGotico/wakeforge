@@ -33,7 +33,7 @@ import sys
 import time
 from pathlib import Path
 
-from ww_trainer.env import load_env
+from wakeforge.env import load_env
 load_env()  # populate os.environ from .env before reading defaults below
 
 logging.basicConfig(
@@ -128,7 +128,7 @@ if args.dry_run:
 
 # ── Load voiceclonnx engine ──────────────────────────────────────────────────────
 
-from ww_trainer.vc_helpers import load_vc_backend
+from wakeforge.vc_helpers import load_vc_backend
 
 try:
     vc = load_vc_backend(engine=args.vc_engine)

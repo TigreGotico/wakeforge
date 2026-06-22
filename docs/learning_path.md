@@ -1,4 +1,4 @@
-# Zero to Hero — ww-trainer Learning Path
+# Zero to Hero — wakeforge Learning Path
 
 A staged curriculum that takes you from "I have never trained a wake-word
 detector" to "I am shipping a custom model to embedded hardware and running
@@ -31,7 +31,7 @@ exported separately.
 for a phrase of your choice.
 
 ```bash
-ww_trainer-quickstart \
+wakeforge-quickstart \
   --wake-word "hey jarvis" \
   --output-dir ./hey_jarvis \
   --tier micro \
@@ -62,7 +62,7 @@ Run these examples in order and read the matching doc for each:
 | `examples/02_mfcc_gru_small.py` | [`classifiers.md`](reference/classifiers.md) | Temporal modelling with GRU |
 | `examples/04_filterbank_cnn.py` | [`extractors.md`](reference/extractors.md) | Log-mel filterbanks, 1D CNN |
 | `examples/05_sincnet_gru.py` | [`extractors.md`](reference/extractors.md) | Learnable filterbank (SincNet) |
-| `examples/11_hardware_tiers.py` | [`hardware_guide.md`](guides/embedded.md), [`tiers.py`](../ww_trainer/tiers.py) | Tier presets and when to use each |
+| `examples/11_hardware_tiers.py` | [`hardware_guide.md`](guides/embedded.md), [`tiers.py`](../wakeforge/tiers.py) | Tier presets and when to use each |
 | `examples/09_streaming_inference.py` | [`streaming.md`](guides/inference.md) | `SlidingFeatureCacheTensor` — real-time chunks |
 
 At the end you should be able to look at any `WakeWordTrainer(...)`
@@ -132,7 +132,7 @@ Pair with [`sweep.md`](guides/search.md) and [`search_strategies.md`](guides/sea
 | `examples/36_size_aware_training.py` | `SizeAwareLoss` — train with size penalty |
 
 Pair with [`esp32.md`](guides/embedded.md) and [`hardware_guide.md`](guides/embedded.md),
-and `ww_trainer.export_c.export_to_c_header` for the actual C header output.
+and `wakeforge.export_c.export_to_c_header` for the actual C header output.
 
 ---
 
@@ -165,7 +165,7 @@ If you prefer notebooks over scripts, the same curriculum is mirrored in
 
 ## Literature anchors
 
-Every component in ww-trainer has an academic ancestor. The list below ties
+Every component in wakeforge has an academic ancestor. The list below ties
 the code to the paper and (when available) a canonical reference
 implementation. Full bibliography in [`references.md`](research/references.md).
 
@@ -205,7 +205,7 @@ implementation. Full bibliography in [`references.md`](research/references.md).
 - **NT-Xent / SimCLR** — Chen et al., ICML 2020. ArXiv <https://arxiv.org/abs/2002.05709>
 - **Triplet loss** — Schroff et al., *FaceNet*, CVPR 2015. ArXiv <https://arxiv.org/abs/1503.03832>
 - **HALO** — Hou et al., *Regional Hard-Example mining for KWS*, ICASSP 2020. <https://ieeexplore.ieee.org/document/9053009>
-- **RPPL** — Robust Prototype Diversity Loss, ww-trainer in-house. See [`rppl_whitepaper.md`](research/rppl.md).
+- **RPPL** — Robust Prototype Diversity Loss, wakeforge in-house. See [`rppl_whitepaper.md`](research/rppl.md).
 
 ### Search & training
 - **Optuna** — Akiba et al., KDD 2019. ArXiv <https://arxiv.org/abs/1907.10902> · GitHub <https://github.com/optuna/optuna>
@@ -220,5 +220,5 @@ implementation. Full bibliography in [`references.md`](research/references.md).
 - **MIT IR Survey (RIRs)** — Traer & McDermott, 2016. <https://mcdermottlab.mit.edu/Reverb/IR_Survey.html>
 - **ONNX Runtime** — GitHub <https://github.com/microsoft/onnxruntime>
 - **onnxruntime-web** — same repo, browser/WASM bindings.
-- **OpenVoiceOS** — downstream consumer of ww-trainer models. GitHub <https://github.com/OpenVoiceOS>
+- **OpenVoiceOS** — downstream consumer of wakeforge models. GitHub <https://github.com/OpenVoiceOS>
 

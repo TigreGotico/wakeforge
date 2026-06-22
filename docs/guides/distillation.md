@@ -2,7 +2,7 @@
 
 Compress a large teacher extractor (HuBERT, Wav2Vec2) into a compact `CnnLstmExtractor` student that runs on constrained hardware.
 
-Source: `ww_trainer/distill.py`
+Source: `wakeforge/distill.py`
 
 ---
 
@@ -51,7 +51,7 @@ Trains student to mimic teacher features while classifying wake words.
 `distill_hubert_to_cnn_lstm()` -- `distill.py:463`
 
 ```python
-from ww_trainer.distill import distill_hubert_to_cnn_lstm
+from wakeforge.distill import distill_hubert_to_cnn_lstm
 
 trainer = distill_hubert_to_cnn_lstm(
     teacher_onnx_path="hubert.onnx",

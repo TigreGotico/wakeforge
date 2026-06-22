@@ -1,7 +1,7 @@
 """Smoke tests for SpectrogramAugment frequency+time masking."""
 import torch
 
-from ww_trainer.augment import SpectrogramAugment
+from wakeforge.augment import SpectrogramAugment
 
 
 class TestSpectrogramAugment:

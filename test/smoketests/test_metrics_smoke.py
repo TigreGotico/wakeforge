@@ -2,7 +2,7 @@
 import numpy as np
 import soundfile as sf
 
-from ww_trainer.metrics import estimate_fp_per_hour
+from wakeforge.metrics import estimate_fp_per_hour
 
 
 def _always_trigger(audio: np.ndarray) -> float:

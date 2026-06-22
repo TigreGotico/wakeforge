@@ -1,7 +1,7 @@
 """Tests for grid, random, and genetic search strategies."""
 import pytest
 
-from ww_trainer.sweep import _build_search_space
+from wakeforge.sweep import _build_search_space
 
 
 class TestSearchSpace:
@@ -40,17 +40,17 @@ class TestImports:
     """Verify all search functions are importable."""
 
     def test_import_grid(self):
-        from ww_trainer.sweep import run_grid_search
+        from wakeforge.sweep import run_grid_search
         assert callable(run_grid_search)
 
     def test_import_random(self):
-        from ww_trainer.sweep import run_random_search
+        from wakeforge.sweep import run_random_search
         assert callable(run_random_search)
 
     def test_import_genetic(self):
-        from ww_trainer.sweep import run_genetic_search
+        from wakeforge.sweep import run_genetic_search
         assert callable(run_genetic_search)
 
     def test_import_optuna_sweep(self):
-        from ww_trainer.sweep import run_sweep
+        from wakeforge.sweep import run_sweep
         assert callable(run_sweep)

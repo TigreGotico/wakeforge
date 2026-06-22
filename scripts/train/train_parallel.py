@@ -48,8 +48,8 @@ import numpy as np
 import torch
 
 # ── MLflow credentials (loaded from .env) ────────────────────────────────────
-from ww_trainer.env import load_env, env_default
-from ww_trainer.utils import read_dataset_csv
+from wakeforge.env import load_env, env_default
+from wakeforge.utils import read_dataset_csv
 load_env()
 
 # ── Thread cap — set before any torch ops ────────────────────────────────────
@@ -140,7 +140,7 @@ def _train_worker(
         result_queue.put((loss_name, f1, 0.0, True))
         return
 
-    from ww_trainer.trainer import WakeWordTrainer
+    from wakeforge.trainer import WakeWordTrainer
 
     feat_type  = best_cfg.get("featurizer_type", "mfcc")
     arch       = best_cfg.get("arch", "gru")
@@ -320,7 +320,7 @@ def main():
 
     # ── Pre-load ALL audio into shared memory (done once in main process) ─────
     all_paths = [p for p, _ in train_data + test_data]
-    from ww_trainer.cache import SharedWaveformCache
+    from wakeforge.cache import SharedWaveformCache
     shared_cache = SharedWaveformCache(sr=16000, max_duration=2.0)
     shared_cache.preload(all_paths, n_workers=4, show_progress=True)
     logger.info("Cache stats: %s", shared_cache.stats())

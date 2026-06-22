@@ -6,8 +6,8 @@ positional embedding, transformer encoder, CLS token classification.
 Highest accuracy but heavier than CNN/RNN approaches.
 """
 import torch
-from ww_trainer.feats import FilterbankExtractor
-from ww_trainer.model import KWTHead, BaseWakeModel
+from wakeforge.feats import FilterbankExtractor
+from wakeforge.model import KWTHead, BaseWakeModel
 
 
 def main() -> None:

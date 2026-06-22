@@ -1,7 +1,7 @@
 """Tests for Markov-based feature extractors."""
 import torch
 
-from ww_trainer.feats import (
+from wakeforge.feats import (
     MfccExtractor,
     MarkovTransitionExtractor,
     HMMStateExtractor,
@@ -82,7 +82,7 @@ class TestHMMStateExtractor:
 
 class TestStackWithMarkov:
     def test_vad_plus_markov(self):
-        from ww_trainer.feats import VoiceActivityExtractor
+        from wakeforge.feats import VoiceActivityExtractor
         base = MfccExtractor(n_mfcc=13)
         vad = VoiceActivityExtractor(base)          # 13 + 4 = 17
         markov = MarkovTransitionExtractor(vad, n_codes=8, order=1)  # 17 + 8 = 25

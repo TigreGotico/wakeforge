@@ -1,10 +1,10 @@
-"""Extended tests for ww_trainer/model.py — ONNX export, infer(), checkpoint round-trip."""
+"""Extended tests for wakeforge/model.py — ONNX export, infer(), checkpoint round-trip."""
 import numpy as np
 import pytest
 import torch
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import (
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import (
     FfnClassifierHead,
     GruClassifierHead,
     CnnClassifierHead,

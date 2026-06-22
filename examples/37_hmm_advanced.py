@@ -10,8 +10,8 @@ with deep temporal modeling (GRU).
 import torch
 from pathlib import Path
 
-from ww_trainer.feats import MfccExtractor, HMMStateExtractor
-from ww_trainer.model import GruClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, HMMStateExtractor
+from wakeforge.model import GruClassifierHead, BaseWakeModel
 
 
 def main() -> None:

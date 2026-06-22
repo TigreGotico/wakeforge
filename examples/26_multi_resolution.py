@@ -5,8 +5,8 @@ Fine extractor (small hop) captures details; coarse extractor (large hop)
 captures broad temporal patterns. Features are concatenated per frame.
 """
 import torch
-from ww_trainer.feats import MfccExtractor, FilterbankExtractor, MultiResolutionExtractor
-from ww_trainer.model import GruClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, FilterbankExtractor, MultiResolutionExtractor
+from wakeforge.model import GruClassifierHead, BaseWakeModel
 
 
 def main() -> None:

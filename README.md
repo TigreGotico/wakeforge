@@ -1,4 +1,4 @@
-# Wake Word Trainer
+# WakeForge
 
 A research-grade training suite for **wake-word detection** — the always-on
 keyword spotter that wakes "Hey Siri", "OK Google", or your own custom phrase.
@@ -12,7 +12,7 @@ A short phrase ("hey jarvis", "computer", "alexa") that a device listens for
 continuously. When detected, downstream STT/NLU runs. A useful detector must
 run on tiny hardware (sub-100 KB, <10 % CPU, no internet), tolerate noise and
 distance, almost never false-fire (< 1 FA / hour), and trigger reliably when
-spoken (> 90 % recall at that operating point). ww-trainer is the toolchain
+spoken (> 90 % recall at that operating point). wakeforge is the toolchain
 that builds such a detector from a single phrase — synthesise data, train,
 evaluate, export, deploy.
 
@@ -65,13 +65,13 @@ budget: [`docs/getting_started/requirements.md`](docs/getting_started/requiremen
 ## 60-second quickstart
 
 ```bash
-ww_trainer-quickstart --wake-word "hey jarvis" --output-dir ./hey_jarvis
+wakeforge-quickstart --wake-word "hey jarvis" --output-dir ./hey_jarvis
 ```
 
 Or in Python:
 
 ```python
-from ww_trainer.quickstart import train_from_wakeword
+from wakeforge.quickstart import train_from_wakeword
 result = train_from_wakeword("hey jarvis", "./hey_jarvis",
                              tier="small", epochs=50)
 print(result.best_onnx_path, result.metrics)
@@ -98,11 +98,11 @@ run with `uv run pytest`.
 ## Citation
 
 ```bibtex
-@software{ww_trainer,
-  title  = {ww-trainer: a research suite for on-device wake-word detection},
+@software{wakeforge,
+  title  = {wakeforge: a research suite for on-device wake-word detection},
   author = {TigreGotico contributors},
   year   = {2026},
-  url    = {https://github.com/TigreGotico/ww-trainer},
+  url    = {https://github.com/TigreGotico/wakeforge},
   note   = {Funded by NGI0 Commons Fund / NLnet, grant 101135429}
 }
 ```

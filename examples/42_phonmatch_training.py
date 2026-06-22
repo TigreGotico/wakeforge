@@ -46,13 +46,13 @@ import os
 import random
 import torch
 
-from ww_trainer.phonmatch import (
+from wakeforge.phonmatch import (
     ipa_to_ids,
     arpabet_to_ids,
     PhonMatchTextEncoder,
     PhonMatchHead,
 )
-from ww_trainer import WakeWordTrainer
+from wakeforge import WakeWordTrainer
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -229,7 +229,7 @@ def infer_demo(mode_a_trainer=None, mode_b_trainer=None, sample_wav: str = None)
     accuracy depends on phonemic coverage during training.
     """
     import numpy as np
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
 
     if sample_wav is None or not os.path.exists(sample_wav):
         print("\n(Skipping inference demo — supply sample_wav= path)")

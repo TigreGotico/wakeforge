@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 import torch
 
-from ww_trainer.feats import OnnxTextExtractor
-from ww_trainer.model import BaseWakeModel
-from ww_trainer.factory import create_model
+from wakeforge.feats import OnnxTextExtractor
+from wakeforge.model import BaseWakeModel
+from wakeforge.factory import create_model
 
 
 # ---------------------------------------------------------------------------
@@ -69,7 +69,7 @@ class TestOnnxTextExtractor:
 
     def test_forward_with_per_batch_token_ids(self, tmp_path):
         """Pass token_ids=[B, seq] to bypass precompute — training mode."""
-        from ww_trainer.phonmatch import PhonMatchTextEncoder, ipa_to_ids
+        from wakeforge.phonmatch import PhonMatchTextEncoder, ipa_to_ids
 
         enc = PhonMatchTextEncoder(emb_dim=32)
         onnx_path = str(tmp_path / "text_enc.onnx")
@@ -104,8 +104,8 @@ class TestOnnxTextExtractor:
 class TestBaseWakeModelTextConditioning:
 
     def _make_model(self, tmp_path, emb_dim=32, audio_feat_dim=40, hidden=32):
-        from ww_trainer.feats import MfccExtractor
-        from ww_trainer.model import FfnClassifierHead
+        from wakeforge.feats import MfccExtractor
+        from wakeforge.model import FfnClassifierHead
 
         onnx_path = str(tmp_path / "text_enc.onnx")
         _build_dummy_text_onnx(onnx_path, emb_dim=emb_dim)
@@ -143,8 +143,8 @@ class TestBaseWakeModelTextConditioning:
 
     def test_forward_without_text_extractor_unchanged(self):
         """Model without text_extractor behaves exactly as before."""
-        from ww_trainer.feats import MfccExtractor
-        from ww_trainer.model import FfnClassifierHead
+        from wakeforge.feats import MfccExtractor
+        from wakeforge.model import FfnClassifierHead
 
         extractor = MfccExtractor(sr=16000, n_mfcc=40)
         head = FfnClassifierHead(input_size=40, hidden_dim=32, device="cpu")

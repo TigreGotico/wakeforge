@@ -1,4 +1,4 @@
-# ww-trainer — Benchmarking Guide
+# wakeforge — Benchmarking Guide
 
 How to measure feature extractor and model latency, and compare PyTorch vs ONNX Runtime performance.
 
@@ -6,7 +6,7 @@ How to measure feature extractor and model latency, and compare PyTorch vs ONNX 
 
 ## Overview
 
-`ww_trainer/benchmark.py` provides:
+`wakeforge/benchmark.py` provides:
 
 - `bench_extractor` — latency, parameter count, output shape for a single extractor (`benchmark.py:70`)
 - `bench_model` — end-to-end latency + real-time factor for extractor + head pairs (`benchmark.py:116`)
@@ -18,7 +18,7 @@ How to measure feature extractor and model latency, and compare PyTorch vs ONNX 
 ## Quick Start
 
 ```python
-from ww_trainer.benchmark import run_benchmark
+from wakeforge.benchmark import run_benchmark
 
 report = run_benchmark(output_dir="benchmark_results/", device="cpu")
 ```
@@ -26,7 +26,7 @@ report = run_benchmark(output_dir="benchmark_results/", device="cpu")
 Or from the CLI:
 
 ```bash
-uv run python -m ww_trainer.benchmark --output-dir benchmark_results/ --device cpu --runs 50
+uv run python -m wakeforge.benchmark --output-dir benchmark_results/ --device cpu --runs 50
 ```
 
 ---
@@ -97,8 +97,8 @@ A `max_abs_diff` above 1e-3 should be investigated — it may indicate a shape m
 
 ```python
 import tempfile
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.benchmark import bench_onnx_vs_pytorch
+from wakeforge.feats import MfccExtractor
+from wakeforge.benchmark import bench_onnx_vs_pytorch
 
 ext = MfccExtractor(sr=16000, n_mfcc=40)
 with tempfile.NamedTemporaryFile(suffix=".onnx", delete=False) as f:

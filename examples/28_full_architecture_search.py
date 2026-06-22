@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from ww_trainer.sweep import run_genetic_search, _build_search_space
+from wakeforge.sweep import run_genetic_search, _build_search_space
 
 
 def _make_csv(tmpdir: str, n: int = 40) -> str:

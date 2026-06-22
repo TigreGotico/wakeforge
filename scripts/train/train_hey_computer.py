@@ -21,7 +21,7 @@ import random
 import sys
 from pathlib import Path
 
-from ww_trainer.env import load_env, env_default
+from wakeforge.env import load_env, env_default
 load_env()
 
 os.environ.setdefault("OMP_NUM_THREADS", "12")
@@ -112,8 +112,8 @@ logger.info("Augmentation: spec_augment, mixup, wake_word_over_speech (WoW)")
 
 # ── Trainer ────────────────────────────────────────────────────────────────────
 
-from ww_trainer.trainer import WakeWordTrainer
-from ww_trainer.infinite_loop import StoppingGoal, infinite_training_loop
+from wakeforge.trainer import WakeWordTrainer
+from wakeforge.infinite_loop import StoppingGoal, infinite_training_loop
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

@@ -23,7 +23,7 @@ import argparse, csv, logging, os, sys, time
 from pathlib import Path
 import torch, numpy as np
 
-from ww_trainer.env import load_env, env_default
+from wakeforge.env import load_env, env_default
 load_env()
 
 os.environ["OMP_NUM_THREADS"] = "4"
@@ -71,7 +71,7 @@ if not TRAIN_CSV.exists():
     sys.exit(f"Dataset not found at {TRAIN_CSV}. Run train_hey_mycroft.py first.")
 
 # ── Step 1: download augmentation data (once) ─────────────────────────────
-from ww_trainer.datagen import download_hf_audio_dataset, NEGATIVE_DATASETS
+from wakeforge.datagen import download_hf_audio_dataset, NEGATIVE_DATASETS
 
 def _download_aug_split(ds_ids, root):
     for ds_id in ds_ids:
@@ -120,9 +120,9 @@ ARCHS = [
 ]
 
 # ── Step 4: train each arch ───────────────────────────────────────────────
-from ww_trainer.trainer import WakeWordTrainer
-from ww_trainer.tiers import get_tier
-from ww_trainer.utils import read_dataset_csv
+from wakeforge.trainer import WakeWordTrainer
+from wakeforge.tiers import get_tier
+from wakeforge.utils import read_dataset_csv
 
 results = []   # list of dicts for comparison table
 

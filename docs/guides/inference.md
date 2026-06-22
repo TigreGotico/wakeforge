@@ -1,4 +1,4 @@
-# ww-trainer — Inference Guide
+# wakeforge — Inference Guide
 
 How to run wake word detection at runtime using exported ONNX models or PyTorch during development.
 
@@ -52,7 +52,7 @@ See [export.md](export.md) for how to produce these files.
 If your model was trained with `SileroVadWrapper`, the classifier head expects an extra input channel for the VAD probability. The `OnnxWakeWordInferencer` handles this by running a second ONNX session for the VAD and concatenating the result to the features.
 
 ```python
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 
 inferencer = OnnxWakeWordInferencer(
     extractor_path="mfcc.onnx",
@@ -76,7 +76,7 @@ prob = inferencer.infer(audio)
 `OnnxWakeWordInferencer.infer` — `inference.py:36`
 
 ```python
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 import numpy as np
 import soundfile as sf
 
@@ -115,7 +115,7 @@ For higher throughput when processing many clips at once.
 
 ```python
 import numpy as np
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 
 inferencer = OnnxWakeWordInferencer("mfcc.onnx", "head.onnx")
 
@@ -144,7 +144,7 @@ Streaming inference processes audio in small chunks and maintains a rolling feat
 5. Returns the probability and the updated cache.
 
 ```python
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 import numpy as np
 
 inferencer = OnnxWakeWordInferencer(
@@ -212,7 +212,7 @@ python scripts/eval/mic_stream.py --model-dir trained_models/gru/hey_mycroft --w
 ```
 
 ```python
-from ww_trainer.inference import OnnxStreamingWakeWord
+from wakeforge.inference import OnnxStreamingWakeWord
 
 sw = OnnxStreamingWakeWord("best_f1_featurizer.onnx", "best_f1_streaming.onnx",
                            window=100, hidden_dim=128)
@@ -237,8 +237,8 @@ During development or testing you can use the PyTorch model directly without exp
 
 ```python
 import numpy as np
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 extractor = MfccExtractor(sr=16000, n_mfcc=40)
 head = FfnClassifierHead(input_size=40, hidden_dim=128)
@@ -257,8 +257,8 @@ print(f"Probability: {prob:.4f}")
 
 ```python
 import torch
-from ww_trainer.feats import MfccExtractor, SlidingFeatureCacheTensor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, SlidingFeatureCacheTensor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 extractor = MfccExtractor(sr=16000, n_mfcc=40)
 head = FfnClassifierHead(input_size=40, hidden_dim=128)
@@ -359,7 +359,7 @@ No PyTorch dependency. Cache is a plain numpy array.
 5. Return `(probability, updated_cache)`
 
 ```python
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 import numpy as np
 
 inf = OnnxWakeWordInferencer("mfcc.onnx", "head.onnx")
@@ -399,8 +399,8 @@ Internal state: `feature_cache` buffer `[window_size, F]` and `current_len` coun
 
 ```python
 import torch
-from ww_trainer.feats import MfccExtractor, SlidingFeatureCacheTensor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, SlidingFeatureCacheTensor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 extractor = MfccExtractor(n_mfcc=40)
 head = FfnClassifierHead(input_size=40, hidden_dim=128)

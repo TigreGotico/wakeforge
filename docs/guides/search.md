@@ -1,6 +1,6 @@
 # Hyperparameter Sweep Guide
 
-Four search strategies in `ww_trainer/sweep.py`: Optuna (Bayesian), Grid, Random, and Genetic.
+Four search strategies in `wakeforge/sweep.py`: Optuna (Bayesian), Grid, Random, and Genetic.
 
 ---
 
@@ -44,7 +44,7 @@ Uses Optuna's TPE (Tree-structured Parzen Estimator) sampler. Learns which regio
 
 **Python API:**
 ```python
-from ww_trainer.sweep import run_sweep
+from wakeforge.sweep import run_sweep
 
 run_sweep(
     metadata_csv="dataset.csv",
@@ -60,7 +60,7 @@ run_sweep(
 
 **CLI:**
 ```bash
-python -m ww_trainer.sweep \
+python -m wakeforge.sweep \
   --metadata dataset.csv --trials 50 \
   --featurizer-type mfcc --epochs 5 \
   --storage "sqlite:///sweep.db"
@@ -85,7 +85,7 @@ python -m ww_trainer.sweep \
 Exhaustive evaluation of every combination in the search space.
 
 ```python
-from ww_trainer.sweep import run_grid_search
+from wakeforge.sweep import run_grid_search
 
 results = run_grid_search(
     metadata_csv="dataset.csv",
@@ -117,7 +117,7 @@ results = run_grid_search(
 Samples configurations uniformly from the search space. Bergstra & Bengio (2012) showed random search finds good configs faster than grid search when not all hyperparameters matter equally.
 
 ```python
-from ww_trainer.sweep import run_random_search
+from wakeforge.sweep import run_random_search
 
 results = run_random_search(
     metadata_csv="dataset.csv",
@@ -180,7 +180,7 @@ Each `history` entry: `{"generation": int, "best": float, "avg": float, "elapsed
 **Output:** `genetic_results.json` — `sweep.py:654`.
 
 ```python
-from ww_trainer.sweep import run_genetic_search
+from wakeforge.sweep import run_genetic_search
 
 results = run_genetic_search(
     metadata_csv="dataset.csv",
@@ -280,7 +280,7 @@ Unknown `fitness_fn` values fall through to the identity branch (same as `"f1"`)
 After finding best params, retrain with full dataset and more epochs:
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --arch gru --hidden-dim 256 \
@@ -302,7 +302,7 @@ optuna-dashboard sqlite:///sweep.db
 ---
 
 
-When to use each of the four hyperparameter search strategies in `ww_trainer/sweep.py`.
+When to use each of the four hyperparameter search strategies in `wakeforge/sweep.py`.
 
 ---
 
@@ -372,7 +372,7 @@ Adds to the default space:
 Combined with hyperparameters: ~500K+ combinations. Only feasible with Genetic or Random search.
 
 ```python
-from ww_trainer.sweep import run_genetic_search
+from wakeforge.sweep import run_genetic_search
 
 results = run_genetic_search(
     metadata_csv="dataset.csv",
@@ -412,7 +412,7 @@ All strategies output the best config as JSON. Retrain with full epochs:
 
 ```bash
 # Read best_params.json / genetic_results.json, then:
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --featurizer-type <best> --arch <best> \

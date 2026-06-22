@@ -24,7 +24,7 @@ htmlcov/
 mlruns/
 *.pt
 *.onnx
-!ww_trainer/*.onnx
+!wakeforge/*.onnx
 
 # Experiment outputs (datasets, checkpoints, audio)
 experiments/

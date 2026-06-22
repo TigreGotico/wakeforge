@@ -2,7 +2,7 @@
 """Export a Wav2Vec2 encoder to ONNX for use as OnnxFeatureExtractor.
 
 Uses the Hugging Face `optimum` library for reliable ONNX export of transformer
-models. The resulting ONNX file is compatible with `ww_trainer.feats.OnnxFeatureExtractor`
+models. The resulting ONNX file is compatible with `wakeforge.feats.OnnxFeatureExtractor`
 and should be used for **both training and inference** — this guarantees feature parity.
 
 Usage::
@@ -26,7 +26,7 @@ Usage::
 
 After export, use for training::
 
-    from ww_trainer.quickstart import train_from_wakeword
+    from wakeforge.quickstart import train_from_wakeword
     result = train_from_wakeword(
         "hey jarvis", "./hey_jarvis",
         featurizer_type="onnx",
@@ -93,7 +93,7 @@ def export(model_name: str, output_path: str, quantize: bool = False, opset: int
 
 def verify(onnx_path: str, sample_rate: int = 16000) -> None:
     import torch
-    from ww_trainer.feats import OnnxFeatureExtractor
+    from wakeforge.feats import OnnxFeatureExtractor
     ext = OnnxFeatureExtractor(onnx_path, sample_rate=sample_rate)
     wav = torch.zeros(1, sample_rate)
     feats = ext(wav)

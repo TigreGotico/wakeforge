@@ -15,8 +15,8 @@ from pathlib import Path
 
 import torch
 
-from ww_trainer.feats import MfccExtractor, FilterbankExtractor
-from ww_trainer.model import BCResNetHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, FilterbankExtractor
+from wakeforge.model import BCResNetHead, BaseWakeModel
 
 
 def main() -> None:

@@ -1,4 +1,4 @@
-from ww_trainer.feats import BaseExtractor
+from wakeforge.feats import BaseExtractor
 
 
 class MfccExtractor(BaseExtractor):  # onnx exportable

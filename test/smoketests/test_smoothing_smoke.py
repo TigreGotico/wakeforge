@@ -1,5 +1,5 @@
 """Smoke tests for PredictionSmoother."""
-from ww_trainer.inference import PredictionSmoother
+from wakeforge.inference import PredictionSmoother
 
 
 class TestPredictionSmoother:

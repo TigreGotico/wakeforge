@@ -17,7 +17,7 @@ def _labels(n: int = 8) -> torch.Tensor:
 # ---- individual loss classes ----
 
 def test_soft_triplet_no_nan():
-    from ww_trainer.loss import SoftTripletLoss
+    from wakeforge.loss import SoftTripletLoss
     loss = SoftTripletLoss()
     a, p, n = _embeddings(4), _embeddings(4, seed=1), _embeddings(4, seed=2)
     val = loss(a, p, n)
@@ -26,7 +26,7 @@ def test_soft_triplet_no_nan():
 
 
 def test_contrastive_no_nan():
-    from ww_trainer.loss import ContrastiveLoss
+    from wakeforge.loss import ContrastiveLoss
     loss = ContrastiveLoss(margin=1.0)
     emb = _embeddings()
     lab = _labels()
@@ -36,7 +36,7 @@ def test_contrastive_no_nan():
 
 
 def test_lifted_structure_no_nan():
-    from ww_trainer.loss import LiftedStructureLoss
+    from wakeforge.loss import LiftedStructureLoss
     loss = LiftedStructureLoss(margin=1.0)
     emb = _embeddings()
     lab = _labels()
@@ -46,7 +46,7 @@ def test_lifted_structure_no_nan():
 
 
 def test_angular_no_nan():
-    from ww_trainer.loss import AngularLoss
+    from wakeforge.loss import AngularLoss
     loss = AngularLoss(margin=0.5)
     emb = _embeddings()
     lab = _labels()
@@ -56,7 +56,7 @@ def test_angular_no_nan():
 
 
 def test_cn2pair_no_nan():
-    from ww_trainer.loss import CN2Plus1PairLoss
+    from wakeforge.loss import CN2Plus1PairLoss
     loss = CN2Plus1PairLoss()
     a = _embeddings(4)
     p = _embeddings(4, seed=1)
@@ -67,7 +67,7 @@ def test_cn2pair_no_nan():
 
 
 def test_rppl_no_nan():
-    from ww_trainer.loss import RobustProtoDiversityLoss
+    from wakeforge.loss import RobustProtoDiversityLoss
     loss = RobustProtoDiversityLoss()
     torch.manual_seed(0)
     logits = torch.randn(8)
@@ -80,7 +80,7 @@ def test_rppl_no_nan():
 
 def test_rppl_gradient_sign():
     """Positive prototype should be closer to positive embeds after gradient step."""
-    from ww_trainer.loss import RobustProtoDiversityLoss
+    from wakeforge.loss import RobustProtoDiversityLoss
     loss_fn = RobustProtoDiversityLoss(alpha=1.0, beta=1.0, gamma=0.0, delta=1.0, eta=0.0)
 
     torch.manual_seed(42)
@@ -98,7 +98,7 @@ def test_rppl_gradient_sign():
 
 def test_rppl_min_positive_batch():
     """RPPL handles single-class batch without crashing (returns non-nan)."""
-    from ww_trainer.loss import RobustProtoDiversityLoss
+    from wakeforge.loss import RobustProtoDiversityLoss
     loss = RobustProtoDiversityLoss()
     logits = torch.randn(4)
     emb = _embeddings(4)
@@ -111,7 +111,7 @@ def test_rppl_min_positive_batch():
 # ---- LossManager ----
 
 def test_loss_manager_bce():
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     mgr = LossManager([{"name": "bce", "weight": 1.0}], device="cpu")
     # Use a minimal stub model
     model = _make_stub_model()
@@ -124,7 +124,7 @@ def test_loss_manager_bce():
 
 
 def test_loss_manager_rppl():
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     mgr = LossManager([{"name": "rppl", "weight": 1.0}], device="cpu")
     model = _make_stub_model()
     wavs = torch.zeros(8, 8000)
@@ -135,7 +135,7 @@ def test_loss_manager_rppl():
 
 
 def test_loss_manager_unknown_raises():
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     with pytest.raises(ValueError, match="Unknown loss"):
         LossManager([{"name": "nonexistent_loss"}], device="cpu")
 

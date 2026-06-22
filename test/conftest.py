@@ -1,4 +1,4 @@
-"""Shared fixtures for ww-trainer tests.
+"""Shared fixtures for wakeforge tests.
 
 All fixtures generate synthetic audio data (sine waves) so tests run
 on CPU without real audio files or model weights.

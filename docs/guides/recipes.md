@@ -11,7 +11,7 @@ Complete configurations for common deployment scenarios. Each recipe specifies e
 **Config:** MFCC(13) + Delta + BCResNet(tau=1) -- ~6K head params.
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --featurizer-type mfcc --n-mfcc 13 \
@@ -24,7 +24,7 @@ ww_trainer-train \
 
 **Export with quantization:**
 ```python
-from ww_trainer.feats import MfccExtractor
+from wakeforge.feats import MfccExtractor
 ext = MfccExtractor(n_mfcc=13)
 ext.export_to_onnx("mfcc13.onnx", quantize=True)
 # Produces: mfcc13.onnx, mfcc13_int8.onnx, mfcc13_int16.onnx
@@ -41,7 +41,7 @@ ext.export_to_onnx("mfcc13.onnx", quantize=True)
 **Config:** HuBERT + Conformer + BCE+ArcFace+SupCon.
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --tier large \
@@ -56,7 +56,7 @@ ww_trainer-train \
 For even higher accuracy, replace the default GRU head with Conformer:
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --featurizer-type hubert \
@@ -70,7 +70,7 @@ ww_trainer-train \
 
 **Deploy via distillation** (see [distillation.md](distillation.md)):
 ```python
-from ww_trainer.distill import distill_hubert_to_cnn_lstm
+from wakeforge.distill import distill_hubert_to_cnn_lstm
 distill_hubert_to_cnn_lstm("hubert.onnx", train_data, val_data, output_dir="student/")
 ```
 
@@ -85,7 +85,7 @@ distill_hubert_to_cnn_lstm("hubert.onnx", train_data, val_data, output_dir="stud
 PNCC is inherently noise-robust via power normalization (`feats.py:1100`). SNRAware adds per-frame SNR estimation (`feats.py:1630`).
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --featurizer-type pncc --n-pncc 13 \
@@ -114,7 +114,7 @@ ww_trainer-train \
 **Config:** Genetic search with `full=True` over 4 extractors x 10 heads x 6 losses.
 
 ```python
-from ww_trainer.sweep import run_genetic_search
+from wakeforge.sweep import run_genetic_search
 
 results = run_genetic_search(
     metadata_csv="dataset.csv",
@@ -137,7 +137,7 @@ Full search space (`sweep.py:131-147`):
 After finding the best config, retrain with full epochs:
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --featurizer-type <best_type> --arch <best_arch> \
@@ -154,7 +154,7 @@ ww_trainer-train \
 
 **Step 1 -- Train (on any machine):**
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --tier small \
@@ -164,7 +164,7 @@ ww_trainer-train \
 
 **Step 2 -- Export extractor:**
 ```python
-from ww_trainer.feats import MfccExtractor
+from wakeforge.feats import MfccExtractor
 ext = MfccExtractor(n_mfcc=40)
 ext.export_to_onnx("models/rpi/mfcc.onnx", quantize=True)
 ```
@@ -172,7 +172,7 @@ ext.export_to_onnx("models/rpi/mfcc.onnx", quantize=True)
 **Step 3 -- Deploy (RPi, no torch installed):**
 ```python
 # Only requires: pip install numpy onnxruntime
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 import numpy as np
 
 inf = OnnxWakeWordInferencer(

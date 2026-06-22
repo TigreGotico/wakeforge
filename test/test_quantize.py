@@ -1,11 +1,11 @@
-"""Tests for ww_trainer/quantize.py — ONNX quantization helpers."""
+"""Tests for wakeforge/quantize.py — ONNX quantization helpers."""
 import numpy as np
 import pytest
 import torch
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead
-from ww_trainer.quantize import quantize_onnx, quantize_model_pair, QuantizationReport
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead
+from wakeforge.quantize import quantize_onnx, quantize_model_pair, QuantizationReport
 
 
 @pytest.fixture

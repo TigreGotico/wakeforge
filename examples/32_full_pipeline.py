@@ -14,9 +14,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.loss import LossManager
-from ww_trainer.model import GruClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.loss import LossManager
+from wakeforge.model import GruClassifierHead, BaseWakeModel
 
 
 def main() -> None:
@@ -69,7 +69,7 @@ def main() -> None:
     # STEP 4: ONNX inference
     # ============================
     print("\n=== Step 4: ONNX inference (no PyTorch needed) ===")
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
 
     inferencer = OnnxWakeWordInferencer(
         extractor_path=ext_path,

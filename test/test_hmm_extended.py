@@ -2,7 +2,7 @@
 import math
 import torch
 import numpy as np
-from ww_trainer.feats import MfccExtractor, HMMStateExtractor
+from wakeforge.feats import MfccExtractor, HMMStateExtractor
 
 def test_hmm_fit_updates_parameters():
     """Ensure that calling fit() actually modifies the HMM parameters.

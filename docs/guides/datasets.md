@@ -1,7 +1,7 @@
-# Notebook → ww-trainer Data Contract
+# Notebook → wakeforge Data Contract
 
 This document describes the exact interface between dataset-generation notebooks and the
-`ww_trainer` training pipeline.  Every claim about runtime behaviour cites the source file
+`wakeforge` training pipeline.  Every claim about runtime behaviour cites the source file
 and line number it was read from.
 
 ---
@@ -10,7 +10,7 @@ and line number it was read from.
 
 ### 1.1 The `samples` argument
 
-`AudioDataset.__init__` (`ww_trainer/dataset.py:104`) takes a positional argument `samples`
+`AudioDataset.__init__` (`wakeforge/dataset.py:104`) takes a positional argument `samples`
 which must be an **iterable of 2-tuples**:
 
 ```
@@ -82,7 +82,7 @@ AudioDataset(
 )
 ```
 
-Source: `ww_trainer/dataset.py:104-121`.
+Source: `wakeforge/dataset.py:104-121`.
 
 ### 1.4 Audio format support
 
@@ -253,13 +253,13 @@ Path("/data/metadata.csv").write_text("\n".join(rows) + "\n")
 
 ```bash
 # Single CSV — trainer auto-splits 80/20
-ww_trainer-train \
+wakeforge-train \
     --metadata /data/metadata.csv \
     --wakeword "hey mycroft" \
     --model-type gru
 
 # Explicit train / test split
-ww_trainer-train \
+wakeforge-train \
     --metadata /data/train.csv \
     --test-metadata /data/test.csv \
     --wakeword "hey mycroft" \
@@ -392,7 +392,7 @@ print(f"Wrote {len(rows)} rows")
 ### Step 3 — Train
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
     --metadata /data/ww/metadata.csv \
     --wakeword "hey mycroft" \
     --model-type gru \
@@ -410,7 +410,7 @@ ww_trainer-train \
 ### Step 4 — Export to ONNX and run inference
 
 ```python
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 import numpy as np
 
 inferencer = OnnxWakeWordInferencer(

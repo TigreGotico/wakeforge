@@ -88,7 +88,7 @@ for module, pkg in _OPTIONAL_PLUGINS.items():
 # Run datagen pipeline
 # ---------------------------------------------------------------------------
 
-from ww_trainer.datagen import DatagenConfig, run_datagen_pipeline
+from wakeforge.datagen import DatagenConfig, run_datagen_pipeline
 
 cfg = DatagenConfig(
     wake_word="hey computer",

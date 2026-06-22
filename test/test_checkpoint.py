@@ -1,10 +1,10 @@
-"""Tests for ww_trainer/checkpoint.py — save/load checkpoint helpers."""
+"""Tests for wakeforge/checkpoint.py — save/load checkpoint helpers."""
 import pytest
 import torch
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
-from ww_trainer.checkpoint import save_checkpoint, load_checkpoint
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.checkpoint import save_checkpoint, load_checkpoint
 
 
 def _make_model():

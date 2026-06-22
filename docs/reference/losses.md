@@ -1,6 +1,6 @@
 # Loss Functions
 
-All losses are managed by `LossManager` — `ww_trainer/loss.py:1078`. Multiple losses can be weighted and combined; the manager handles triplet mining, embedding extraction, and dispatch.
+All losses are managed by `LossManager` — `wakeforge/loss.py:1078`. Multiple losses can be weighted and combined; the manager handles triplet mining, embedding extraction, and dispatch.
 
 Each section below follows the same shape:
 
@@ -92,7 +92,7 @@ These act on the scalar logit and directly minimise classification error.
 
 ## Triplet / Pair Metric Losses
 
-These act on embeddings and require *positive* and *negative* examples per anchor. `LossManager` handles mining via `sample_triplets()` / `sample_semihard_triplets()` from `ww_trainer/utils.py`.
+These act on embeddings and require *positive* and *negative* examples per anchor. `LossManager` handles mining via `sample_triplets()` / `sample_semihard_triplets()` from `wakeforge/utils.py`.
 
 The shared intuition: pull same-class embeddings together, push different-class embeddings apart, but only by a *margin* — once a triplet is "comfortably correct", contribute zero gradient. This concentrates training on the hard cases at the boundary, which is exactly where errors happen.
 

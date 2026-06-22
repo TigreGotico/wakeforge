@@ -1,6 +1,6 @@
 # Feature Extractors
 
-All extractors inherit from `BaseExtractor` — `ww_trainer/feats.py:70` and output `[B, T, F]` tensors.
+All extractors inherit from `BaseExtractor` — `wakeforge/feats.py:70` and output `[B, T, F]` tensors.
 
 ---
 
@@ -291,7 +291,7 @@ Neural VAD enrichment stream using the pre-trained `snakers4/silero-vad`. Append
 ---
 
 
-`ww-trainer` includes two classical statistical models adapted for high-performance wake-word feature extraction: `MarkovTransitionExtractor` and `HMMStateExtractor`.
+`wakeforge` includes two classical statistical models adapted for high-performance wake-word feature extraction: `MarkovTransitionExtractor` and `HMMStateExtractor`.
 
 These extractors bridge the gap between "bag of features" (like MFCC) and "temporal deep learning" (like GRU/Transformers) by capturing sequential patterns without adding many trainable neural parameters.
 
@@ -310,7 +310,7 @@ The `MarkovTransitionExtractor` captures the local transition dynamics of quanti
 ### Training:
 You must call `.fit(audio_list)` with wake-word samples.
 ```python
-from ww_trainer.feats import MfccExtractor, MarkovTransitionExtractor
+from wakeforge.feats import MfccExtractor, MarkovTransitionExtractor
 
 base = MfccExtractor()
 markov = MarkovTransitionExtractor(base, n_codes=16, order=2)
@@ -330,7 +330,7 @@ It implements the **HMM Forward Algorithm**. For every frame, it computes the po
 ### Training:
 Uses the Baum-Welch algorithm (unsupervised) via the `markovonnx` library.
 ```python
-from ww_trainer.feats import HMMStateExtractor
+from wakeforge.feats import HMMStateExtractor
 
 hmm = HMMStateExtractor(base, n_states=8, n_codes=32)
 hmm.fit(wake_word_samples, n_iter=10)

@@ -1,7 +1,7 @@
 """Smoke tests: layer freezing sets requires_grad=False, unfreeze restores."""
 import pytest
 
-from ww_trainer.trainer import WakeWordTrainer
+from wakeforge.trainer import WakeWordTrainer
 
 
 @pytest.fixture()

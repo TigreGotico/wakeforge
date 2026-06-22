@@ -3,9 +3,9 @@ import pytest
 import torch
 import torch.nn as nn
 
-from ww_trainer.tiers import get_tier, HARDWARE_TIERS, TierConfig
-from ww_trainer.loss import SizeAwareLoss
-from ww_trainer.sweep import _build_micro_search_space, _estimate_ffn_params
+from wakeforge.tiers import get_tier, HARDWARE_TIERS, TierConfig
+from wakeforge.loss import SizeAwareLoss
+from wakeforge.sweep import _build_micro_search_space, _estimate_ffn_params
 
 
 # ---- ESP32 tiers ----
@@ -53,8 +53,8 @@ def test_esp32_tiers_ordered_by_budget() -> None:
 @pytest.mark.parametrize("name", ["esp32_nano", "esp32_sweet", "esp32_max"])
 def test_esp32_tier_model_instantiation(name: str) -> None:
     """ESP32 tiers can be instantiated and produce output."""
-    from ww_trainer.feats import MfccExtractor
-    from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+    from wakeforge.feats import MfccExtractor
+    from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
     tier = get_tier(name)
     extractor = MfccExtractor(n_mfcc=tier.n_mfcc)
@@ -68,8 +68,8 @@ def test_esp32_tier_model_instantiation(name: str) -> None:
 
 def test_esp32_nano_within_budget() -> None:
     """Nano tier default config fits within param budget."""
-    from ww_trainer.feats import MfccExtractor
-    from ww_trainer.model import FfnClassifierHead
+    from wakeforge.feats import MfccExtractor
+    from wakeforge.model import FfnClassifierHead
 
     tier = get_tier("esp32_nano")
     head = FfnClassifierHead(input_size=tier.n_mfcc, hidden_dim=tier.hidden_dim, device="cpu")
@@ -175,7 +175,7 @@ def test_estimate_ffn_params_known_values() -> None:
 
 def test_estimate_ffn_params_matches_actual() -> None:
     """Estimation should match actual PyTorch parameter count."""
-    from ww_trainer.model import FfnClassifierHead
+    from wakeforge.model import FfnClassifierHead
     for n_mfcc, hdim in [(13, 16), (13, 64), (20, 32)]:
         head = FfnClassifierHead(input_size=n_mfcc, hidden_dim=hdim, dropout=0, device="cpu")
         actual = sum(p.numel() for p in head.parameters())

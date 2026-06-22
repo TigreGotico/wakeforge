@@ -1,7 +1,7 @@
 """Smoke tests: fitness score computation with known inputs."""
 import pytest
 
-from ww_trainer.evaluation import compute_fitness_score
+from wakeforge.evaluation import compute_fitness_score
 
 
 class TestFitnessScore:

@@ -42,7 +42,7 @@ import os
 import sys
 from pathlib import Path
 
-from ww_trainer.env import load_env
+from wakeforge.env import load_env
 load_env()
 
 os.environ.setdefault("OMP_NUM_THREADS", "12")
@@ -153,7 +153,7 @@ if NWW_DIR.exists():
 logger.info("Augmentation: %s", list(augment_opts.keys()) or "none")
 
 # ── Trainer ────────────────────────────────────────────────────────────────
-from ww_trainer.trainer import WakeWordTrainer
+from wakeforge.trainer import WakeWordTrainer
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -214,8 +214,8 @@ best_f1 = trainer.train(
 
 # ── Final viz pass ─────────────────────────────────────────────────────────
 # Generate projections for the final trained model regardless of schedule
-from ww_trainer.visualization import log_pca, log_tsne
-from ww_trainer.utils import read_dataset_csv
+from wakeforge.visualization import log_pca, log_tsne
+from wakeforge.utils import read_dataset_csv
 
 logger.info("Generating final embedding projections …")
 log_pca(

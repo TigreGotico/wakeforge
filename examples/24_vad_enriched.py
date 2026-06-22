@@ -7,8 +7,8 @@ combined voice activity probability. This lets the classifier focus on
 speech regions without learning VAD from scratch.
 """
 import torch
-from ww_trainer.feats import MfccExtractor, VoiceActivityExtractor
-from ww_trainer.model import GruClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, VoiceActivityExtractor
+from wakeforge.model import GruClassifierHead, BaseWakeModel
 
 
 def main() -> None:

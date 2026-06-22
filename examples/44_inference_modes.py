@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """All four inference modes on one model, side by side.
 
-ww-trainer can run a trained model four ways. They trade off how much audio is
+wakeforge can run a trained model four ways. They trade off how much audio is
 reconsidered each step against compute cost. This example builds one GRU model,
 exports the ONNX it needs, and runs the same audio through every mode so you can
 see the APIs and how the scores relate.
@@ -22,9 +22,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import GruClassifierHead, BaseWakeModel
-from ww_trainer.inference import OnnxWakeWordInferencer, OnnxStreamingWakeWord
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import GruClassifierHead, BaseWakeModel
+from wakeforge.inference import OnnxWakeWordInferencer, OnnxStreamingWakeWord
 
 SR = 16000
 N_MFCC = 40

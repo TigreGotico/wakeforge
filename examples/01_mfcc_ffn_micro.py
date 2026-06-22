@@ -2,7 +2,7 @@
 """Micro tier: MFCC extractor + FFN classifier head.
 
 The smallest architecture (~50K params), suitable for MCUs and RPi Zero.
-Demonstrates the fundamental ww-trainer workflow:
+Demonstrates the fundamental wakeforge workflow:
   1. Build extractor + head
   2. Combine into BaseWakeModel
   3. Forward pass on synthetic audio
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import torch
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def main() -> None:

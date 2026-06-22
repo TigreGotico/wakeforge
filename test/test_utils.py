@@ -15,14 +15,14 @@ def _labels(n: int = 8) -> torch.Tensor:
 # ---- pairwise_distance ----
 
 def test_pairwise_distance_shape():
-    from ww_trainer.utils import pairwise_distance
+    from wakeforge.utils import pairwise_distance
     emb = _emb(6)
     d = pairwise_distance(emb)
     assert d.shape == (6, 6)
 
 
 def test_pairwise_distance_zero_diagonal():
-    from ww_trainer.utils import pairwise_distance
+    from wakeforge.utils import pairwise_distance
     emb = _emb(6)
     d = pairwise_distance(emb)
     diag = torch.diag(d)
@@ -30,14 +30,14 @@ def test_pairwise_distance_zero_diagonal():
 
 
 def test_pairwise_distance_symmetric():
-    from ww_trainer.utils import pairwise_distance
+    from wakeforge.utils import pairwise_distance
     emb = _emb(6)
     d = pairwise_distance(emb)
     assert torch.allclose(d, d.t(), atol=1e-5)
 
 
 def test_pairwise_distance_nonnegative():
-    from ww_trainer.utils import pairwise_distance
+    from wakeforge.utils import pairwise_distance
     emb = _emb(6)
     d = pairwise_distance(emb)
     assert (d >= 0).all()
@@ -47,7 +47,7 @@ def test_pairwise_distance_nonnegative():
 
 def test_sample_triplets_validity():
     import random
-    from ww_trainer.utils import sample_triplets
+    from wakeforge.utils import sample_triplets
     random.seed(0)  # sample_triplets shuffles anchors via the global RNG
     emb = _emb(8)
     lab = _labels(8).long()
@@ -68,7 +68,7 @@ def test_sample_triplets_validity():
 
 def test_sample_triplets_no_valid_anchors():
     """All-negative batch returns None."""
-    from ww_trainer.utils import sample_triplets
+    from wakeforge.utils import sample_triplets
     emb = _emb(4)
     lab = torch.zeros(4, dtype=torch.long)  # no positives → no anchors
     a, p, n, frac = sample_triplets(lab, emb, margin=1.0)
@@ -79,7 +79,7 @@ def test_sample_triplets_no_valid_anchors():
 
 def test_violation_fraction_zero_when_well_separated():
     """Perfect separation → 0 violations."""
-    from ww_trainer.utils import triplet_violation_fraction
+    from wakeforge.utils import triplet_violation_fraction
     # Construct embeddings where AP distance << AN distance
     pos = torch.zeros(4, 8)
     neg = torch.ones(4, 8) * 10.0
@@ -91,7 +91,7 @@ def test_violation_fraction_zero_when_well_separated():
 
 def test_violation_fraction_nonzero_when_collapsed():
     """Collapsed embeddings → high violation rate."""
-    from ww_trainer.utils import triplet_violation_fraction
+    from wakeforge.utils import triplet_violation_fraction
     emb = torch.zeros(8, 8)  # all same → AP == AN == 0 → always violating
     labels = _labels(8).long()
     _, _, frac = triplet_violation_fraction(labels, emb, margin=1.0)
@@ -101,7 +101,7 @@ def test_violation_fraction_nonzero_when_collapsed():
 # ---- get_hard_pair_distances ----
 
 def test_get_hard_pair_distances_shape():
-    from ww_trainer.utils import get_hard_pair_distances
+    from wakeforge.utils import get_hard_pair_distances
     emb = _emb(8)
     lab = _labels(8).long()
     d_ap, d_an = get_hard_pair_distances(lab, emb)
@@ -114,7 +114,7 @@ def test_get_hard_pair_distances_shape():
 # ---- pairwise_cosine_similarity ----
 
 def test_pairwise_cosine_similarity_normalized():
-    from ww_trainer.utils import pairwise_cosine_similarity
+    from wakeforge.utils import pairwise_cosine_similarity
     import torch.nn.functional as F
     emb = F.normalize(_emb(6), p=2, dim=1)
     sim = pairwise_cosine_similarity(emb)

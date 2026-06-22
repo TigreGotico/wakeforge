@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from ww_trainer.trainer import WakeWordTrainer
+from wakeforge.trainer import WakeWordTrainer
 
 
 @pytest.fixture

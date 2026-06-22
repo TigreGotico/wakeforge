@@ -5,8 +5,8 @@
 sequence. A production-proven hybrid architecture for KWS.
 """
 import torch
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import CRNNHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import CRNNHead, BaseWakeModel
 
 
 def main() -> None:

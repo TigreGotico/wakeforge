@@ -1,4 +1,4 @@
-"""Extended tests for ww_trainer/visualization.py — mocked matplotlib, all functions."""
+"""Extended tests for wakeforge/visualization.py — mocked matplotlib, all functions."""
 import numpy as np
 import pytest
 import soundfile as sf
@@ -56,13 +56,13 @@ def _make_dataset(tmp_path, n: int = 10):
 
 class TestPlotRoc:
     def test_returns_path(self, tmp_path):
-        from ww_trainer.visualization import plot_roc
+        from wakeforge.visualization import plot_roc
         targets, probs = _targets_probs()
         result = plot_roc(targets, probs, epoch=1, plot_dir=tmp_path, auc=0.9)
         assert result is None or isinstance(result, Path)
 
     def test_mlflow_artifact_logged(self, tmp_path):
-        from ww_trainer.visualization import plot_roc
+        from wakeforge.visualization import plot_roc
         targets, probs = _targets_probs()
         mock_mlflow = MagicMock()
         result = plot_roc(targets, probs, epoch=1, plot_dir=tmp_path, auc=0.9, mlflow=mock_mlflow)
@@ -70,7 +70,7 @@ class TestPlotRoc:
             mock_mlflow.log_artifact.assert_called_once()
 
     def test_mlflow_failure_handled(self, tmp_path):
-        from ww_trainer.visualization import plot_roc
+        from wakeforge.visualization import plot_roc
         targets, probs = _targets_probs()
         mock_mlflow = MagicMock()
         mock_mlflow.log_artifact.side_effect = RuntimeError("mlflow down")
@@ -78,7 +78,7 @@ class TestPlotRoc:
         plot_roc(targets, probs, epoch=1, plot_dir=tmp_path, auc=0.9, mlflow=mock_mlflow)
 
     def test_bad_data_returns_none(self, tmp_path):
-        from ww_trainer.visualization import plot_roc
+        from wakeforge.visualization import plot_roc
         result = plot_roc([], [], epoch=1, plot_dir=tmp_path, auc=0.0)
         assert result is None
 
@@ -87,20 +87,20 @@ class TestPlotRoc:
 
 class TestPlotPr:
     def test_returns_path(self, tmp_path):
-        from ww_trainer.visualization import plot_pr
+        from wakeforge.visualization import plot_pr
         targets, probs = _targets_probs()
         result = plot_pr(targets, probs, epoch=1, plot_dir=tmp_path)
         assert result is None or isinstance(result, Path)
 
     def test_mlflow_failure_handled(self, tmp_path):
-        from ww_trainer.visualization import plot_pr
+        from wakeforge.visualization import plot_pr
         targets, probs = _targets_probs()
         mock_mlflow = MagicMock()
         mock_mlflow.log_artifact.side_effect = RuntimeError("fail")
         plot_pr(targets, probs, epoch=1, plot_dir=tmp_path, mlflow=mock_mlflow)
 
     def test_bad_data_returns_none(self, tmp_path):
-        from ww_trainer.visualization import plot_pr
+        from wakeforge.visualization import plot_pr
         result = plot_pr([], [], epoch=1, plot_dir=tmp_path)
         assert result is None
 
@@ -109,20 +109,20 @@ class TestPlotPr:
 
 class TestPlotDet:
     def test_returns_path(self, tmp_path):
-        from ww_trainer.visualization import plot_det
+        from wakeforge.visualization import plot_det
         targets, probs = _targets_probs()
         result = plot_det(targets, probs, epoch=1, plot_dir=tmp_path)
         assert result is None or isinstance(result, Path)
 
     def test_mlflow_failure_handled(self, tmp_path):
-        from ww_trainer.visualization import plot_det
+        from wakeforge.visualization import plot_det
         targets, probs = _targets_probs()
         mock_mlflow = MagicMock()
         mock_mlflow.log_artifact.side_effect = RuntimeError("fail")
         plot_det(targets, probs, epoch=1, plot_dir=tmp_path, mlflow=mock_mlflow)
 
     def test_bad_data_returns_none(self, tmp_path):
-        from ww_trainer.visualization import plot_det
+        from wakeforge.visualization import plot_det
         result = plot_det([], [], epoch=1, plot_dir=tmp_path)
         assert result is None
 
@@ -131,25 +131,25 @@ class TestPlotDet:
 
 class TestConfidenceHistogram:
     def test_creates_file(self, tmp_path):
-        from ww_trainer.visualization import log_confidence_histogram
+        from wakeforge.visualization import log_confidence_histogram
         targets, probs = _targets_probs(50)
         result = log_confidence_histogram(targets, probs, epoch=3, outdir=tmp_path)
         assert result is not None
         assert Path(result).exists()
 
     def test_empty_returns_none(self, tmp_path):
-        from ww_trainer.visualization import log_confidence_histogram
+        from wakeforge.visualization import log_confidence_histogram
         assert log_confidence_histogram([], [], epoch=1, outdir=tmp_path) is None
 
     def test_mlflow_logged(self, tmp_path):
-        from ww_trainer.visualization import log_confidence_histogram
+        from wakeforge.visualization import log_confidence_histogram
         targets, probs = _targets_probs(20)
         mock_mlflow = MagicMock()
         log_confidence_histogram(targets, probs, epoch=1, outdir=tmp_path, mlflow=mock_mlflow)
         mock_mlflow.log_artifact.assert_called_once()
 
     def test_mlflow_failure_handled(self, tmp_path):
-        from ww_trainer.visualization import log_confidence_histogram
+        from wakeforge.visualization import log_confidence_histogram
         targets, probs = _targets_probs(20)
         mock_mlflow = MagicMock()
         mock_mlflow.log_artifact.side_effect = RuntimeError("fail")
@@ -157,7 +157,7 @@ class TestConfidenceHistogram:
         log_confidence_histogram(targets, probs, epoch=1, outdir=tmp_path, mlflow=mock_mlflow)
 
     def test_custom_bins(self, tmp_path):
-        from ww_trainer.visualization import log_confidence_histogram
+        from wakeforge.visualization import log_confidence_histogram
         targets, probs = _targets_probs(20)
         result = log_confidence_histogram(targets, probs, epoch=1, outdir=tmp_path, bins=10)
         assert result is not None
@@ -167,7 +167,7 @@ class TestConfidenceHistogram:
 
 class TestLogPca:
     def test_returns_path(self, tmp_path):
-        from ww_trainer.visualization import log_pca
+        from wakeforge.visualization import log_pca
         model = _stub_model()
         dataset = _make_dataset(tmp_path)
         result, _ = log_pca(model, dataset, outdir=tmp_path, epoch=1, device="cpu")
@@ -176,7 +176,7 @@ class TestLogPca:
             assert Path(result).exists()
 
     def test_mlflow_logged(self, tmp_path):
-        from ww_trainer.visualization import log_pca
+        from wakeforge.visualization import log_pca
         model = _stub_model()
         dataset = _make_dataset(tmp_path)
         mock_mlflow = MagicMock()
@@ -184,7 +184,7 @@ class TestLogPca:
         mock_mlflow.log_artifact.assert_called_once()
 
     def test_mlflow_failure_handled(self, tmp_path):
-        from ww_trainer.visualization import log_pca
+        from wakeforge.visualization import log_pca
         model = _stub_model()
         dataset = _make_dataset(tmp_path)
         mock_mlflow = MagicMock()
@@ -196,28 +196,28 @@ class TestLogPca:
 
 class TestLogTsne:
     def test_returns_path(self, tmp_path):
-        from ww_trainer.visualization import log_tsne
+        from wakeforge.visualization import log_tsne
         model = _stub_model()
         dataset = _make_dataset(tmp_path)
         result, _ = log_tsne(model, dataset, outdir=tmp_path, epoch=1, device="cpu")
         assert result is None or isinstance(result, (str, Path))
 
     def test_empty_dataset_returns_none(self, tmp_path):
-        from ww_trainer.visualization import log_tsne
+        from wakeforge.visualization import log_tsne
         model = _stub_model()
         result, _ = log_tsne(model, [], outdir=tmp_path, epoch=1, device="cpu")
         assert result is None
 
     def test_string_outdir(self, tmp_path):
         """outdir can be a string (converted internally)."""
-        from ww_trainer.visualization import log_tsne
+        from wakeforge.visualization import log_tsne
         model = _stub_model()
         dataset = _make_dataset(tmp_path)
         result, _ = log_tsne(model, dataset, outdir=str(tmp_path), epoch=1, device="cpu")
         assert result is None or isinstance(result, (str, Path))
 
     def test_mlflow_logged(self, tmp_path):
-        from ww_trainer.visualization import log_tsne
+        from wakeforge.visualization import log_tsne
         model = _stub_model()
         dataset = _make_dataset(tmp_path)
         mock_mlflow = MagicMock()
@@ -229,7 +229,7 @@ class TestLogTsne:
 class TestLogUmap:
     def test_umap_fallback_to_tsne(self, tmp_path):
         """Without umap-learn, falls back to t-SNE."""
-        import ww_trainer.visualization as viz
+        import wakeforge.visualization as viz
         model = _stub_model()
         dataset = _make_dataset(tmp_path, n=40)
         orig = viz._HAS_UMAP
@@ -242,7 +242,7 @@ class TestLogUmap:
 
     def test_umap_with_real_umap(self, tmp_path):
         """umap-learn is a declared test dependency — exercise the real path."""
-        import ww_trainer.visualization as viz
+        import wakeforge.visualization as viz
         model = _stub_model()
         dataset = _make_dataset(tmp_path)
         assert viz._HAS_UMAP, "umap-learn is a test dependency and must be importable"
@@ -250,7 +250,7 @@ class TestLogUmap:
         assert result is None or isinstance(result, (str, Path))
 
     def test_mlflow_logged(self, tmp_path):
-        import ww_trainer.visualization as viz
+        import wakeforge.visualization as viz
         model = _stub_model()
         dataset = _make_dataset(tmp_path, n=40)
         mock_mlflow = MagicMock()
@@ -263,7 +263,7 @@ class TestLogUmap:
             viz._HAS_UMAP = orig
 
     def test_mlflow_failure_handled(self, tmp_path):
-        import ww_trainer.visualization as viz
+        import wakeforge.visualization as viz
         model = _stub_model()
         dataset = _make_dataset(tmp_path, n=40)
         mock_mlflow = MagicMock()
@@ -280,7 +280,7 @@ class TestLogUmap:
 
 class TestLogEmbeddingsStats:
     def test_returns_dict(self, tmp_path):
-        from ww_trainer.visualization import log_embeddings_stats
+        from wakeforge.visualization import log_embeddings_stats
         model = _stub_model()
         dataset = _make_dataset(tmp_path)
         stats = log_embeddings_stats(model, dataset, epoch=1, device="cpu")
@@ -290,7 +290,7 @@ class TestLogEmbeddingsStats:
         assert "embed_var_total" in stats
 
     def test_intra_class_variance(self, tmp_path):
-        from ww_trainer.visualization import log_embeddings_stats
+        from wakeforge.visualization import log_embeddings_stats
         model = _stub_model()
         dataset = _make_dataset(tmp_path, n=10)
         stats = log_embeddings_stats(model, dataset, epoch=1, device="cpu")
@@ -298,7 +298,7 @@ class TestLogEmbeddingsStats:
         assert "intra_pos_var" in stats or "intra_neg_var" in stats
 
     def test_mlflow_logged(self, tmp_path):
-        from ww_trainer.visualization import log_embeddings_stats
+        from wakeforge.visualization import log_embeddings_stats
         model = _stub_model()
         dataset = _make_dataset(tmp_path)
         mock_mlflow = MagicMock()

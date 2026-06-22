@@ -1,6 +1,6 @@
 # Classifier Heads
 
-All heads inherit from `ClassifierHead` — `ww_trainer/model.py:27`. Input: `[B, T, F]` features. Output: `[B]` logits (apply sigmoid for probability). All heads provide `embed()` for metric learning losses.
+All heads inherit from `ClassifierHead` — `wakeforge/model.py:27`. Input: `[B, T, F]` features. Output: `[B]` logits (apply sigmoid for probability). All heads provide `embed()` for metric learning losses.
 
 ---
 
@@ -26,7 +26,7 @@ All heads inherit from `ClassifierHead` — `ww_trainer/model.py:27`. Input: `[B
 
 Supporting module: `AttentionPooling` — `model.py:812`. Used internally by `ConformerHead`.
 
-`ConvAttentionHead` is ported from [livekit/livekit-wakeword](https://github.com/livekit/livekit-wakeword) (Apache-2.0). Their docs report "60x lower AUT and 100x fewer FPs/h vs openWakeWord" with this head over a frozen embedding front-end. The port relaxes the original fixed `LayerNorm([D, T=16])` to `LayerNorm(D)` over the channel axis, so the head accepts any `T` and exports with a dynamic time axis like the rest of `ww-trainer`.
+`ConvAttentionHead` is ported from [livekit/livekit-wakeword](https://github.com/livekit/livekit-wakeword) (Apache-2.0). Their docs report "60x lower AUT and 100x fewer FPs/h vs openWakeWord" with this head over a frozen embedding front-end. The port relaxes the original fixed `LayerNorm([D, T=16])` to `LayerNorm(D)` over the channel axis, so the head accepts any `T` and exports with a dynamic time axis like the rest of `wakeforge`.
 
 ---
 
@@ -225,12 +225,12 @@ Two-stage head: FFN backbone maps pooled frame features to a fixed-size embeddin
 - `poly` — captures interactions; use with small `degree` (2-3); slow for large SV counts.
 - `sigmoid` — resembles a two-layer neural network; sensitive to `gamma` and `coef0`.
 
-**Optional dependency:** `fit_ocsvm()` requires `scikit-learn`. Install with `pip install ww_trainer[ocsvm]`.
+**Optional dependency:** `fit_ocsvm()` requires `scikit-learn`. Install with `pip install wakeforge[ocsvm]`.
 
-**Tier preset:** `ocsvm_small` — MFCC-40 + OCSVMHead (hidden=128, embed=64) — `ww_trainer/tiers.py:174`.
+**Tier preset:** `ocsvm_small` — MFCC-40 + OCSVMHead (hidden=128, embed=64) — `wakeforge/tiers.py:174`.
 
 ```python
-from ww_trainer.model import OCSVMHead
+from wakeforge.model import OCSVMHead
 
 head = OCSVMHead(input_size=40, nu=0.05, kernel="rbf")
 # ... Stage 1 training loop using BCE loss on head.forward() ...
@@ -272,7 +272,7 @@ EfficientNet-B0 (Tan & Le, 2019) applied to log-mel spectrograms treated as sing
 
 **Dependency:** `pip install torchvision`
 
-**Tier preset:** `efficientnet_small` — FilterBank-40 + EfficientNetHead — `ww_trainer/tiers.py:107`.
+**Tier preset:** `efficientnet_small` — FilterBank-40 + EfficientNetHead — `wakeforge/tiers.py:107`.
 
 **When to use:** When you have abundant data and a server/laptop, and want a 2D-CNN baseline without hand-tuning architecture.
 

@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from ww_trainer.cache import FeatureCache, make_extractor_params_hash
+from wakeforge.cache import FeatureCache, make_extractor_params_hash
 
 
 @pytest.fixture()

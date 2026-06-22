@@ -2,7 +2,7 @@
 import pytest
 import torch
 
-from ww_trainer.trainer import WakeWordTrainer
+from wakeforge.trainer import WakeWordTrainer
 
 
 _ALL_HEADS = [

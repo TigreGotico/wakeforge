@@ -5,8 +5,8 @@
 6 residual blocks with dilations [1, 2, 4, 8, 16, 32].
 """
 import torch
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import Res15Head, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import Res15Head, BaseWakeModel
 
 
 def main() -> None:

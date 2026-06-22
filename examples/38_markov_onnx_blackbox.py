@@ -13,8 +13,8 @@ import torch
 import os
 from pathlib import Path
 
-from ww_trainer.feats import OnnxFeatureExtractor, MfccExtractor, MarkovTransitionExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import OnnxFeatureExtractor, MfccExtractor, MarkovTransitionExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def main() -> None:

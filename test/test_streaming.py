@@ -4,8 +4,8 @@ import pytest
 import torch
 import torch.nn as nn
 
-from ww_trainer.feats import MfccExtractor, SlidingFeatureCacheTensor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, SlidingFeatureCacheTensor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 @pytest.fixture
@@ -63,7 +63,7 @@ def test_onnx_inferencer_streaming(tmp_path):
     extractor.export_to_onnx(ext_path)
     head.export_to_onnx(head_path)
 
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
     inferencer = OnnxWakeWordInferencer(ext_path, head_path, sample_rate=16000, device="cpu")
 
     chunk = np.zeros(4000, dtype=np.float32)

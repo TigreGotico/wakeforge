@@ -10,4 +10,4 @@ jobs:
     uses: OpenVoiceOS/gh-automations/.github/workflows/repo-health.yml@dev
     secrets: inherit
     with:
-      version_file: 'ww_trainer/version.py'
+      version_file: 'wakeforge/version.py'

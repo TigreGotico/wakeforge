@@ -10,11 +10,11 @@ Demonstrates the full OCSVMHead workflow:
 
 Prerequisites
 -------------
-    pip install ww_trainer[ocsvm]   # scikit-learn only needed for fit_ocsvm()
+    pip install wakeforge[ocsvm]   # scikit-learn only needed for fit_ocsvm()
 
 Use the ``ocsvm_small`` tier for a real training run:
 
-    from ww_trainer.quickstart import train_from_wakeword
+    from wakeforge.quickstart import train_from_wakeword
     train_from_wakeword("hey jarvis", "./hey_jarvis", tier="ocsvm_small", epochs=30)
 """
 import tempfile
@@ -24,8 +24,8 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import OCSVMHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import OCSVMHead, BaseWakeModel
 
 
 # ---------------------------------------------------------------------------
@@ -126,7 +126,7 @@ def main() -> None:
 
     # --- Summary ---
     print("\n--- Summary ---")
-    print("Stage 1: train backbone with BCE/focal loss (standard ww-trainer loop)")
+    print("Stage 1: train backbone with BCE/focal loss (standard wakeforge loop)")
     print("Stage 2: fit_ocsvm() — fits OneClassSVM on positive embeddings")
     print("Export:  both stages collapse into a single head ONNX graph")
     print("Tier:    use tier='ocsvm_small' in train_from_wakeword() for a real run")

@@ -1,10 +1,10 @@
-"""Tests for ww_trainer/benchmark.py"""
+"""Tests for wakeforge/benchmark.py"""
 import pytest
 import numpy as np
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead, GruClassifierHead
-from ww_trainer.benchmark import (
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead, GruClassifierHead
+from wakeforge.benchmark import (
     count_params,
     bench_extractor,
     bench_model,

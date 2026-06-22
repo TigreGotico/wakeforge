@@ -1,4 +1,4 @@
-# ww-trainer — Training Guide
+# wakeforge — Training Guide
 
 Step-by-step guide for training a wake word model from raw audio data to a deployed ONNX checkpoint.
 
@@ -66,7 +66,7 @@ All audio is expected at 16 000 Hz. `AudioDataset.__getitem__` (`dataset.py:284`
 - Use `micro` only for truly constrained targets (MCUs, RPi Zero).
 
 ```bash
-ww_trainer-train --list-tiers
+wakeforge-train --list-tiers
 ```
 
 ---
@@ -76,7 +76,7 @@ ww_trainer-train --list-tiers
 ### Micro tier (MFCC + FFN, no GPU)
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --tier micro \
@@ -88,7 +88,7 @@ ww_trainer-train \
 ### Small tier (MFCC + GRU)
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --tier small \
@@ -100,7 +100,7 @@ ww_trainer-train \
 ### Medium tier (HuBERT ONNX + FFN)
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --featurizer distilhubert.onnx \
@@ -114,7 +114,7 @@ ww_trainer-train \
 ### Large tier (HuBERT PyTorch + bidirectional GRU, GPU)
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --tier large \
@@ -130,7 +130,7 @@ ww_trainer-train \
 
 ## 4. Full CLI Reference
 
-All options for `ww_trainer-train` (`trainer.py:668`):
+All options for `wakeforge-train` (`trainer.py:668`):
 
 ### Hardware tier preset
 
@@ -337,7 +337,7 @@ Augmentation is applied on-the-fly in `AudioDataset.get_augmented` (`dataset.py:
 | Reverb (RIR) | 0.3 (if folder set) | `--rir-folder` |
 | Pitch shift | 0.3 (always) | `--pitch-min/max` in semitones |
 | Speed perturbation | 0.3 (always) | `--speed-min/max` as factor |
-| Voice cloning | `--vc-prob` (wake only) | `--vc-folder`, requires `ww_trainer[vc]` |
+| Voice cloning | `--vc-prob` (wake only) | `--vc-folder`, requires `wakeforge[vc]` |
 
 `--aug-prob` is the master gate: a sample is augmented only if `random() < aug_prob`. Set `--aug-prob 0` to disable all augmentation.
 
@@ -352,7 +352,7 @@ Post-augmentation: peak normalization to `[-1, 1]` (`dataset.py:239`–`241`).
 Enables `torch.amp.autocast` + `GradScaler` (`trainer.py:339`–`342`, `trainer.py:447`). Requires CUDA. Reduces memory usage and speeds up training on modern GPUs (Ampere and newer benefit most). On CPU it has no effect.
 
 ```bash
-ww_trainer-train ... --amp --device cuda
+wakeforge-train ... --amp --device cuda
 ```
 
 ### Gradient accumulation (`--accumulate-grad-batches N`)
@@ -361,7 +361,7 @@ Accumulates gradients over N batches before calling `optimizer.step()` (`trainer
 
 ```bash
 # Effective batch size = 16 * 4 = 64
-ww_trainer-train ... --batch-size 16 --accumulate-grad-batches 4
+wakeforge-train ... --batch-size 16 --accumulate-grad-batches 4
 ```
 
 ---
@@ -371,7 +371,7 @@ ww_trainer-train ... --batch-size 16 --accumulate-grad-batches 4
 Pass a tracking URI to enable MLflow logging:
 
 ```bash
-ww_trainer-train ... --mlflow-uri http://localhost:5000
+wakeforge-train ... --mlflow-uri http://localhost:5000
 ```
 
 What gets logged (`trainer.py:99`–`116`, `trainer.py:479`–`534`):
@@ -460,7 +460,7 @@ Hard-negative inference scores are persisted to `hardneg_cache.pt` and reloaded 
 
 ## 12. Voice Conversion Backends
 
-`ww_trainer/vc_helpers.py` is a thin delegation to the pure-ONNX
+`wakeforge/vc_helpers.py` is a thin delegation to the pure-ONNX
 [voiceclonnx](https://github.com/TigreGotico/voiceclonnx) library — there is no
 bespoke backend hierarchy. Voice conversion is audio-to-audio only; pick one of
 voiceclonnx's 14 engines. Text→speech is handled separately by the OVOS TTS
@@ -474,7 +474,7 @@ datagen pipeline.
 | `linacodec` | 48 kHz | Codec-quality (formerly vendored, now a voiceclonnx engine). |
 | `chatterbox` | 24 kHz | Chatterbox AR codec-LM, VC path. |
 
-See `voiceclonnx` for the full list; `from ww_trainer.vc_helpers import list_engines`.
+See `voiceclonnx` for the full list; `from wakeforge.vc_helpers import list_engines`.
 
 **Select an engine:**
 
@@ -490,7 +490,7 @@ export WW_VC_ENGINE=knnvc        # any of the 14 voiceclonnx engines
 **Python API:**
 
 ```python
-from ww_trainer.vc_helpers import load_vc_backend
+from wakeforge.vc_helpers import load_vc_backend
 
 backend = load_vc_backend()                    # auto-detect
 backend.tts("hey mycroft", donor.wav, out.wav, exaggeration=0.4)
@@ -503,7 +503,7 @@ print(backend.sample_rate)                     # 24000 or 48000
 ## 13. Resuming Training
 
 ```bash
-ww_trainer-train \
+wakeforge-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
   --tier small \

@@ -5,8 +5,8 @@ Purely 1D temporal convolutions with residual connections.
 Two variants: TC-ResNet8 (3 blocks) and TC-ResNet14 (6 blocks).
 """
 import torch
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import TCResNetHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import TCResNetHead, BaseWakeModel
 
 
 def main() -> None:

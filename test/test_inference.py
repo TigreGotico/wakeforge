@@ -1,4 +1,4 @@
-"""Tests for ww_trainer/inference.py — ONNX-only inference."""
+"""Tests for wakeforge/inference.py — ONNX-only inference."""
 import numpy as np
 import pytest
 import torch
@@ -59,13 +59,13 @@ def onnx_sessions(tmp_path):
 
 def test_import_no_torch():
     """OnnxWakeWordInferencer must be importable (onnxruntime-only module)."""
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
     assert OnnxWakeWordInferencer is not None
 
 
 def test_no_torch_in_module_source():
     """inference.py must not contain 'import torch' at module level."""
-    import ww_trainer.inference as inf_mod
+    import wakeforge.inference as inf_mod
     import inspect
     source = inspect.getsource(inf_mod)
     # Only flag unindented (top-level) torch import statements; indented ones are fine
@@ -80,7 +80,7 @@ def test_no_torch_in_module_source():
 
 
 def test_infer_returns_probability(onnx_sessions):
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
     ext_path, head_path = onnx_sessions
     inferencer = OnnxWakeWordInferencer(ext_path, head_path, sample_rate=16000, device="cpu")
     audio = np.zeros(16000, dtype=np.float32)
@@ -90,7 +90,7 @@ def test_infer_returns_probability(onnx_sessions):
 
 
 def test_infer_batch(onnx_sessions):
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
     ext_path, head_path = onnx_sessions
     inferencer = OnnxWakeWordInferencer(ext_path, head_path, sample_rate=16000, device="cpu")
     batch = np.zeros((3, 16000), dtype=np.float32)
@@ -100,7 +100,7 @@ def test_infer_batch(onnx_sessions):
 
 
 def test_infer_streaming(onnx_sessions):
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
     ext_path, head_path = onnx_sessions
     inferencer = OnnxWakeWordInferencer(ext_path, head_path, sample_rate=16000, device="cpu")
     chunk = np.zeros(4000, dtype=np.float32)
@@ -113,7 +113,7 @@ def test_infer_streaming(onnx_sessions):
 
 
 def test_infer_rejects_2d_input(onnx_sessions):
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
     ext_path, head_path = onnx_sessions
     inferencer = OnnxWakeWordInferencer(ext_path, head_path, sample_rate=16000, device="cpu")
     with pytest.raises(ValueError):

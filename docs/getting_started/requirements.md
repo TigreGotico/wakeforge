@@ -1,6 +1,6 @@
 # Resource Requirements — Disk, Bandwidth, RAM, Time
 
-What `ww_trainer-quickstart` will actually cost you before you run it.
+What `wakeforge-quickstart` will actually cost you before you run it.
 
 ## TL;DR — pick a preset
 
@@ -13,7 +13,7 @@ What `ww_trainer-quickstart` will actually cost you before you run it.
 | **Production** | `--n-positive 5000 --epochs 100 --tier large` | ~15–20 GB | ~7 GB | ~8 GB | not recommended | ~1–2 h |
 | **Kitchen sink** | every dataset + VC engine weights + all SSL featurizers — see [§ All-in](#all-in-budget) | ~30–35 GB | ~25 GB | ~8 GB | — | — |
 
-HF caches the raw dataset under `~/.cache/huggingface/` and ww-trainer
+HF caches the raw dataset under `~/.cache/huggingface/` and wakeforge
 re-writes each used sample as a 16 kHz mono WAV into
 `<output-dir>/dataset/`. Plan for both. CPU times assume an 8-core x86-64
 laptop; GPU times a mid-range consumer card (RTX 3060 or similar).
@@ -21,9 +21,9 @@ laptop; GPU times a mid-range consumer card (RTX 3060 or similar).
 ## Datasets downloaded
 
 Sources are declared in `NEGATIVE_DATASETS` —
-[`ww_trainer/datagen.py:47-73`](../../ww_trainer/datagen.py).
+[`wakeforge/datagen.py:47-73`](../../wakeforge/datagen.py).
 "Upstream" is the full repo size on HF (what ends up in the HF cache if
-loaded non-streaming). "Local output" is what ww-trainer writes under
+loaded non-streaming). "Local output" is what wakeforge writes under
 `<output-dir>/dataset/` after sampling and resampling to 16 kHz WAV.
 
 | Dataset | Role | Default cap | Upstream | Local output |
@@ -60,7 +60,7 @@ rm -rf ~/.cache/huggingface/datasets/datasets--agkphysics--AudioSet
 ```
 
 This release forces streaming for AudioSet
-([`STREAMING_ONLY_DATASETS` — `ww_trainer/datagen.py`](../../ww_trainer/datagen.py)),
+([`STREAMING_ONLY_DATASETS` — `wakeforge/datagen.py`](../../wakeforge/datagen.py)),
 so the cache will not balloon again.
 
 ## Pre-built positives — skip the synth step
@@ -69,7 +69,7 @@ When your wake word is one of the phrases in the
 [**Synthetic WakeWord Datasets** collection](https://huggingface.co/collections/TigreGotico/synthetic-wakeword-datasets-68ee52b6976ed8a20c8cf98f),
 `run_datagen_pipeline` downloads them instead of running TTS. The
 mapping lives in
-[`KNOWN_POSITIVE_DATASETS` — `ww_trainer/datagen.py:37`](../../ww_trainer/datagen.py).
+[`KNOWN_POSITIVE_DATASETS` — `wakeforge/datagen.py:37`](../../wakeforge/datagen.py).
 Just type the phrase — no `--vc-refs`, no TTS plugins, no language tag.
 
 | Wake word phrase | HF dataset | Size |
@@ -99,7 +99,7 @@ When the phrase is novel, datagen falls back to TTS. Per-sample size:
 ```
 
 For the default `n_positive=1000`
-([`QuickstartConfig` — `ww_trainer/quickstart.py:50`](../../ww_trainer/quickstart.py)):
+([`QuickstartConfig` — `wakeforge/quickstart.py:50`](../../wakeforge/quickstart.py)):
 
 | n_positive | Pre-VAD | Post-VAD trim |
 |---|---|---|
@@ -107,7 +107,7 @@ For the default `n_positive=1000`
 | 1 000 (default) | ~48 MB | ~35 MB |
 | 5 000 (production) | ~240 MB | ~175 MB |
 
-VAD trim is [`trim_silence_vad` — `ww_trainer/datagen.py:111`](../../ww_trainer/datagen.py),
+VAD trim is [`trim_silence_vad` — `wakeforge/datagen.py:111`](../../wakeforge/datagen.py),
 typically 10–30 % smaller after silence removal.
 
 ## Voice conversion — essential for no-real-data runs
@@ -144,7 +144,7 @@ is already downloaded as a negatives source and contains short clean
 speech from many speakers — point `--vc-refs` straight at it:
 
 ```bash
-ww_trainer-quickstart \
+wakeforge-quickstart \
   --wake-word "hey acme" \
   --output-dir ./hey_acme \
   --vc-refs ./hey_acme/dataset/negatives/not-wake-words-speech-en
@@ -154,11 +154,11 @@ Other donors: any directory of short (3–10 s) clean speech WAVs at any
 sample rate (the engine resamples internally). LibriSpeech, phone
 memos, or a single friend's voice all work.
 
-See [`voice_convert_batch` — `ww_trainer/datagen.py:349`](../../ww_trainer/datagen.py).
+See [`voice_convert_batch` — `wakeforge/datagen.py:349`](../../wakeforge/datagen.py).
 
 ## Trained-model footprint
 
-Tier definitions live in [`ww_trainer/tiers.py:29-185`](../../ww_trainer/tiers.py).
+Tier definitions live in [`wakeforge/tiers.py:29-185`](../../wakeforge/tiers.py).
 ONNX sizes are estimates for the **head** only; SSL tiers also ship a
 ~300 MB–2 GB frozen featurizer ONNX alongside.
 
@@ -173,7 +173,7 @@ ONNX sizes are estimates for the **head** only; SSL tiers also ship a
 | `ssl_small` | ~200 K | ~800 KB | ~300 MB (TinyHuBERT / DistilHuBERT) |
 | `large` | ~2 M | ~8 MB | ~1–2 GB (HuBERT base / Wav2Vec2-BERT) |
 
-Run `ww_trainer-tiers` to print the live table.
+Run `wakeforge-tiers` to print the live table.
 
 Pre-exported feature-extractor ONNX files for SSL tiers live in the
 [`onnx-feature-extractors` collection](https://huggingface.co/collections/TigreGotico/onnx-feature-extractors-690a3d2bced386cc3c338c77):
@@ -185,7 +185,7 @@ Pre-exported feature-extractor ONNX files for SSL tiers live in the
 
 ## All-in budget
 
-Pulling **every** HF asset ww-trainer can use, with voiceclonnx VC
+Pulling **every** HF asset wakeforge can use, with voiceclonnx VC
 engine weights cached and one cached SSL featurizer per tier:
 
 | Category | Subtotal |
@@ -211,7 +211,7 @@ cost. Running many experiments multiplies the local-outputs row.
 | PyTorch hub | `~/.cache/torch/hub/` | `TORCH_HOME` |
 | OVOS plugin TTS audio | `~/.cache/mycroft/` | `XDG_CACHE_HOME` |
 
-Caches are shared across all `ww_trainer-quickstart` runs — the first
+Caches are shared across all `wakeforge-quickstart` runs — the first
 run pays the full download cost.
 
 ## How to slim down a run

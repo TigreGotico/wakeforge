@@ -8,7 +8,7 @@ import time
 
 import torch
 
-from ww_trainer.feats import (
+from wakeforge.feats import (
     MfccExtractor,
     FilterbankExtractor,
     SincNetExtractor,

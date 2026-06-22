@@ -5,7 +5,7 @@ conditions wake-word detection on the **phoneme sequence** of the target keyword
 learning its raw acoustic fingerprint. This improves generalisation across speakers, accents,
 and recording conditions — particularly for under-represented speakers.
 
-ww-trainer integrates PhonMatchNet as a native modality with two usage modes.
+wakeforge integrates PhonMatchNet as a native modality with two usage modes.
 
 ---
 
@@ -23,7 +23,7 @@ acoustics.  At inference, pass any IPA sequence to score an arbitrary wake word 
 the model saw phonemically similar keywords during training.
 
 **Phoneme IDs are passed per-batch** during training (not baked in at init time).
-The `collate_fn` (`ww_trainer/dataset.py:collate_fn`) pads the per-sample ID lists into
+The `collate_fn` (`wakeforge/dataset.py:collate_fn`) pads the per-sample ID lists into
 a `[B, max_seq]` int64 tensor, which the training loop threads through to the model.
 
 Negatives should carry the IPA of the keyword they are negative *for* (same keyword in a
@@ -33,12 +33,12 @@ single-keyword setup; the relevant keyword in a multi-keyword setup).
 
 ## Phoneme vocabulary
 
-ww-trainer uses **IPA (International Phonetic Alphabet)** — 159 symbols covering all major
-world languages (`ww_trainer/phonmatch.py:IPA_VOCAB`). ARPAbet is English-only; IPA is the
+wakeforge uses **IPA (International Phonetic Alphabet)** — 159 symbols covering all major
+world languages (`wakeforge/phonmatch.py:IPA_VOCAB`). ARPAbet is English-only; IPA is the
 correct choice for any multilingual or non-English wake word.
 
 ```python
-from ww_trainer.phonmatch import IPA_VOCAB, ipa_to_ids, arpabet_to_ids
+from wakeforge.phonmatch import IPA_VOCAB, ipa_to_ids, arpabet_to_ids
 
 # IPA input (espeak-ng / phonemizer / gruut output)
 ids = ipa_to_ids(["h", "eɪ", "m", "aɪ", "k", "ɹ", "ʌ", "f", "t"])
@@ -47,7 +47,7 @@ ids = ipa_to_ids(["h", "eɪ", "m", "aɪ", "k", "ɹ", "ʌ", "f", "t"])
 ids = arpabet_to_ids(["HH", "EY1", "M", "AY1", "K", "R", "AH0", "F", "T"])
 ```
 
-**Obtaining IPA phonemes** (ww-trainer never does G2P internally):
+**Obtaining IPA phonemes** (wakeforge never does G2P internally):
 
 | Tool | Command | Notes |
 |------|---------|-------|
@@ -61,7 +61,7 @@ ids = arpabet_to_ids(["HH", "EY1", "M", "AY1", "K", "R", "AH0", "F", "T"])
 ## Dataset format
 
 ```python
-from ww_trainer.phonmatch import ipa_to_ids
+from wakeforge.phonmatch import ipa_to_ids
 
 keyword_ids = ipa_to_ids(["h", "eɪ", "m", "aɪ", "k", "ɹ", "ʌ", "f", "t"])
 
@@ -83,13 +83,13 @@ The `collate_fn` handles 2-tuples (no phoneme conditioning) and 3-tuples
 
 ## Mode A — Cross-attention head (`arch="phonmatch"`)
 
-`PhonMatchHead` (`ww_trainer/phonmatch.py:PhonMatchHead`) implements the full PhonMatchNet
+`PhonMatchHead` (`wakeforge/phonmatch.py:PhonMatchHead`) implements the full PhonMatchNet
 cross-attention architecture. Phoneme IDs are passed **per batch** at `forward()` time.
 ONNX export produces two inputs: `input_features` (audio) and `phoneme_ids`.
 
 ```python
-from ww_trainer.phonmatch import ipa_to_ids
-from ww_trainer import WakeWordTrainer
+from wakeforge.phonmatch import ipa_to_ids
+from wakeforge import WakeWordTrainer
 
 keyword_ids = ipa_to_ids(["h", "eɪ", "m", "aɪ", "k", "ɹ", "ʌ", "f", "t"])
 
@@ -117,7 +117,7 @@ trainer.train(output_dir="experiments/hey_mycroft/phonmatch_a",
 trainer.model.feature_extractor.export_to_onnx("best_f1_featurizer.onnx")
 trainer.model.classifier.export_to_onnx("best_f1.onnx")
 
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 model = OnnxWakeWordInferencer("best_f1_featurizer.onnx", "best_f1.onnx")
 score = model.infer(wav_array, text_token_ids=keyword_ids)
 ```
@@ -126,7 +126,7 @@ score = model.infer(wav_array, text_token_ids=keyword_ids)
 
 ## Mode B — Text featurizer ONNX (`text_featurizer=`)
 
-`PhonMatchTextEncoder` (`ww_trainer/phonmatch.py:PhonMatchTextEncoder`) is a learnable
+`PhonMatchTextEncoder` (`wakeforge/phonmatch.py:PhonMatchTextEncoder`) is a learnable
 phoneme encoder that exports as a standalone ONNX file. Its output (`[B, 1, D]`) is
 appended as extra feature channels to the audio features before any standard head.
 
@@ -134,8 +134,8 @@ Per-batch keyword IDs from the dataset flow through the text encoder at training
 No `precompute()` call is needed during training.
 
 ```python
-from ww_trainer.phonmatch import PhonMatchTextEncoder, ipa_to_ids
-from ww_trainer import WakeWordTrainer
+from wakeforge.phonmatch import PhonMatchTextEncoder, ipa_to_ids
+from wakeforge import WakeWordTrainer
 
 # Step 1 — export text encoder once
 enc = PhonMatchTextEncoder(emb_dim=128)
@@ -165,7 +165,7 @@ trainer.train(output_dir="experiments/hey_mycroft/phonmatch_b",
 trainer.model.feature_extractor.export_to_onnx("best_f1_featurizer.onnx")
 trainer.model.classifier.export_to_onnx("best_f1.onnx")
 
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 model = OnnxWakeWordInferencer(
     "best_f1_featurizer.onnx", "best_f1.onnx",
     text_extractor_path="phoneme_encoder.onnx",

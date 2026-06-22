@@ -2,19 +2,19 @@
 
 Covers:
 
-- :class:`ww_trainer.model.ConvAttentionHead` — Conv1d + self-attention head.
-- :func:`ww_trainer.metrics.area_under_det` — AUT metric.
-- :func:`ww_trainer.checkpoint.average_checkpoints` — uniform weight averaging.
-- :func:`ww_trainer.checkpoint.select_best_checkpoints` — percentile gating.
+- :class:`wakeforge.model.ConvAttentionHead` — Conv1d + self-attention head.
+- :func:`wakeforge.metrics.area_under_det` — AUT metric.
+- :func:`wakeforge.checkpoint.average_checkpoints` — uniform weight averaging.
+- :func:`wakeforge.checkpoint.select_best_checkpoints` — percentile gating.
 """
 from __future__ import annotations
 
 import numpy as np
 import torch
 
-from ww_trainer.checkpoint import average_checkpoints, select_best_checkpoints
-from ww_trainer.metrics import area_under_det
-from ww_trainer.model import ConvAttentionHead
+from wakeforge.checkpoint import average_checkpoints, select_best_checkpoints
+from wakeforge.metrics import area_under_det
+from wakeforge.model import ConvAttentionHead
 
 
 class TestConvAttentionHead:
@@ -137,8 +137,8 @@ class TestSelectBestCheckpoints:
 class TestFpphAdaptiveDoubling:
     """``target_fp_per_hour`` should double ``max_neg_weight`` when exceeded.
 
-    The doubling itself lives on :class:`ww_trainer.loss.LossManager` and is
-    triggered inline inside :func:`ww_trainer.loop.train_loop`. Rather than
+    The doubling itself lives on :class:`wakeforge.loss.LossManager` and is
+    triggered inline inside :func:`wakeforge.loop.train_loop`. Rather than
     spinning up a full training loop, we exercise the two contracts
     separately: (1) ``train_loop`` accepts the kwarg, (2)
     ``LossManager.adjust_max_neg_weight(2.0)`` performs the doubling.
@@ -147,13 +147,13 @@ class TestFpphAdaptiveDoubling:
     def test_train_loop_signature_accepts_kwarg(self) -> None:
         import inspect
 
-        from ww_trainer.loop import training_loop
+        from wakeforge.loop import training_loop
         params = inspect.signature(training_loop).parameters
         assert "target_fp_per_hour" in params
         assert params["target_fp_per_hour"].default is None
 
     def test_loss_manager_doubles(self) -> None:
-        from ww_trainer.loss import LossManager
+        from wakeforge.loss import LossManager
 
         lm = LossManager(loss_configs=[{"name": "bce", "weight": 1.0}],
                          neg_weight_schedule="linear",
@@ -167,6 +167,6 @@ class TestFpphAdaptiveDoubling:
     def test_cli_exposes_flag(self) -> None:
         from click.testing import CliRunner
 
-        from ww_trainer.cli import train as train_cmd
+        from wakeforge.cli import train as train_cmd
         result = CliRunner().invoke(train_cmd, ["--help"])
         assert "--target-fp-per-hour" in result.output

@@ -48,8 +48,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # ── Env / credentials ─────────────────────────────────────────────────────────
-from ww_trainer.env import load_env, env_default
-from ww_trainer.utils import read_dataset_csv
+from wakeforge.env import load_env, env_default
+from wakeforge.utils import read_dataset_csv
 load_env()
 
 os.environ.setdefault("OMP_NUM_THREADS", "12")
@@ -248,8 +248,8 @@ def evaluate_config(
     export_onnx: bool = False,
 ) -> tuple[float, float, float, float, int]:
     """Train one config and return (fitness, f1, fpr, fnr, n_params)."""
-    from ww_trainer.trainer import WakeWordTrainer
-    from ww_trainer.evaluation import evaluate_model
+    from wakeforge.trainer import WakeWordTrainer
+    from wakeforge.evaluation import evaluate_model
     import numpy as np
 
     ft = config.get("featurizer_type", "mfcc")
@@ -517,8 +517,8 @@ def plot_final_comparison(final_results: list[dict]) -> None:
     logger.info("Saved: %s", path)
 
 
-from ww_trainer.ga_mlflow import GeneticMLflowLogger
-from ww_trainer.visualization import plot_pareto_front, plot_config_analysis
+from wakeforge.ga_mlflow import GeneticMLflowLogger
+from wakeforge.visualization import plot_pareto_front, plot_config_analysis
 
 # ── Main ───────────────────────────────────────────────────────────────────────
 
@@ -577,7 +577,7 @@ def main():
 
     # Pre-load audio into shared memory (sequential, no fd pressure)
     all_paths = list({p for p, _ in train_data + test_data})
-    from ww_trainer.cache import SharedWaveformCache
+    from wakeforge.cache import SharedWaveformCache
     cache = SharedWaveformCache(sr=16000, max_duration=2.0)
     cache.preload(all_paths, n_workers=1, show_progress=True)
     logger.info("Cache: %s", cache.stats())

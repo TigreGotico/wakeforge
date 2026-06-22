@@ -3,8 +3,8 @@ import pytest
 import torch
 import torch.nn as nn
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def _make_model(hidden_dim: int = 32) -> BaseWakeModel:
@@ -59,7 +59,7 @@ SPECIAL_LOSSES = [
 
 @pytest.mark.parametrize("loss_name", CLASSIFICATION_LOSSES)
 def test_classification_loss(loss_name: str) -> None:
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     model = _make_model()
     wavs, labels = _dummy_batch()
     mgr = LossManager([{"name": loss_name, "weight": 1.0}], device="cpu")
@@ -70,7 +70,7 @@ def test_classification_loss(loss_name: str) -> None:
 
 @pytest.mark.parametrize("loss_name", METRIC_LOSSES)
 def test_metric_loss(loss_name: str) -> None:
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     model = _make_model()
     wavs, labels = _dummy_batch()
     mgr = LossManager([{"name": loss_name, "weight": 1.0}], device="cpu")
@@ -80,7 +80,7 @@ def test_metric_loss(loss_name: str) -> None:
 
 @pytest.mark.parametrize("loss_name", EMBED_DIM_LOSSES)
 def test_embed_dim_loss(loss_name: str) -> None:
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     model = _make_model(hidden_dim=32)
     wavs, labels = _dummy_batch()
     mgr = LossManager(
@@ -93,7 +93,7 @@ def test_embed_dim_loss(loss_name: str) -> None:
 
 @pytest.mark.parametrize("loss_name", TRIPLET_LOSSES)
 def test_triplet_loss(loss_name: str) -> None:
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     model = _make_model()
     wavs, labels = _dummy_batch()
     mgr = LossManager([{"name": loss_name, "weight": 1.0}], device="cpu")
@@ -103,7 +103,7 @@ def test_triplet_loss(loss_name: str) -> None:
 
 @pytest.mark.parametrize("loss_name", SPECIAL_LOSSES)
 def test_special_loss(loss_name: str) -> None:
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     model = _make_model()
     wavs, labels = _dummy_batch()
     mgr = LossManager([{"name": loss_name, "weight": 1.0}], device="cpu")
@@ -112,7 +112,7 @@ def test_special_loss(loss_name: str) -> None:
 
 
 def test_size_aware_loss() -> None:
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     model = _make_model()
     wavs, labels = _dummy_batch()
     mgr = LossManager(
@@ -126,7 +126,7 @@ def test_size_aware_loss() -> None:
 
 def test_multi_loss_combination() -> None:
     """Test combining BCE + contrastive losses."""
-    from ww_trainer.loss import LossManager
+    from wakeforge.loss import LossManager
     model = _make_model()
     wavs, labels = _dummy_batch()
     mgr = LossManager(

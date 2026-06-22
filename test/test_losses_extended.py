@@ -1,9 +1,9 @@
-"""Extended tests for ww_trainer/loss.py — additional coverage."""
+"""Extended tests for wakeforge/loss.py — additional coverage."""
 import pytest
 import torch
 import torch.nn as nn
 
-from ww_trainer.loss import (
+from wakeforge.loss import (
     LossManager,
     SoftTripletLoss,
     ContrastiveLoss,

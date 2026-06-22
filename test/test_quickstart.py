@@ -1,4 +1,4 @@
-"""Tests for ww_trainer.quickstart — single-string → trained model pipeline."""
+"""Tests for wakeforge.quickstart — single-string → trained model pipeline."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -9,12 +9,12 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from ww_trainer.quickstart import (
+from wakeforge.quickstart import (
     QuickstartConfig,
     QuickstartResult,
     _train_from_datagen_result,
 )
-from ww_trainer.utils import read_dataset_csv as _read_csv
+from wakeforge.utils import read_dataset_csv as _read_csv
 
 
 # ---------------------------------------------------------------------------
@@ -252,7 +252,7 @@ class TestQuickstartConfigNewFields:
 
     def test_train_from_wakeword_kwargs_accepted(self) -> None:
         """train_from_wakeword forwards losses_cfg + folder kwargs without TypeError."""
-        from ww_trainer.quickstart import train_from_wakeword
+        from wakeforge.quickstart import train_from_wakeword
 
         # Only construct the QuickstartConfig — do NOT run training
         cfg = QuickstartConfig(
@@ -311,7 +311,7 @@ class TestCliHelp:
     def test_help_exits_zero(self) -> None:
         from click.testing import CliRunner
 
-        from ww_trainer.quickstart import cli_main
+        from wakeforge.quickstart import cli_main
 
         # cli_main wraps an inner Click command; invoke via CliRunner
         runner = CliRunner()
@@ -323,7 +323,7 @@ class TestCliHelp:
         # Recreate the inner command via the public module's structure:
         # cli_main() builds and invokes _cmd — test by importing the module
         # and re-registering nothing; instead, verify the entry point exists.
-        import ww_trainer.quickstart as qs_mod
+        import wakeforge.quickstart as qs_mod
         assert callable(qs_mod.cli_main)
 
     def test_help_output_contains_wake_word(self) -> None:
@@ -336,7 +336,7 @@ class TestCliHelp:
         # patched standalone_mode=False context is not straightforward.
         # Instead, verify that the source contains the expected option names.
         import inspect
-        import ww_trainer.quickstart as qs_mod
+        import wakeforge.quickstart as qs_mod
         src = inspect.getsource(qs_mod.cli_main)
         assert "wake-word" in src
         assert "output-dir" in src

@@ -28,7 +28,7 @@ class TestTrainerMfccFfn:
     """Minimal training: MFCC + FFN + BCE, 1 epoch."""
 
     def test_train_bce(self, dummy_dataset, tmp_path) -> None:
-        from ww_trainer.trainer import WakeWordTrainer
+        from wakeforge.trainer import WakeWordTrainer
         train_data, test_data = dummy_dataset
         trainer = WakeWordTrainer(
             arch="ffn",
@@ -55,7 +55,7 @@ class TestTrainerMfccGru:
     """Minimal training: MFCC + GRU + focal, 1 epoch."""
 
     def test_train_focal(self, dummy_dataset, tmp_path) -> None:
-        from ww_trainer.trainer import WakeWordTrainer
+        from wakeforge.trainer import WakeWordTrainer
         train_data, test_data = dummy_dataset
         trainer = WakeWordTrainer(
             arch="gru",
@@ -82,7 +82,7 @@ class TestTrainerFilterbankCnn:
     """Minimal training: filterbank + CNN + BCE, 1 epoch."""
 
     def test_train(self, dummy_dataset, tmp_path) -> None:
-        from ww_trainer.trainer import WakeWordTrainer
+        from wakeforge.trainer import WakeWordTrainer
         train_data, test_data = dummy_dataset
         trainer = WakeWordTrainer(
             arch="cnn",
@@ -110,7 +110,7 @@ class TestTrainerMultiLoss:
     """Training with combined losses: BCE + contrastive."""
 
     def test_train(self, dummy_dataset, tmp_path) -> None:
-        from ww_trainer.trainer import WakeWordTrainer
+        from wakeforge.trainer import WakeWordTrainer
         train_data, test_data = dummy_dataset
         trainer = WakeWordTrainer(
             arch="ffn",
@@ -140,7 +140,7 @@ class TestTrainerSizeAware:
     """Training with SizeAwareLoss for ESP32."""
 
     def test_train(self, dummy_dataset, tmp_path) -> None:
-        from ww_trainer.trainer import WakeWordTrainer
+        from wakeforge.trainer import WakeWordTrainer
         train_data, test_data = dummy_dataset
         trainer = WakeWordTrainer(
             arch="ffn",

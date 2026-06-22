@@ -13,9 +13,9 @@ centers (wake / not-wake) in embedding space.
 import torch
 import torch.nn.functional as F
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.loss import ArcFaceLoss, LossManager
-from ww_trainer.model import GruClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.loss import ArcFaceLoss, LossManager
+from wakeforge.model import GruClassifierHead, BaseWakeModel
 
 
 def main() -> None:

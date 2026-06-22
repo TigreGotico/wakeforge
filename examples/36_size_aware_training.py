@@ -10,10 +10,10 @@ Usage:
 import torch
 import torch.nn as nn
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.loss import SizeAwareLoss
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
-from ww_trainer.tiers import get_tier
+from wakeforge.feats import MfccExtractor
+from wakeforge.loss import SizeAwareLoss
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.tiers import get_tier
 
 
 def main() -> None:

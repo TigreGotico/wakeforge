@@ -7,8 +7,8 @@ convolutions along the time axis for pattern detection.
 """
 import torch
 
-from ww_trainer.feats import FilterbankExtractor
-from ww_trainer.model import CnnClassifierHead, BaseWakeModel
+from wakeforge.feats import FilterbankExtractor
+from wakeforge.model import CnnClassifierHead, BaseWakeModel
 
 
 def main() -> None:

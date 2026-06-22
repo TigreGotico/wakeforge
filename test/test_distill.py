@@ -1,12 +1,12 @@
-"""Tests for ww_trainer/distill.py — knowledge distillation."""
+"""Tests for wakeforge/distill.py — knowledge distillation."""
 import numpy as np
 import pytest
 import soundfile as sf
 import torch
 
-from ww_trainer.distill import CnnLstmExtractor, KnowledgeDistillationTrainer
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead
+from wakeforge.distill import CnnLstmExtractor, KnowledgeDistillationTrainer
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead
 
 SAMPLE_RATE = 16000
 

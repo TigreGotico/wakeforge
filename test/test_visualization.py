@@ -1,4 +1,4 @@
-"""Tests for ww_trainer/visualization.py — plot functions with mocked matplotlib."""
+"""Tests for wakeforge/visualization.py — plot functions with mocked matplotlib."""
 import numpy as np
 import pytest
 import torch
@@ -45,7 +45,7 @@ def _make_stub_model_and_dataset(tmp_path):
 # ---- plot_roc ----
 
 def test_plot_roc_no_exception(tmp_path):
-    from ww_trainer.visualization import plot_roc
+    from wakeforge.visualization import plot_roc
     targets, probs = _targets_probs()
     with patch("matplotlib.pyplot.savefig"), patch("matplotlib.pyplot.close"):
         result = plot_roc(targets, probs, epoch=1, plot_dir=tmp_path, auc=0.85)
@@ -53,7 +53,7 @@ def test_plot_roc_no_exception(tmp_path):
 
 
 def test_plot_roc_with_mlflow(tmp_path):
-    from ww_trainer.visualization import plot_roc
+    from wakeforge.visualization import plot_roc
     targets, probs = _targets_probs()
     mock_mlflow = MagicMock()
     with patch("matplotlib.pyplot.savefig"), patch("matplotlib.pyplot.close"):
@@ -61,7 +61,7 @@ def test_plot_roc_with_mlflow(tmp_path):
 
 
 def test_plot_roc_returns_path_or_none(tmp_path):
-    from ww_trainer.visualization import plot_roc
+    from wakeforge.visualization import plot_roc
     targets, probs = _targets_probs()
     with patch("matplotlib.pyplot.savefig"), patch("matplotlib.pyplot.close"):
         result = plot_roc(targets, probs, epoch=1, plot_dir=tmp_path, auc=0.5)
@@ -71,14 +71,14 @@ def test_plot_roc_returns_path_or_none(tmp_path):
 # ---- plot_pr ----
 
 def test_plot_pr_no_exception(tmp_path):
-    from ww_trainer.visualization import plot_pr
+    from wakeforge.visualization import plot_pr
     targets, probs = _targets_probs()
     with patch("matplotlib.pyplot.savefig"), patch("matplotlib.pyplot.close"):
         plot_pr(targets, probs, epoch=1, plot_dir=tmp_path)
 
 
 def test_plot_pr_with_mlflow(tmp_path):
-    from ww_trainer.visualization import plot_pr
+    from wakeforge.visualization import plot_pr
     targets, probs = _targets_probs()
     mock_mlflow = MagicMock()
     with patch("matplotlib.pyplot.savefig"), patch("matplotlib.pyplot.close"):
@@ -88,14 +88,14 @@ def test_plot_pr_with_mlflow(tmp_path):
 # ---- plot_det ----
 
 def test_plot_det_no_exception(tmp_path):
-    from ww_trainer.visualization import plot_det
+    from wakeforge.visualization import plot_det
     targets, probs = _targets_probs()
     with patch("matplotlib.pyplot.savefig"), patch("matplotlib.pyplot.close"):
         plot_det(targets, probs, epoch=1, plot_dir=tmp_path)
 
 
 def test_plot_det_with_mlflow(tmp_path):
-    from ww_trainer.visualization import plot_det
+    from wakeforge.visualization import plot_det
     targets, probs = _targets_probs()
     mock_mlflow = MagicMock()
     with patch("matplotlib.pyplot.savefig"), patch("matplotlib.pyplot.close"):
@@ -105,7 +105,7 @@ def test_plot_det_with_mlflow(tmp_path):
 # ---- log_confidence_histogram ----
 
 def test_log_confidence_histogram_no_exception(tmp_path):
-    from ww_trainer.visualization import log_confidence_histogram
+    from wakeforge.visualization import log_confidence_histogram
     targets, probs = _targets_probs(40)
     with patch("matplotlib.pyplot.savefig"), patch("matplotlib.pyplot.close"):
         result = log_confidence_histogram(targets, probs, epoch=1, outdir=tmp_path)
@@ -113,7 +113,7 @@ def test_log_confidence_histogram_no_exception(tmp_path):
 
 
 def test_log_confidence_histogram_empty_returns_none(tmp_path):
-    from ww_trainer.visualization import log_confidence_histogram
+    from wakeforge.visualization import log_confidence_histogram
     result = log_confidence_histogram([], [], epoch=1, outdir=tmp_path)
     assert result is None
 
@@ -122,7 +122,7 @@ def test_log_confidence_histogram_empty_returns_none(tmp_path):
 
 def test_log_umap_falls_back_to_tsne_when_umap_unavailable(tmp_path):
     """When umap is not installed, log_umap falls back to t-SNE."""
-    import ww_trainer.visualization as viz_mod
+    import wakeforge.visualization as viz_mod
 
     model, dataset = _make_stub_model_and_dataset(tmp_path)
 

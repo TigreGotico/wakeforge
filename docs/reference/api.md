@@ -1,12 +1,12 @@
-# ww-trainer — API Reference
+# wakeforge — API Reference
 
 Complete reference for every public class and method. All line numbers reference the current source.
 
 ---
 
-## `ww_trainer.feats`
+## `wakeforge.feats`
 
-Source: `ww_trainer/feats.py`
+Source: `wakeforge/feats.py`
 
 ### Type alias
 
@@ -211,9 +211,9 @@ Computes MFCC: STFT → power spectrum → mel filterbank → log → DCT. Retur
 
 ---
 
-## `ww_trainer.model`
+## `wakeforge.model`
 
-Source: `ww_trainer/model.py`
+Source: `wakeforge/model.py`
 
 ---
 
@@ -492,9 +492,9 @@ Exports the classifier head to `out`. If `export_featurizer=True`, also exports 
 
 ---
 
-## `ww_trainer.inference`
+## `wakeforge.inference`
 
-Source: `ww_trainer/inference.py`
+Source: `wakeforge/inference.py`
 
 No PyTorch imports at module level. Requires only `numpy` and `onnxruntime`.
 
@@ -544,7 +544,7 @@ Returns sigmoid probability in `[0, 1]`. Raises `ValueError` if `audio.ndim != 1
 **Example:**
 
 ```python
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 import numpy as np
 
 inf = OnnxWakeWordInferencer("mfcc.onnx", "head.onnx")
@@ -602,9 +602,9 @@ for chunk in chunks:
 
 ---
 
-## `ww_trainer.trainer`
+## `wakeforge.trainer`
 
-Source: `ww_trainer/trainer.py`
+Source: `wakeforge/trainer.py`
 
 ---
 
@@ -725,7 +725,7 @@ def save_checkpoint(
 ) -> None
 ```
 
-Delegates to `ww_trainer.checkpoint.save_checkpoint`.
+Delegates to `wakeforge.checkpoint.save_checkpoint`.
 
 #### `load_checkpoint` — `trainer.py:123`
 
@@ -737,7 +737,7 @@ def load_checkpoint(
 ) -> Tuple[int, dict]
 ```
 
-Delegates to `ww_trainer.checkpoint.load_checkpoint`. Returns `(start_epoch, metrics)`.
+Delegates to `wakeforge.checkpoint.load_checkpoint`. Returns `(start_epoch, metrics)`.
 
 #### `train` — `trainer.py:307`
 
@@ -787,15 +787,15 @@ Final model saved as `output_dir/final_model.pt`. Mining cache saved as `output_
 
 ### CLI: `train` command — `trainer.py:668`
 
-Entry point: `ww_trainer-train` (defined in `pyproject.toml`, implemented in `cli.py`).
+Entry point: `wakeforge-train` (defined in `pyproject.toml`, implemented in `cli.py`).
 
 See [training.md](../guides/training.md) for the full option table.
 
 ---
 
-## `ww_trainer.tiers`
+## `wakeforge.tiers`
 
-Source: `ww_trainer/tiers.py`
+Source: `wakeforge/tiers.py`
 
 ---
 
@@ -851,9 +851,9 @@ Returns a formatted multi-line string table of all tiers. Used by `--list-tiers`
 
 ---
 
-## `ww_trainer.dataset`
+## `wakeforge.dataset`
 
-Source: `ww_trainer/dataset.py`
+Source: `wakeforge/dataset.py`
 
 ---
 
@@ -918,9 +918,9 @@ Pads all waveforms in a batch to the same length (zero-padding), stacks into `Te
 
 ---
 
-## `ww_trainer.loss`
+## `wakeforge.loss`
 
-Source: `ww_trainer/loss.py`
+Source: `wakeforge/loss.py`
 
 ---
 
@@ -1071,9 +1071,9 @@ Calls `model(wavs)` for logits and `model.embed(wavs)` for embeddings, then comp
 
 ---
 
-## `ww_trainer.utils`
+## `wakeforge.utils`
 
-Source: `ww_trainer/utils.py`
+Source: `wakeforge/utils.py`
 
 ---
 
@@ -1190,9 +1190,9 @@ Efficient semi-hard mining. Returns `(a_idx, p_idx, n_idx, violation_fraction)`.
 
 ---
 
-## `ww_trainer.visualization`
+## `wakeforge.visualization`
 
-Source: `ww_trainer/visualization.py`
+Source: `wakeforge/visualization.py`
 
 All functions are standalone (not methods). They accept `mlflow` as an optional last argument and log artifacts when provided.
 
@@ -1312,9 +1312,9 @@ Used by `WakeWordTrainer._compute_readiness` (`trainer.py:183`) to modulate hard
 
 ---
 
-## `ww_trainer.mining`
+## `wakeforge.mining`
 
-Source: `ww_trainer/mining.py`
+Source: `wakeforge/mining.py`
 
 ---
 
@@ -1374,9 +1374,9 @@ Loads `cache` dict from `path`. Returns `{}` if the file does not exist.
 
 ---
 
-## `ww_trainer.checkpoint`
+## `wakeforge.checkpoint`
 
-Source: `ww_trainer/checkpoint.py`
+Source: `wakeforge/checkpoint.py`
 
 ---
 
@@ -1415,9 +1415,9 @@ Loads model weights from `path`. If `path.with_suffix(".ts")` exists, restores e
 
 ---
 
-## `ww_trainer.sweep`
+## `wakeforge.sweep`
 
-Source: `ww_trainer/sweep.py`
+Source: `wakeforge/sweep.py`
 
 ---
 
@@ -1433,7 +1433,7 @@ def run_sweep(
     sample_rate: int = 16000,
     device: str = "auto",
     epochs_per_trial: int = 5,
-    study_name: str = "ww_trainer_sweep",
+    study_name: str = "wakeforge_sweep",
     storage: str = None,
 ) -> None
 ```
@@ -1448,7 +1448,7 @@ Runs an Optuna hyperparameter sweep. Requires `pip install optuna`.
 | `featurizer` | `None` | ONNX extractor path (for `featurizer_type="onnx"`) |
 | `featurizer_type` | `"mfcc"` | Extractor type |
 | `epochs_per_trial` | `5` | Epochs per trial (keep short) |
-| `study_name` | `"ww_trainer_sweep"` | Optuna study name |
+| `study_name` | `"wakeforge_sweep"` | Optuna study name |
 | `storage` | `None` | Optuna storage URL; `None` = in-memory (not resumable) |
 
 Search space: `arch` ∈ {ffn, gru, cnn}, `hidden_dim` ∈ {64, 128, 256}, `lr` log-uniform in `[1e-4, 1e-2]`, `batch_size` ∈ {16, 32, 64}, `dropout` ∈ {0.0, 0.1, 0.2, 0.3, 0.4}.
@@ -1457,9 +1457,9 @@ Saves best params to `output_dir/best_params.json`.
 
 ---
 
-## `ww_trainer.cache`
+## `wakeforge.cache`
 
-Source: `ww_trainer/cache.py`
+Source: `wakeforge/cache.py`
 
 ### `FeatureCache` — `cache.py:19`
 
@@ -1486,7 +1486,7 @@ Builds a deterministic hash string from extractor configuration. Used as the `ex
 
 ---
 
-## `ww_trainer.evaluation` — `compute_fitness_score`
+## `wakeforge.evaluation` — `compute_fitness_score`
 
 ### `compute_fitness_score` — `evaluation.py:118`
 
@@ -1513,9 +1513,9 @@ Returns a float in `[0, 1]`. Higher is better.
 
 ---
 
-## `ww_trainer.version`
+## `wakeforge.version`
 
-Source: `ww_trainer/version.py`
+Source: `wakeforge/version.py`
 
 ```python
 VERSION_MAJOR = 0

@@ -33,9 +33,9 @@ import random
 import sys
 from pathlib import Path
 
-from ww_trainer.env import load_env
+from wakeforge.env import load_env
 load_env()
-from ww_trainer.utils import read_dataset_csv
+from wakeforge.utils import read_dataset_csv
 
 os.environ.setdefault("OMP_NUM_THREADS", "12")
 os.environ.setdefault("MKL_NUM_THREADS", "12")
@@ -188,8 +188,8 @@ if WOW_DIR.exists():
 logger.info("Augmentation: %s", list(augment_opts.keys()) or "none")
 
 # ── Trainer ─────────────────────────────────────────────────────────────────
-from ww_trainer.trainer import WakeWordTrainer
-from ww_trainer.infinite_loop import StoppingGoal, infinite_training_loop
+from wakeforge.trainer import WakeWordTrainer
+from wakeforge.infinite_loop import StoppingGoal, infinite_training_loop
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

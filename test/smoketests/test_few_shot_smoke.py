@@ -3,7 +3,7 @@ import json
 
 import numpy as np
 
-from ww_trainer.few_shot import load_reference, FewShotDetector
+from wakeforge.few_shot import load_reference, FewShotDetector
 
 
 def _make_reference(tmp_path, n_refs: int = 3, dim: int = 64) -> str:

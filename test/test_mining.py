@@ -1,11 +1,11 @@
-"""Tests for ww_trainer/mining.py — hard-negative mining helpers."""
+"""Tests for wakeforge/mining.py — hard-negative mining helpers."""
 import numpy as np
 import pytest
 import soundfile as sf
 import torch
 import torch.nn as nn
 
-from ww_trainer.mining import mine_hard_negatives, save_mining_cache, load_mining_cache
+from wakeforge.mining import mine_hard_negatives, save_mining_cache, load_mining_cache
 
 
 # ---- helpers ----

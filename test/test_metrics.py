@@ -1,8 +1,8 @@
-"""Tests for ww_trainer/metrics.py — detection evaluation metrics."""
+"""Tests for wakeforge/metrics.py — detection evaluation metrics."""
 import numpy as np
 import pytest
 
-from ww_trainer.metrics import (
+from wakeforge.metrics import (
     compute_far_frr,
     compute_eer,
     det_curve,

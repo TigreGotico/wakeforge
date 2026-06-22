@@ -40,7 +40,7 @@ OUTPUT_DIR = Path("experiments/hey_mycroft_v2")
 logger.info("Rebuilding dataset with speech negatives → %s", OUTPUT_DIR)
 logger.info("This will download LibriSpeech demo + SpeechCommands as negatives.")
 
-from ww_trainer.quickstart import QuickstartConfig, train_from_wakeword
+from wakeforge.quickstart import QuickstartConfig, train_from_wakeword
 
 cfg = QuickstartConfig(
     wake_word="hey mycroft",

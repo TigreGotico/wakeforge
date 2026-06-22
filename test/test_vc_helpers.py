@@ -1,7 +1,7 @@
 """Tests for the voiceclonnx-backed voice-conversion delegation layer."""
 import pytest
 
-from ww_trainer import vc_helpers
+from wakeforge import vc_helpers
 
 
 def test_list_engines_includes_known_engines():

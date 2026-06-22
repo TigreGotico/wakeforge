@@ -7,8 +7,8 @@ More robust to noise than mel-based features for certain applications.
 """
 import torch
 
-from ww_trainer.feats import GammatoneExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import GammatoneExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def main() -> None:

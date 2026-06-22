@@ -16,9 +16,9 @@ import unittest.mock as mock
 from pathlib import Path
 from typing import Optional
 
-import ww_trainer.datagen as _datagen_mod
-from ww_trainer.datagen import DatagenResult, download_hf_audio_dataset
-from ww_trainer.quickstart import QuickstartConfig, _run_or_load_datagen
+import wakeforge.datagen as _datagen_mod
+from wakeforge.datagen import DatagenResult, download_hf_audio_dataset
+from wakeforge.quickstart import QuickstartConfig, _run_or_load_datagen
 
 
 def parse_hf_list(env_val: str) -> list[str]:
@@ -70,7 +70,7 @@ def load_byo(
         rir_dir: Optional local dir for RIR augmentation.
 
     Returns:
-        :class:`~ww_trainer.datagen.DatagenResult` ready for training.
+        :class:`~wakeforge.datagen.DatagenResult` ready for training.
     """
     train_path = Path(train_csv)
     if not train_path.exists():
@@ -145,7 +145,7 @@ def load_generated(
         extra_rir_hf: Comma-sep HF repos appended to RIR.
 
     Returns:
-        :class:`~ww_trainer.datagen.DatagenResult`.
+        :class:`~wakeforge.datagen.DatagenResult`.
     """
     patched_neg = _patched_negative_datasets(
         extra_negatives_hf, extra_bg_noise_hf, extra_music_hf, extra_rir_hf

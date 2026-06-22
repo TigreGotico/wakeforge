@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Hardware tier presets — pre-configured architectures for target devices.
 
-ww-trainer includes predefined tier configurations mapping to specific
+wakeforge includes predefined tier configurations mapping to specific
 hardware targets. Each tier specifies the extractor, head architecture,
 and hyperparameters optimized for that class of device.
 """
 import torch
 
-from ww_trainer.tiers import HARDWARE_TIERS, TierConfig
-from ww_trainer.feats import MfccExtractor, FilterbankExtractor, SincNetExtractor, GammatoneExtractor
-from ww_trainer.model import FfnClassifierHead, GruClassifierHead, CnnClassifierHead, BaseWakeModel
+from wakeforge.tiers import HARDWARE_TIERS, TierConfig
+from wakeforge.feats import MfccExtractor, FilterbankExtractor, SincNetExtractor, GammatoneExtractor
+from wakeforge.model import FfnClassifierHead, GruClassifierHead, CnnClassifierHead, BaseWakeModel
 
 # Map tier extractor_type to extractor constructors
 _EXTRACTOR_MAP = {

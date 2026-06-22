@@ -5,8 +5,8 @@ Convolution-augmented transformer: self-attention + depthwise convolutions.
 Uses AttentionPooling instead of mean-pooling for better accuracy.
 """
 import torch
-from ww_trainer.feats import FilterbankExtractor
-from ww_trainer.model import ConformerHead, BaseWakeModel
+from wakeforge.feats import FilterbankExtractor
+from wakeforge.model import ConformerHead, BaseWakeModel
 
 
 def main() -> None:

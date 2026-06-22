@@ -85,7 +85,7 @@ for name, *_ in ARCHS:
     print(f"    {name}", file=sys.stderr)
 
 # ── Load models ───────────────────────────────────────────────────────────────
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 
 inferencer = {}
 for name, feat_path, head_path in ARCHS:

@@ -27,7 +27,7 @@ import matplotlib.cm as cm
 import numpy as np
 import torch
 
-from ww_trainer.env import load_env, env_default
+from wakeforge.env import load_env, env_default
 load_env()
 
 os.environ["OMP_NUM_THREADS"] = "12"
@@ -296,7 +296,7 @@ def plot_loss_curves_per_loss(results_dir, path):
 # run_two_stage_genetic_search shares epochs_per_trial across both stages, so
 # we call run_genetic_search twice manually to get different epoch budgets.
 # ─────────────────────────────────────────────────────────────────────────────
-from ww_trainer.sweep import run_genetic_search, _build_search_space
+from wakeforge.sweep import run_genetic_search, _build_search_space
 
 def _on_gen(info):
     logger.info(
@@ -371,7 +371,7 @@ logger.info("Overall best — F1=%.4f config=%s", best_score, best_cfg)
 # ─────────────────────────────────────────────────────────────────────────────
 LOSSES = ["bce", "focal", "label_smoothing_bce", "supcon", "arcface", "center", "proxy_nca", "ntxent"]
 
-from ww_trainer.trainer import WakeWordTrainer
+from wakeforge.trainer import WakeWordTrainer
 
 logger.info("═══ STAGE 2: Final training — one run per loss (50 epochs) ═══")
 

@@ -6,8 +6,8 @@ signals: normalized SNR estimate and noise floor level. Lets the
 classifier weight clean frames more heavily.
 """
 import torch
-from ww_trainer.feats import MfccExtractor, SNRAwareExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, SNRAwareExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def main() -> None:
@@ -30,7 +30,7 @@ def main() -> None:
     print(f"Noisy SNR std: {snr_noisy:.4f}")
 
     # Full stack: MFCC + SNR + VAD + Pitch
-    from ww_trainer.feats import VoiceActivityExtractor, PitchExtractor
+    from wakeforge.feats import VoiceActivityExtractor, PitchExtractor
     full = SNRAwareExtractor(PitchExtractor(VoiceActivityExtractor(base)))
     print(f"\nFull enrichment stack: {full.feature_dim} dims")
     print(f"  MFCC: 13 + VAD: 4 + Pitch: 3 + SNR: 2 = {full.feature_dim}")

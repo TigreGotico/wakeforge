@@ -14,13 +14,13 @@ Both are trainable on wake word audio and stackable with other wrappers.
 """
 import torch
 
-from ww_trainer.feats import (
+from wakeforge.feats import (
     MfccExtractor,
     MarkovTransitionExtractor,
     HMMStateExtractor,
     VoiceActivityExtractor,
 )
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def main() -> None:

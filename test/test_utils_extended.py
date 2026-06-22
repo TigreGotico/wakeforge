@@ -1,8 +1,8 @@
-"""Extended tests for ww_trainer/utils.py — compute_metric_statistics, sample_semihard_triplets."""
+"""Extended tests for wakeforge/utils.py — compute_metric_statistics, sample_semihard_triplets."""
 import pytest
 import torch
 
-from ww_trainer.utils import compute_metric_statistics, sample_semihard_triplets, sample_triplets
+from wakeforge.utils import compute_metric_statistics, sample_semihard_triplets, sample_triplets
 
 
 def _emb(n: int = 8, d: int = 16, seed: int = 0) -> torch.Tensor:

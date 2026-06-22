@@ -20,14 +20,14 @@ def _make_samples(tmp_path, n: int = 6, sample_rate: int = 16000) -> list:
 
 
 def test_dataset_len(tmp_path):
-    from ww_trainer.dataset import AudioDataset
+    from wakeforge.dataset import AudioDataset
     samples = _make_samples(tmp_path, n=6)
     ds = AudioDataset(samples, aug_prob=0.0)
     assert len(ds) == 6
 
 
 def test_dataset_getitem(tmp_path):
-    from ww_trainer.dataset import AudioDataset
+    from wakeforge.dataset import AudioDataset
     samples = _make_samples(tmp_path, n=4)
     ds = AudioDataset(samples, aug_prob=0.0)
     wav, label, path, kw_ids = ds[0]
@@ -39,7 +39,7 @@ def test_dataset_getitem(tmp_path):
 
 
 def test_dataset_getitem_all_labels(tmp_path):
-    from ww_trainer.dataset import AudioDataset
+    from wakeforge.dataset import AudioDataset
     samples = _make_samples(tmp_path, n=6)
     ds = AudioDataset(samples, aug_prob=0.0)
     labels_seen = set()
@@ -50,7 +50,7 @@ def test_dataset_getitem_all_labels(tmp_path):
 
 
 def test_collate_fn_pads_to_max_length(tmp_path):
-    from ww_trainer.dataset import AudioDataset, collate_fn
+    from wakeforge.dataset import AudioDataset, collate_fn
     samples = _make_samples(tmp_path, n=4, sample_rate=16000)
     ds = AudioDataset(samples, aug_prob=0.0)
     batch = [ds[i] for i in range(4)]
@@ -64,7 +64,7 @@ def test_collate_fn_pads_to_max_length(tmp_path):
 
 def test_collate_fn_different_lengths(tmp_path):
     """Tensors of varying length are padded to the longest."""
-    from ww_trainer.dataset import collate_fn
+    from wakeforge.dataset import collate_fn
     wav_short = torch.zeros(800)
     wav_long = torch.zeros(1600)
     batch = [(wav_short, 0, "a"), (wav_long, 1, "b")]
@@ -76,7 +76,7 @@ def test_collate_fn_different_lengths(tmp_path):
 
 def test_mix_background_peak():
     """_mix_background output peak must be ≤ 1.0."""
-    from ww_trainer.dataset import _mix_background
+    from wakeforge.dataset import _mix_background
     rng = np.random.default_rng(0)
     clean = rng.uniform(-0.5, 0.5, 8000).astype(np.float32)
     bg = rng.uniform(-1.0, 1.0, 8000).astype(np.float32)
@@ -87,7 +87,7 @@ def test_mix_background_peak():
 
 def test_apply_reverb_length():
     """_apply_reverb output length matches input length."""
-    from ww_trainer.dataset import _apply_reverb
+    from wakeforge.dataset import _apply_reverb
     wav = np.random.randn(8000).astype(np.float32)
     rir = np.random.randn(200).astype(np.float32)
     out = _apply_reverb(wav, rir)
@@ -95,7 +95,7 @@ def test_apply_reverb_length():
 
 
 def test_get_augmented_returns_tensor(tmp_path):
-    from ww_trainer.dataset import AudioDataset
+    from wakeforge.dataset import AudioDataset
     samples = _make_samples(tmp_path, n=2)
     ds = AudioDataset(samples, aug_prob=1.0)
     wav_t = torch.randn(8000)

@@ -1,4 +1,4 @@
-# ww-trainer — ONNX Export Guide
+# wakeforge — ONNX Export Guide
 
 How to export trained models to ONNX for deployment.
 
@@ -24,7 +24,7 @@ for prop in model.metadata_props:
 ```
 
 Implementation details:
-- `embed_onnx_metadata` utility in `ww_trainer/utils.py`.
+- `embed_onnx_metadata` utility in `wakeforge/utils.py`.
 - Integrated into `ClassifierHead.export_to_onnx` (`model.py:52`).
 - Integrated into `BaseExtractor.export_to_onnx` (`feats.py:107`).
 
@@ -35,7 +35,7 @@ Implementation details:
 `MarkovTransitionExtractor` and `HMMStateExtractor` support "Hybrid Export" — they export the entire chain from raw audio to features into a single ONNX file.
 
 ```python
-from ww_trainer.feats import MfccExtractor, MarkovTransitionExtractor
+from wakeforge.feats import MfccExtractor, MarkovTransitionExtractor
 
 base = MfccExtractor()
 markov = MarkovTransitionExtractor(base, n_codes=16)
@@ -67,7 +67,7 @@ After export, `OnnxWakeWordInferencer` (`inference.py:8`) runs inference with on
 `MfccExtractor` is a pure-PyTorch module. Its `forward` method uses `return_complex=False` in `torch.stft` (`feats.py:380`) specifically to remain ONNX-exportable.
 
 ```python
-from ww_trainer.feats import MfccExtractor
+from wakeforge.feats import MfccExtractor
 
 extractor = MfccExtractor(sr=16000, n_mfcc=40, n_mels=40, n_fft=400, hop_length=160)
 extractor.export_to_onnx("mfcc.onnx")
@@ -100,10 +100,10 @@ Large SSL models (HuBERT, Wav2Vec2, Wav2Vec2-BERT) are exported to ONNX once via
 .venv/bin/python scripts/export_w2vbert.py --out w2vbert.onnx
 ```
 
-After export, load with `OnnxFeatureExtractor` — `ww_trainer/feats.py:157`:
+After export, load with `OnnxFeatureExtractor` — `wakeforge/feats.py:157`:
 
 ```python
-from ww_trainer.feats import OnnxFeatureExtractor
+from wakeforge.feats import OnnxFeatureExtractor
 
 extractor = OnnxFeatureExtractor("hubert_tiny.onnx", sample_rate=16000, device="cpu")
 print(extractor.feature_dim)  # auto-detected from ONNX output shape
@@ -118,7 +118,7 @@ Then pass `featurizer_type="onnx"` to `WakeWordTrainer`.
 `ClassifierHead.export_to_onnx` (`model.py:30`) exports the head only.
 
 ```python
-from ww_trainer.model import GruClassifierHead
+from wakeforge.model import GruClassifierHead
 
 head = GruClassifierHead(input_size=40, hidden_dim=128)
 # load weights first
@@ -137,8 +137,8 @@ Expected ONNX shapes:
 `BaseWakeModel.export_to_onnx` (`model.py:136`) is a convenience method that exports the head, and optionally the extractor.
 
 ```python
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 extractor = MfccExtractor()
 head = FfnClassifierHead(input_size=40, hidden_dim=128)
@@ -202,7 +202,7 @@ To verify numerically (check that ONNX and PyTorch agree):
 import numpy as np
 import torch
 import onnxruntime as ort
-from ww_trainer.feats import MfccExtractor
+from wakeforge.feats import MfccExtractor
 
 extractor = MfccExtractor()
 extractor.export_to_onnx("mfcc.onnx")
@@ -263,7 +263,7 @@ Any model with `*** HIGH ***` on a row has MaxAE ≥ 1e-3 and is flagged before 
 After exporting, load the ONNX extractor back into training with `OnnxFeatureExtractor` (`feats.py:105`):
 
 ```python
-from ww_trainer.feats import OnnxFeatureExtractor
+from wakeforge.feats import OnnxFeatureExtractor
 
 ext = OnnxFeatureExtractor("mfcc.onnx", sample_rate=16000, device="cpu")
 print(ext.feature_dim)  # 40
@@ -272,7 +272,7 @@ print(ext.feature_dim)  # 40
 Or pass directly to `WakeWordTrainer`:
 
 ```python
-from ww_trainer.trainer import WakeWordTrainer
+from wakeforge.trainer import WakeWordTrainer
 
 trainer = WakeWordTrainer(
     arch="gru",
@@ -310,7 +310,7 @@ trainer.model.feature_extractor.export_to_onnx("sincnet_featurizer.onnx")
 Download and use a pre-exported model directly:
 
 ```python
-from ww_trainer.feats import OnnxFeatureExtractor
+from wakeforge.feats import OnnxFeatureExtractor
 
 ext = OnnxFeatureExtractor("mfcc_sr16000_mfcc40_mels40_fft400_hop160.onnx")
 print(ext.feature_dim)  # 40

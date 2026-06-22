@@ -1,11 +1,11 @@
-"""Extended tests for ww_trainer/mining.py — covering embedding mining and cache trimming."""
+"""Extended tests for wakeforge/mining.py — covering embedding mining and cache trimming."""
 import numpy as np
 import pytest
 import soundfile as sf
 import torch
 import torch.nn as nn
 
-from ww_trainer.mining import mine_hard_negatives, save_mining_cache, load_mining_cache
+from wakeforge.mining import mine_hard_negatives, save_mining_cache, load_mining_cache
 
 
 SAMPLE_RATE = 16000

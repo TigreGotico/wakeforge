@@ -2,7 +2,7 @@
 import pytest
 import torch
 
-from ww_trainer.feats import (
+from wakeforge.feats import (
     PLPExtractor,
     PNCCExtractor,
     CQTExtractor,

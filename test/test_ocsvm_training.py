@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from ww_trainer.trainer import WakeWordTrainer
+from wakeforge.trainer import WakeWordTrainer
 
 
 # ---------------------------------------------------------------------------
@@ -57,7 +57,7 @@ class TestOCSVMHeadUnit:
     """Fast unit tests — no I/O, no sklearn needed."""
 
     def test_forward_unfitted_returns_float_tensor(self):
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         feats = torch.randn(3, 50, 13)
@@ -66,14 +66,14 @@ class TestOCSVMHeadUnit:
         assert out.dtype == torch.float32
 
     def test_embed_shape(self):
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         emb = head.embed(torch.randn(2, 50, 13))
         assert emb.shape == (2, 16)
 
     def test_gradient_flows_through_backbone(self):
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         feats = torch.randn(2, 50, 13, requires_grad=True)
@@ -82,7 +82,7 @@ class TestOCSVMHeadUnit:
         assert feats.grad is not None
 
     def test_fit_ocsvm_populates_buffers(self):
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         # All-zero sentinel before fitting
@@ -97,7 +97,7 @@ class TestOCSVMHeadUnit:
     def test_fit_ocsvm_stores_correct_gamma(self):
         """_gamma_val buffer must match sklearn's actual computed gamma, not 1/embed_dim."""
         from sklearn.svm import OneClassSVM
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         train_feats = torch.randn(20, 50, 13)
@@ -114,7 +114,7 @@ class TestOCSVMHeadUnit:
 
     def test_fit_ocsvm_changes_output(self):
         """Scores must change after fitting (SV buffers replace zero sentinel)."""
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         feats = torch.randn(2, 50, 13)
@@ -131,7 +131,7 @@ class TestOCSVMHeadUnit:
         import sys
         monkeypatch.setitem(sys.modules, "sklearn", None)
         monkeypatch.setitem(sys.modules, "sklearn.svm", None)
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         batches = [(torch.randn(4, 50, 13), torch.tensor([1, 1, 1, 1]))]
@@ -139,7 +139,7 @@ class TestOCSVMHeadUnit:
             head.fit_ocsvm(batches)
 
     def test_fit_ocsvm_raises_on_no_positives(self):
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         batches = [(torch.randn(4, 50, 13), torch.zeros(4, dtype=torch.long))]
@@ -147,7 +147,7 @@ class TestOCSVMHeadUnit:
             head.fit_ocsvm(batches)
 
     def test_onnx_export_unfitted(self, tmp_path):
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import onnx
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         path = str(tmp_path / "ocsvm_unfitted.onnx")
@@ -155,7 +155,7 @@ class TestOCSVMHeadUnit:
         onnx.checker.check_model(path)
 
     def test_onnx_export_fitted(self, tmp_path):
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch, onnx
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         batches = [(torch.randn(8, 50, 13), torch.ones(8, dtype=torch.long))]
@@ -166,7 +166,7 @@ class TestOCSVMHeadUnit:
 
     def test_onnx_inference_parity_fitted(self, tmp_path):
         import onnxruntime as ort
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.model import OCSVMHead
         import torch
         head = OCSVMHead(input_size=13, hidden_dim=32, embed_dim=16, device="cpu")
         batches = [(torch.randn(16, 50, 13), torch.ones(16, dtype=torch.long))]
@@ -274,7 +274,7 @@ class TestOCSVMTrainingLoop:
         # Simulate absent sklearn by making import fail inside fit_ocsvm
         original = __builtins__.__dict__ if hasattr(__builtins__, '__dict__') else {}
 
-        import ww_trainer.loop as loop_mod
+        import wakeforge.loop as loop_mod
         original_attr = getattr(loop_mod, "_ocsvm_test_skip", None)
 
         # Patch sklearn away so fit_ocsvm raises ImportError
@@ -302,9 +302,9 @@ class TestOCSVMTrainingLoop:
 
 class TestOCSVMTierAndFactory:
     def test_ocsvm_small_tier_creates_ocsvm_head(self):
-        from ww_trainer.tiers import get_tier
-        from ww_trainer.model import OCSVMHead
-        from ww_trainer.factory import create_model
+        from wakeforge.tiers import get_tier
+        from wakeforge.model import OCSVMHead
+        from wakeforge.factory import create_model
         tc = get_tier("ocsvm_small")
         assert tc.head_arch == "ocsvm"
         assert tc.embed_dim == 64
@@ -321,8 +321,8 @@ class TestOCSVMTierAndFactory:
         assert isinstance(model.classifier, OCSVMHead)
 
     def test_head_registry_entry(self):
-        from ww_trainer.factory import HEAD_REGISTRY
-        from ww_trainer.model import OCSVMHead
+        from wakeforge.factory import HEAD_REGISTRY
+        from wakeforge.model import OCSVMHead
         cls, valid_kwargs = HEAD_REGISTRY["ocsvm"]
         assert cls is OCSVMHead
         assert {"hidden_dim", "embed_dim", "dropout", "nu", "kernel", "gamma"} <= valid_kwargs

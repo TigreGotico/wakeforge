@@ -5,13 +5,13 @@ on:
     branches: [main, master, dev]
     paths:
       - "notebooks/**"
-      - "ww_trainer/**"
+      - "wakeforge/**"
       - ".github/workflows/notebook-smoke.yml"
   pull_request:
     branches: [main, master, dev]
     paths:
       - "notebooks/**"
-      - "ww_trainer/**"
+      - "wakeforge/**"
       - ".github/workflows/notebook-smoke.yml"
 
 jobs:

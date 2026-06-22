@@ -1,8 +1,8 @@
-"""Tests for ww_trainer/augment.py — composable audio transforms."""
+"""Tests for wakeforge/augment.py — composable audio transforms."""
 import numpy as np
 import pytest
 
-from ww_trainer.augment import (
+from wakeforge.augment import (
     AudioTransform,
     AugmentationPipeline,
     GaussianNoise,

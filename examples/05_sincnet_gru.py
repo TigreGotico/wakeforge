@@ -9,8 +9,8 @@ Good for: noisy environments, non-speech wake words, multi-language.
 """
 import torch
 
-from ww_trainer.feats import SincNetExtractor
-from ww_trainer.model import GruClassifierHead, BaseWakeModel
+from wakeforge.feats import SincNetExtractor
+from wakeforge.model import GruClassifierHead, BaseWakeModel
 
 
 def main() -> None:

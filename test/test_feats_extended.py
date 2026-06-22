@@ -1,9 +1,9 @@
-"""Extended tests for ww_trainer/feats.py — MfccExtractor variants, OnnxFeatureExtractor fallback."""
+"""Extended tests for wakeforge/feats.py — MfccExtractor variants, OnnxFeatureExtractor fallback."""
 import numpy as np
 import pytest
 import torch
 
-from ww_trainer.feats import MfccExtractor, OnnxFeatureExtractor, ensure_wav_list
+from wakeforge.feats import MfccExtractor, OnnxFeatureExtractor, ensure_wav_list
 
 
 # ---- MfccExtractor with different n_mfcc values ----

@@ -10,8 +10,8 @@ Replaces fixed mel filterbanks with fully learnable components:
 All components train end-to-end with the classifier.
 """
 import torch
-from ww_trainer.feats import LEAFExtractor
-from ww_trainer.model import FfnClassifierHead, GruClassifierHead, BaseWakeModel
+from wakeforge.feats import LEAFExtractor
+from wakeforge.model import FfnClassifierHead, GruClassifierHead, BaseWakeModel
 
 
 def main() -> None:

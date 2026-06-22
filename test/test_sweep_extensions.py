@@ -15,28 +15,28 @@ _FAKE_CSV = "/fake/path.wav,1\n/fake/path2.wav,0\n"
 _COMMON_PATCHES = (
     ("builtins.open", mock_open(read_data=_FAKE_CSV)),
     ("os.path.isfile", True),
-    ("ww_trainer.sweep.Path.mkdir", None),
-    ("ww_trainer.sweep._evaluate_config", 0.5),
+    ("wakeforge.sweep.Path.mkdir", None),
+    ("wakeforge.sweep._evaluate_config", 0.5),
 )
 
 
 def _run_genetic(**kwargs):
     """Run run_genetic_search with all heavy I/O mocked out."""
-    from ww_trainer.sweep import run_genetic_search
+    from wakeforge.sweep import run_genetic_search
     with patch("builtins.open", mock_open(read_data=_FAKE_CSV)):
         with patch("os.path.isfile", return_value=True):
-            with patch("ww_trainer.sweep.Path.mkdir"):
-                with patch("ww_trainer.sweep._evaluate_config", return_value=kwargs.pop("_score", 0.5)):
+            with patch("wakeforge.sweep.Path.mkdir"):
+                with patch("wakeforge.sweep._evaluate_config", return_value=kwargs.pop("_score", 0.5)):
                     return run_genetic_search(metadata_csv="dummy.csv", **kwargs)
 
 
 def _run_two_stage(**kwargs):
     """Run run_two_stage_genetic_search with all heavy I/O mocked out."""
-    from ww_trainer.sweep import run_two_stage_genetic_search
+    from wakeforge.sweep import run_two_stage_genetic_search
     with patch("builtins.open", mock_open(read_data=_FAKE_CSV)):
         with patch("os.path.isfile", return_value=True):
-            with patch("ww_trainer.sweep.Path.mkdir"):
-                with patch("ww_trainer.sweep._evaluate_config", return_value=kwargs.pop("_score", 0.7)):
+            with patch("wakeforge.sweep.Path.mkdir"):
+                with patch("wakeforge.sweep._evaluate_config", return_value=kwargs.pop("_score", 0.7)):
                     return run_two_stage_genetic_search(metadata_csv="dummy.csv", **kwargs)
 
 
@@ -46,52 +46,52 @@ def _run_two_stage(**kwargs):
 
 class TestFitnessTransforms:
     def test_identity(self):
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         assert _apply_fitness_fn(0.8, "f1") == 0.8
 
     def test_f1_zero(self):
         """Identity transform at boundary f1=0.0 must return 0.0."""
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         assert _apply_fitness_fn(0.0, "f1") == 0.0
 
     def test_f1_one(self):
         """Identity transform at boundary f1=1.0 must return 1.0."""
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         assert _apply_fitness_fn(1.0, "f1") == 1.0
 
     def test_exp_f1_zero(self):
         """exp_f1 at f1=0.0 must equal math.exp(0.0) == 1.0."""
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         assert _apply_fitness_fn(0.0, "exp_f1") == pytest.approx(math.exp(0.0))
 
     def test_exp_f1_one(self):
         """exp_f1 at f1=1.0 must equal math.exp(1.0)."""
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         assert _apply_fitness_fn(1.0, "exp_f1") == pytest.approx(math.exp(1.0))
 
     def test_double_exp_f1_zero(self):
         """double_exp_f1 at f1=0.0 must equal exp(exp(0)-1) = exp(0) = 1.0."""
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         expected = math.exp(math.exp(0.0) - 1)
         assert _apply_fitness_fn(0.0, "double_exp_f1") == pytest.approx(expected)
 
     def test_unknown_fitness_fn_falls_back_to_identity(self):
         """Unknown fitness_fn in _apply_fitness_fn falls through to identity (internal helper — no validation)."""
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         assert _apply_fitness_fn(0.75, "not_a_real_fn") == 0.75
 
     def test_exp_f1_greater_than_f1(self):
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         f1 = 0.8
         assert _apply_fitness_fn(f1, "exp_f1") > f1
 
     def test_double_exp_greater_than_exp(self):
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         f1 = 0.8
         assert _apply_fitness_fn(f1, "double_exp_f1") > _apply_fitness_fn(f1, "exp_f1")
 
     def test_all_positive(self):
-        from ww_trainer.sweep import _apply_fitness_fn
+        from wakeforge.sweep import _apply_fitness_fn
         for fn in ("f1", "exp_f1", "double_exp_f1"):
             assert _apply_fitness_fn(0.8, fn) > 0
 
@@ -105,12 +105,12 @@ class TestRunDemeDirect:
 
     def _call_deme(self, seed_population=None, score=0.6):
         """Call _run_deme with minimal configuration and mocked I/O."""
-        from ww_trainer.sweep import _run_deme, _build_search_space
+        from wakeforge.sweep import _run_deme, _build_search_space
         space = _build_search_space(full=False)
         with patch("builtins.open", mock_open(read_data=_FAKE_CSV)):
             with patch("os.path.isfile", return_value=True):
-                with patch("ww_trainer.sweep.Path.mkdir"):
-                    with patch("ww_trainer.sweep._evaluate_config", return_value=score):
+                with patch("wakeforge.sweep.Path.mkdir"):
+                    with patch("wakeforge.sweep._evaluate_config", return_value=score):
                         return _run_deme(
                             seed=42,
                             metadata_csv="dummy.csv",
@@ -145,7 +145,7 @@ class TestRunDemeDirect:
 
     def test_with_seed_population(self):
         """Seeded population is used as initial generation (sweep.py:472-477)."""
-        from ww_trainer.sweep import _build_search_space
+        from wakeforge.sweep import _build_search_space
         space = _build_search_space(full=False)
         seed_pop = [
             {"arch": "ffn", "hidden_dim": 64, "lr": 1e-3, "batch_size": 32, "dropout": 0.1},
@@ -168,7 +168,7 @@ class TestRunDemeDirect:
 class TestGeneticSearchParams:
     def test_seed_population_accepted(self):
         """run_genetic_search passes seed_population through to _run_deme."""
-        from ww_trainer.sweep import _build_search_space
+        from wakeforge.sweep import _build_search_space
         space = _build_search_space(full=False)
         seed_pop = [{"arch": "ffn", "hidden_dim": 64, "lr": 1e-3, "batch_size": 32, "dropout": 0.0}]
         result = _run_genetic(
@@ -348,7 +348,7 @@ class TestInputValidation:
 
     def test_validate_ga_params_directly(self) -> None:
         """_validate_ga_params raises ValueError for each invalid input."""
-        from ww_trainer.sweep import _validate_ga_params
+        from wakeforge.sweep import _validate_ga_params
         with pytest.raises(ValueError, match="fitness_fn"):
             _validate_ga_params("typo_fn", 0.2, 0.3)
         with pytest.raises(ValueError, match="elite_frac"):
@@ -407,17 +407,17 @@ class TestDemeOutputDirIsolation:
 
         # Import before patching builtins.open to avoid interfering with
         # matplotlib's matplotlibrc lookup during lazy module import.
-        from ww_trainer.sweep import run_genetic_search  # noqa: PLC0415
+        from wakeforge.sweep import run_genetic_search  # noqa: PLC0415
 
         with patch("builtins.open", mock_open(read_data=_FAKE_CSV)):
             with patch("os.path.isfile", return_value=True):
-                with patch("ww_trainer.sweep.Path.mkdir"):
+                with patch("wakeforge.sweep.Path.mkdir"):
                     with patch(
-                        "ww_trainer.sweep.concurrent.futures.ProcessPoolExecutor",
+                        "wakeforge.sweep.concurrent.futures.ProcessPoolExecutor",
                         return_value=FakeExecutor(),
                     ):
                         with patch(
-                            "ww_trainer.sweep.concurrent.futures.as_completed",
+                            "wakeforge.sweep.concurrent.futures.as_completed",
                             side_effect=fake_as_completed,
                         ):
                             run_genetic_search(
@@ -505,12 +505,12 @@ class TestMutationDecay:
     def test_mutation_decay_floor(self) -> None:
         """With high decay over many generations, rate never drops below 1e-4."""
         # decay=0.9999 drops rate very fast; verify floor is respected in _run_deme
-        from ww_trainer.sweep import _run_deme, _build_search_space
+        from wakeforge.sweep import _run_deme, _build_search_space
         space = _build_search_space(full=False)
         with patch("builtins.open", mock_open(read_data=_FAKE_CSV)):
             with patch("os.path.isfile", return_value=True):
-                with patch("ww_trainer.sweep.Path.mkdir"):
-                    with patch("ww_trainer.sweep._evaluate_config", return_value=0.5):
+                with patch("wakeforge.sweep.Path.mkdir"):
+                    with patch("wakeforge.sweep._evaluate_config", return_value=0.5):
                         result = _run_deme(
                             seed=42,
                             metadata_csv="dummy.csv",
@@ -585,17 +585,17 @@ class TestDemeMigration:
         def fake_as_completed(fs: object) -> list:
             return list(fs.keys()) if isinstance(fs, dict) else list(fs)
 
-        from ww_trainer.sweep import run_genetic_search
+        from wakeforge.sweep import run_genetic_search
 
         with patch("builtins.open", mock_open(read_data=_FAKE_CSV)):
             with patch("os.path.isfile", return_value=True):
-                with patch("ww_trainer.sweep.Path.mkdir"):
+                with patch("wakeforge.sweep.Path.mkdir"):
                     with patch(
-                        "ww_trainer.sweep.concurrent.futures.ProcessPoolExecutor",
+                        "wakeforge.sweep.concurrent.futures.ProcessPoolExecutor",
                         return_value=FakeExecutor(),
                     ):
                         with patch(
-                            "ww_trainer.sweep.concurrent.futures.as_completed",
+                            "wakeforge.sweep.concurrent.futures.as_completed",
                             side_effect=fake_as_completed,
                         ):
                             result = run_genetic_search(

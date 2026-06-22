@@ -1,6 +1,6 @@
-# ww-trainer Examples
+# wakeforge Examples
 
-Runnable demos covering every architecture in ww-trainer.
+Runnable demos covering every architecture in wakeforge.
 
 ## Feature Extractors x Classifier Heads
 
@@ -98,7 +98,7 @@ order rather than numerically:
 ## Quick Start
 
 ```bash
-cd ww-trainer
+cd wakeforge
 
 # Run any example
 .venv/bin/python examples/01_mfcc_ffn_micro.py

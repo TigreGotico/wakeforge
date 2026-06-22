@@ -29,8 +29,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from ww_trainer.env import load_env, env_default
-from ww_trainer.utils import read_dataset_csv
+from wakeforge.env import load_env, env_default
+from wakeforge.utils import read_dataset_csv
 load_env()
 
 os.environ.setdefault("OMP_NUM_THREADS", "12")
@@ -192,8 +192,8 @@ def run_cell(
     cell_dir: Path,
 ) -> dict | None:
     """Train one (loss, aug) cell. Returns result dict or None on failure."""
-    from ww_trainer.trainer import WakeWordTrainer
-    from ww_trainer.evaluation import evaluate_model
+    from wakeforge.trainer import WakeWordTrainer
+    from wakeforge.evaluation import evaluate_model
 
     cell_dir.mkdir(parents=True, exist_ok=True)
 
@@ -543,7 +543,7 @@ def main() -> None:
 
     # Pre-load all audio into shared memory (done once)
     all_paths = list({p for p, _ in train_data + test_data})
-    from ww_trainer.cache import SharedWaveformCache
+    from wakeforge.cache import SharedWaveformCache
     cache = SharedWaveformCache(sr=16000, max_duration=2.0)
     cache.preload(all_paths, n_workers=1, show_progress=True)
     logger.info("Cache: %s", cache.stats())

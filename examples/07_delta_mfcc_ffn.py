@@ -9,8 +9,8 @@ MFCC-13 + deltas → 39-dim features (classic ASR configuration).
 """
 import torch
 
-from ww_trainer.feats import MfccExtractor, DeltaExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, DeltaExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def main() -> None:
@@ -43,7 +43,7 @@ def main() -> None:
     print(f"Delta features: {delta_feats.shape}")   # [1, T, 39]
 
     # --- Also works with FilterBank ---
-    from ww_trainer.feats import FilterbankExtractor
+    from wakeforge.feats import FilterbankExtractor
 
     fb_base = FilterbankExtractor(sr=16000, n_mels=40)
     fb_delta = DeltaExtractor(fb_base)

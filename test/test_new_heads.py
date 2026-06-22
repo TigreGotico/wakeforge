@@ -3,7 +3,7 @@ import pytest
 import torch
 import numpy as np
 
-from ww_trainer.model import (
+from wakeforge.model import (
     AttentionPooling,
     TCResNetHead,
     DSCNNHead,
@@ -14,7 +14,7 @@ from ww_trainer.model import (
     CRNNHead,
     OCSVMHead,
 )
-from ww_trainer.feats import LEAFExtractor
+from wakeforge.feats import LEAFExtractor
 
 
 # ---------- AttentionPooling ----------
@@ -438,14 +438,14 @@ class TestOCSVMHead:
             OCSVMHead(input_size=40, kernel="precomputed", device="cpu")
 
     def test_registered_in_factory(self):
-        from ww_trainer.factory import HEAD_REGISTRY
+        from wakeforge.factory import HEAD_REGISTRY
         assert "ocsvm" in HEAD_REGISTRY
         cls, valid_kwargs = HEAD_REGISTRY["ocsvm"]
         assert cls is OCSVMHead
         assert "embed_dim" in valid_kwargs
 
     def test_ocsvm_small_tier(self):
-        from ww_trainer.tiers import get_tier
+        from wakeforge.tiers import get_tier
         tc = get_tier("ocsvm_small")
         assert tc.head_arch == "ocsvm"
         assert tc.embed_dim == 64

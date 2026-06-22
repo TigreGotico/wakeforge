@@ -1,10 +1,10 @@
-"""Tests for ww_trainer/feats.py extractor classes."""
+"""Tests for wakeforge/feats.py extractor classes."""
 import math
 import pytest
 import torch
 import numpy as np
 
-from ww_trainer.feats import (
+from wakeforge.feats import (
     MfccExtractor,
     OnnxFeatureExtractor,
     FilterbankExtractor,

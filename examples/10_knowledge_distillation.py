@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from ww_trainer.distill import CnnLstmExtractor, KnowledgeDistillationTrainer
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead
+from wakeforge.distill import CnnLstmExtractor, KnowledgeDistillationTrainer
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead
 
 
 def _make_synthetic_data(tmpdir: str, n_samples: int = 20) -> list:

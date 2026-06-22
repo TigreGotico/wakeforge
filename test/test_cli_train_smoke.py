@@ -1,4 +1,4 @@
-"""End-to-end smoke test for the ``ww_trainer-train`` CLI.
+"""End-to-end smoke test for the ``wakeforge-train`` CLI.
 
 The CLI ``train`` command was previously untested, which let two integration
 bugs survive: ``wake_word`` passed both explicitly and via ``**opts``, and a
@@ -12,7 +12,7 @@ import wave
 import numpy as np
 from click.testing import CliRunner
 
-from ww_trainer.cli import train
+from wakeforge.cli import train
 
 
 def _write_wav(path, freq, sr=16000, dur=0.5):

@@ -3,7 +3,7 @@ from collections import OrderedDict
 
 import torch
 
-from ww_trainer.multi_stage import average_checkpoints, parse_stage_spec
+from wakeforge.multi_stage import average_checkpoints, parse_stage_spec
 
 
 class TestAverageCheckpoints:

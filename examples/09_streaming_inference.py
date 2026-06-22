@@ -15,8 +15,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from ww_trainer.feats import MfccExtractor, SlidingFeatureCacheTensor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, SlidingFeatureCacheTensor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def main() -> None:
@@ -54,7 +54,7 @@ def main() -> None:
     extractor.export_to_onnx(ext_path)
     head.export_to_onnx(head_path)
 
-    from ww_trainer.inference import OnnxWakeWordInferencer
+    from wakeforge.inference import OnnxWakeWordInferencer
 
     onnx_inf = OnnxWakeWordInferencer(ext_path, head_path, device="cpu")
     cache_np = None

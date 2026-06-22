@@ -2,7 +2,7 @@
 import pytest
 import torch
 
-from ww_trainer.factory import create_model
+from wakeforge.factory import create_model
 
 DUMMY_WAV = torch.randn(2, 16000)
 

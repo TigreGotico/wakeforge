@@ -7,8 +7,8 @@ wake words or noisy environments.
 """
 import torch
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import GruClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import GruClassifierHead, BaseWakeModel
 
 
 def main() -> None:

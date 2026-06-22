@@ -5,8 +5,8 @@ The ARM/Google benchmark standard for microcontroller KWS.
 Depthwise-separable 2D convolutions. Sizes: S (~20K), M (~80K), L (~250K).
 """
 import torch
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import DSCNNHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import DSCNNHead, BaseWakeModel
 
 
 def main() -> None:

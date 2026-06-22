@@ -7,7 +7,7 @@ DUMMY_WAV = torch.randn(2, 16000)  # batch of 2, 1-second audio
 
 class TestMfccExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import MfccExtractor
+        from wakeforge.feats import MfccExtractor
         ext = MfccExtractor(n_mfcc=13)
         out = ext(DUMMY_WAV)
         assert out.ndim == 3
@@ -15,14 +15,14 @@ class TestMfccExtractor:
         assert out.shape[2] == 13
 
     def test_feature_dim(self) -> None:
-        from ww_trainer.feats import MfccExtractor
+        from wakeforge.feats import MfccExtractor
         ext = MfccExtractor(n_mfcc=40)
         assert ext.feature_dim == 40
 
 
 class TestFilterbankExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import FilterbankExtractor
+        from wakeforge.feats import FilterbankExtractor
         ext = FilterbankExtractor(n_mels=40)
         out = ext(DUMMY_WAV)
         assert out.ndim == 3
@@ -32,7 +32,7 @@ class TestFilterbankExtractor:
 
 class TestSincNetExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import SincNetExtractor
+        from wakeforge.feats import SincNetExtractor
         ext = SincNetExtractor(n_filters=32)
         out = ext(DUMMY_WAV)
         assert out.ndim == 3
@@ -42,7 +42,7 @@ class TestSincNetExtractor:
 
 class TestGammatoneExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import GammatoneExtractor
+        from wakeforge.feats import GammatoneExtractor
         ext = GammatoneExtractor(n_filters=32)
         out = ext(DUMMY_WAV)
         assert out.ndim == 3
@@ -52,7 +52,7 @@ class TestGammatoneExtractor:
 
 class TestDeltaMfccExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import MfccExtractor, DeltaExtractor
+        from wakeforge.feats import MfccExtractor, DeltaExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = DeltaExtractor(base)
         out = ext(DUMMY_WAV)
@@ -62,7 +62,7 @@ class TestDeltaMfccExtractor:
 
 class TestDeltaFilterbankExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import FilterbankExtractor, DeltaExtractor
+        from wakeforge.feats import FilterbankExtractor, DeltaExtractor
         base = FilterbankExtractor(n_mels=20)
         ext = DeltaExtractor(base)
         out = ext(DUMMY_WAV)
@@ -71,7 +71,7 @@ class TestDeltaFilterbankExtractor:
 
 class TestLEAFExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import LEAFExtractor
+        from wakeforge.feats import LEAFExtractor
         ext = LEAFExtractor(n_filters=16)
         out = ext(DUMMY_WAV)
         assert out.ndim == 3
@@ -81,7 +81,7 @@ class TestLEAFExtractor:
 
 class TestPLPExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import PLPExtractor
+        from wakeforge.feats import PLPExtractor
         ext = PLPExtractor(n_plp=13)
         out = ext(DUMMY_WAV)
         assert out.ndim == 3
@@ -90,7 +90,7 @@ class TestPLPExtractor:
 
 class TestPNCCExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import PNCCExtractor
+        from wakeforge.feats import PNCCExtractor
         ext = PNCCExtractor(n_pncc=13)
         out = ext(DUMMY_WAV)
         assert out.ndim == 3
@@ -99,7 +99,7 @@ class TestPNCCExtractor:
 
 class TestCQTExtractor:
     def test_forward(self) -> None:
-        from ww_trainer.feats import CQTExtractor
+        from wakeforge.feats import CQTExtractor
         ext = CQTExtractor(n_bins=12, n_octaves=4)
         out = ext(DUMMY_WAV)
         assert out.ndim == 3

@@ -10,8 +10,8 @@ which is highly beneficial for wake-word models operating in noisy environments.
 """
 import torch
 
-from ww_trainer.feats import MfccExtractor, SileroVadWrapper
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, SileroVadWrapper
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 def main() -> None:
     print("=== Silero VAD Hybrid Feature Pipeline ===")

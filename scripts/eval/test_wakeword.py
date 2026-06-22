@@ -65,7 +65,7 @@ if not feat_onnx.exists():
 if not head_onnx.exists():
     sys.exit(f"ERROR: head ONNX not found at {head_onnx}")
 
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 
 model = OnnxWakeWordInferencer(str(feat_onnx), str(head_onnx), device="cpu")
 

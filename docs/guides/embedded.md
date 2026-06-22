@@ -1,12 +1,12 @@
 # Hardware Targeting Guide
 
-Configurations for deploying wake word models from microcontrollers to servers. Based on hardware tier presets in `TierConfig` -- `ww_trainer/tiers.py:12` and the full set of extractors/heads.
+Configurations for deploying wake word models from microcontrollers to servers. Based on hardware tier presets in `TierConfig` -- `wakeforge/tiers.py:12` and the full set of extractors/heads.
 
 ---
 
 ## Predefined Tiers
 
-Defined in `HARDWARE_TIERS` -- `ww_trainer/tiers.py:26`.
+Defined in `HARDWARE_TIERS` -- `wakeforge/tiers.py:26`.
 
 | Tier | Extractor | Head | Hidden | Params | Target |
 |------|-----------|------|--------|--------|--------|
@@ -112,7 +112,7 @@ Use `get_tier("micro")` (`tiers.py:120`) or `--tier micro` on CLI.
 
 **Training strategy:**
 1. Train large model: HuBERT + Conformer
-2. Distill to `CnnLstmExtractor` via `KnowledgeDistillationTrainer` -- `ww_trainer/distill.py:143`
+2. Distill to `CnnLstmExtractor` via `KnowledgeDistillationTrainer` -- `wakeforge/distill.py:143`
 3. Export student to ONNX, quantize
 4. Deploy student ONNX on target hardware
 
@@ -136,7 +136,7 @@ Convenience function: `distill_hubert_to_cnn_lstm()` -- `distill.py:463`.
 
 ## ONNX Inference
 
-`OnnxWakeWordInferencer` -- `ww_trainer/inference.py:8`: Two-session ONNX inference (extractor + head). No PyTorch dependency at runtime.
+`OnnxWakeWordInferencer` -- `wakeforge/inference.py:8`: Two-session ONNX inference (extractor + head). No PyTorch dependency at runtime.
 
 Supports:
 - Single inference: `infer(audio_1d)` -- `inference.py:36`
@@ -172,7 +172,7 @@ All ESP32 tiers use MFCC + FFN (no recurrence, no attention).
 | `esp32_sweet` | 64 | 13 | 10,240 | 10.0 KB | Best accuracy/size tradeoff |
 | `esp32_max` | 128 | 13 | 51,200 | 50.0 KB | Maximum ESP32 budget |
 
-Source: `TierConfig` — `ww_trainer/tiers.py:105-140`
+Source: `TierConfig` — `wakeforge/tiers.py:105-140`
 
 ### Param Count Formula
 
@@ -181,7 +181,7 @@ Source: `TierConfig` — `ww_trainer/tiers.py:105-140`
 - Linear(n_mfcc, hidden_dim): `n_mfcc * hidden_dim + hidden_dim`
 - Linear(hidden_dim, 1): `hidden_dim + 1`
 
-`_estimate_ffn_params` — `ww_trainer/sweep.py`
+`_estimate_ffn_params` — `wakeforge/sweep.py`
 
 ### Smallest Viable Model
 
@@ -189,7 +189,7 @@ MFCC-10 + FFN-8 = **97 params** = 0.1 KB int8. See `examples/34_esp32_nano.py`.
 
 ## SizeAwareLoss
 
-`SizeAwareLoss` — `ww_trainer/loss.py`
+`SizeAwareLoss` — `wakeforge/loss.py`
 
 Wraps any base loss with two penalties:
 
@@ -197,7 +197,7 @@ Wraps any base loss with two penalties:
 2. **Size penalty**: `size_weight * max(0, n_params/budget - 1)` — penalizes exceeding budget
 
 ```python
-from ww_trainer.loss import SizeAwareLoss
+from wakeforge.loss import SizeAwareLoss
 
 loss_fn = SizeAwareLoss(
     base_loss=nn.BCEWithLogitsLoss(),
@@ -212,7 +212,7 @@ Also available via `LossManager` as `{"name": "size_aware", "param_budget": 1024
 
 ## Micro Genetic Search
 
-`run_micro_search` — `ww_trainer/sweep.py`
+`run_micro_search` — `wakeforge/sweep.py`
 
 Genetic algorithm with composite fitness constrained to ESP32-viable architectures.
 
@@ -223,7 +223,7 @@ Genetic algorithm with composite fitness constrained to ESP32-viable architectur
 - Only FFN architectures and MFCC features explored
 
 ```python
-from ww_trainer.sweep import run_micro_search
+from wakeforge.sweep import run_micro_search
 
 result = run_micro_search(
     metadata_csv="dataset.csv",

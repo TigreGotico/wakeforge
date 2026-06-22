@@ -19,7 +19,7 @@ import queue
 import numpy as np
 import sounddevice as sd
 
-from ww_trainer.inference import OnnxWakeWordInferencer, PredictionSmoother
+from wakeforge.inference import OnnxWakeWordInferencer, PredictionSmoother
 
 SR = 16000
 

@@ -33,7 +33,7 @@ AMBIENT_DIR = DATASET_DIR / "negatives"
 
 # ── Load model (ONNX pipeline) ────────────────────────────────────────────────
 # Two-file ONNX pipeline: featurizer (MFCC) + classifier head (FFN).
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 
 FEAT_ONNX = MODEL_DIR / "best_f1_featurizer.onnx"
 HEAD_ONNX = MODEL_DIR / "best_f1.onnx"
@@ -41,7 +41,7 @@ HEAD_ONNX = MODEL_DIR / "best_f1.onnx"
 # Export featurizer ONNX if missing (checkpoint export only saves the head).
 if not FEAT_ONNX.exists():
     logger.info("Featurizer ONNX missing — exporting from best_f1.pt ...")
-    from ww_trainer.trainer import WakeWordTrainer
+    from wakeforge.trainer import WakeWordTrainer
     _t = WakeWordTrainer(
         arch="ffn", featurizer="", feature_dim=None, featurizer_type="mfcc",
         wake_word="hey mycroft", device="cpu", hidden_dim=128, n_mfcc=40,
@@ -91,7 +91,7 @@ y_scores = np.array(y_scores)
 logger.info("Inference done. %d ok, %d errors", len(y_true), len(errors))
 
 # ── Optimal threshold + DetectionReport ─────────────────────────────────────
-from ww_trainer.metrics import (
+from wakeforge.metrics import (
     find_optimal_threshold, classification_report as detection_report,
     estimate_fp_per_hour
 )
@@ -236,7 +236,7 @@ plt.close()
 logger.info("Saved pr_curve.png")
 
 # ── Plot 4: DET curve ─────────────────────────────────────────────────────────
-from ww_trainer.metrics import det_curve
+from wakeforge.metrics import det_curve
 fars_d, frrs_d, _ = det_curve(y_true, y_scores, n_thresholds=500)
 
 fig, ax = plt.subplots(figsize=(6, 5))

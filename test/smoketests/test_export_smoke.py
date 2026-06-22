@@ -6,8 +6,8 @@ import torch
 import onnx
 import onnxruntime as ort
 
-from ww_trainer.feats import MfccExtractor
-from ww_trainer.model import FfnClassifierHead, GruClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor
+from wakeforge.model import FfnClassifierHead, GruClassifierHead, BaseWakeModel
 
 
 class TestOnnxExportHead:
@@ -92,7 +92,7 @@ class TestOnnxInference:
         ext.export_to_onnx(ext_path)
         head.export_to_onnx(head_path)
 
-        from ww_trainer.inference import OnnxWakeWordInferencer
+        from wakeforge.inference import OnnxWakeWordInferencer
         inf = OnnxWakeWordInferencer(ext_path, head_path)
 
         audio = np.random.randn(16000).astype(np.float32)
@@ -109,7 +109,7 @@ class TestOnnxInference:
         ext.export_to_onnx(ext_path)
         head.export_to_onnx(head_path)
 
-        from ww_trainer.inference import OnnxWakeWordInferencer
+        from wakeforge.inference import OnnxWakeWordInferencer
         inf = OnnxWakeWordInferencer(ext_path, head_path)
 
         audio_batch = np.random.randn(4, 16000).astype(np.float32)
@@ -127,7 +127,7 @@ class TestOnnxInference:
         ext.export_to_onnx(ext_path)
         head.export_to_onnx(head_path)
 
-        from ww_trainer.inference import OnnxWakeWordInferencer
+        from wakeforge.inference import OnnxWakeWordInferencer
         inf = OnnxWakeWordInferencer(ext_path, head_path)
 
         # Stream 3 chunks
@@ -142,7 +142,7 @@ class TestCExport:
     """C header export for ESP32."""
 
     def test_export(self, tmp_path) -> None:
-        from ww_trainer.export_c import export_to_c_header
+        from wakeforge.export_c import export_to_c_header
         head = FfnClassifierHead(input_size=13, hidden_dim=16, device="cpu")
         out = str(tmp_path / "ww.h")
         export_to_c_header(head, out, model_name="hey_test", wake_word="hey test")
@@ -155,7 +155,7 @@ class TestCalibration:
     """Platt scaling calibration."""
 
     def test_fit_apply(self) -> None:
-        from ww_trainer.calibration import fit_platt_scaling, apply_platt_scaling
+        from wakeforge.calibration import fit_platt_scaling, apply_platt_scaling
         logits = np.array([3.0, 2.0, -1.0, -3.0, 1.0, -0.5])
         labels = np.array([1, 1, 0, 0, 1, 0])
         params = fit_platt_scaling(logits, labels)

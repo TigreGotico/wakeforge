@@ -6,7 +6,7 @@ DUMMY_WAV = torch.randn(2, 16000)
 
 class TestVoiceActivityWrapper:
     def test_forward(self) -> None:
-        from ww_trainer.feats import MfccExtractor, VoiceActivityExtractor
+        from wakeforge.feats import MfccExtractor, VoiceActivityExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = VoiceActivityExtractor(base)
         out = ext(DUMMY_WAV)
@@ -16,7 +16,7 @@ class TestVoiceActivityWrapper:
 
 class TestPitchWrapper:
     def test_forward(self) -> None:
-        from ww_trainer.feats import MfccExtractor, PitchExtractor
+        from wakeforge.feats import MfccExtractor, PitchExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = PitchExtractor(base)
         out = ext(DUMMY_WAV)
@@ -26,7 +26,7 @@ class TestPitchWrapper:
 
 class TestSNRAwareWrapper:
     def test_forward(self) -> None:
-        from ww_trainer.feats import MfccExtractor, SNRAwareExtractor
+        from wakeforge.feats import MfccExtractor, SNRAwareExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = SNRAwareExtractor(base)
         out = ext(DUMMY_WAV)
@@ -36,7 +36,7 @@ class TestSNRAwareWrapper:
 
 class TestMultiResolutionWrapper:
     def test_forward(self) -> None:
-        from ww_trainer.feats import MfccExtractor, MultiResolutionExtractor
+        from wakeforge.feats import MfccExtractor, MultiResolutionExtractor
         fine = MfccExtractor(n_mfcc=13, n_fft=400, hop_length=160)
         coarse = MfccExtractor(n_mfcc=13, n_fft=800, hop_length=320)
         ext = MultiResolutionExtractor(fine, coarse)
@@ -47,7 +47,7 @@ class TestMultiResolutionWrapper:
 
 class TestMarkovTransitionWrapper:
     def test_forward_unfitted(self) -> None:
-        from ww_trainer.feats import MfccExtractor, MarkovTransitionExtractor
+        from wakeforge.feats import MfccExtractor, MarkovTransitionExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = MarkovTransitionExtractor(base, n_codes=8, order=1)
         out = ext(DUMMY_WAV)
@@ -55,7 +55,7 @@ class TestMarkovTransitionWrapper:
         assert out.shape[2] == 13 + 8
 
     def test_forward_fitted(self) -> None:
-        from ww_trainer.feats import MfccExtractor, MarkovTransitionExtractor
+        from wakeforge.feats import MfccExtractor, MarkovTransitionExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = MarkovTransitionExtractor(base, n_codes=8, order=1)
         ext.fit([torch.randn(16000) for _ in range(3)])
@@ -65,14 +65,14 @@ class TestMarkovTransitionWrapper:
 
 class TestHMMStateWrapper:
     def test_forward_unfitted(self) -> None:
-        from ww_trainer.feats import MfccExtractor, HMMStateExtractor
+        from wakeforge.feats import MfccExtractor, HMMStateExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = HMMStateExtractor(base, n_states=4, n_codes=8)
         out = ext(DUMMY_WAV)
         assert out.shape[2] == 13 + 4
 
     def test_forward_fitted(self) -> None:
-        from ww_trainer.feats import MfccExtractor, HMMStateExtractor
+        from wakeforge.feats import MfccExtractor, HMMStateExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = HMMStateExtractor(base, n_states=4, n_codes=8)
         ext.fit([torch.randn(16000) for _ in range(3)], n_iter=1)
@@ -84,14 +84,14 @@ class TestStackedWrappers:
     """Test stacking multiple wrappers."""
 
     def test_vad_plus_pitch(self) -> None:
-        from ww_trainer.feats import MfccExtractor, VoiceActivityExtractor, PitchExtractor
+        from wakeforge.feats import MfccExtractor, VoiceActivityExtractor, PitchExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = PitchExtractor(VoiceActivityExtractor(base))
         out = ext(DUMMY_WAV)
         assert out.shape[2] == 13 + 4 + 3  # mfcc + vad + pitch
 
     def test_vad_plus_snr(self) -> None:
-        from ww_trainer.feats import MfccExtractor, VoiceActivityExtractor, SNRAwareExtractor
+        from wakeforge.feats import MfccExtractor, VoiceActivityExtractor, SNRAwareExtractor
         base = MfccExtractor(n_mfcc=13)
         ext = SNRAwareExtractor(VoiceActivityExtractor(base))
         out = ext(DUMMY_WAV)

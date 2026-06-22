@@ -2,8 +2,8 @@
 import pytest
 import torch
 
-from ww_trainer.subspectralnorm import SubSpectralNorm
-from ww_trainer.model import BCResNetHead
+from wakeforge.subspectralnorm import SubSpectralNorm
+from wakeforge.model import BCResNetHead
 
 
 class TestSubSpectralNorm:

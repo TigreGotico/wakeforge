@@ -1,7 +1,7 @@
 """Smoke tests for MixConvHead classifier."""
 import torch
 
-from ww_trainer.model import MixConvHead
+from wakeforge.model import MixConvHead
 
 
 class TestMixConvHead:
@@ -35,7 +35,7 @@ class TestMixConvHead:
         assert logits.shape == (1,)
 
     def test_registered_in_factory(self) -> None:
-        from ww_trainer.factory import HEAD_REGISTRY
+        from wakeforge.factory import HEAD_REGISTRY
         assert "mixconv" in HEAD_REGISTRY
         cls, valid_kwargs = HEAD_REGISTRY["mixconv"]
         assert cls is MixConvHead

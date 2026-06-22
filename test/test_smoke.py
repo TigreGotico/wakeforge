@@ -4,7 +4,7 @@ import torch
 
 
 def test_import_feats():
-    from ww_trainer.feats import (
+    from wakeforge.feats import (
         BaseExtractor,
         OnnxFeatureExtractor,
         SlidingFeatureCacheTensor,
@@ -17,7 +17,7 @@ def test_import_feats():
 
 
 def test_import_model():
-    from ww_trainer.model import (
+    from wakeforge.model import (
         BaseWakeModel,
         ClassifierHead,
         CnnClassifierHead,
@@ -29,7 +29,7 @@ def test_import_model():
 
 
 def test_import_loss():
-    from ww_trainer.loss import (
+    from wakeforge.loss import (
         AngularLoss,
         CN2Plus1PairLoss,
         ContrastiveLoss,
@@ -42,13 +42,13 @@ def test_import_loss():
 
 
 def test_import_dataset():
-    from ww_trainer.dataset import AudioDataset, collate_fn
+    from wakeforge.dataset import AudioDataset, collate_fn
     assert AudioDataset is not None
     assert collate_fn is not None
 
 
 def test_import_utils():
-    from ww_trainer.utils import (
+    from wakeforge.utils import (
         compute_metric_statistics,
         get_hard_pair_distances,
         pairwise_cosine_similarity,
@@ -61,7 +61,7 @@ def test_import_utils():
 
 
 def test_ensure_wav_list_1d():
-    from ww_trainer.feats import ensure_wav_list
+    from wakeforge.feats import ensure_wav_list
     wav = torch.zeros(16000)
     result = ensure_wav_list(wav)
     assert isinstance(result, list)
@@ -70,14 +70,14 @@ def test_ensure_wav_list_1d():
 
 
 def test_ensure_wav_list_2d():
-    from ww_trainer.feats import ensure_wav_list
+    from wakeforge.feats import ensure_wav_list
     wav = torch.zeros(3, 16000)
     result = ensure_wav_list(wav)
     assert len(result) == 3
 
 
 def test_sliding_feature_cache():
-    from ww_trainer.feats import SlidingFeatureCacheTensor
+    from wakeforge.feats import SlidingFeatureCacheTensor
     cache = SlidingFeatureCacheTensor(feature_dim=768, window_size=50)
     feats = torch.randn(10, 768)
     out = cache(feats)

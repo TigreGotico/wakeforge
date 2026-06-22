@@ -11,7 +11,7 @@ Usage:
 import argparse
 import logging
 
-from ww_trainer.sweep import run_micro_search
+from wakeforge.sweep import run_micro_search
 
 
 def main() -> None:

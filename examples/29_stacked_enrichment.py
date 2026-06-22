@@ -15,14 +15,14 @@ Feature breakdown:
 """
 import torch
 
-from ww_trainer.feats import (
+from wakeforge.feats import (
     MfccExtractor,
     DeltaExtractor,
     VoiceActivityExtractor,
     PitchExtractor,
     SNRAwareExtractor,
 )
-from ww_trainer.model import GruClassifierHead, BaseWakeModel
+from wakeforge.model import GruClassifierHead, BaseWakeModel
 
 
 def main() -> None:

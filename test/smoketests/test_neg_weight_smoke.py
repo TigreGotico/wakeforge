@@ -4,7 +4,7 @@ import math
 import torch
 import torch.nn as nn
 
-from ww_trainer.loss import compute_neg_weight_schedule, LossManager
+from wakeforge.loss import compute_neg_weight_schedule, LossManager
 
 
 class TestComputeNegWeightSchedule:

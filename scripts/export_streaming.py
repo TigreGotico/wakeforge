@@ -17,7 +17,7 @@ import glob
 import json
 import os
 
-from ww_trainer.factory import create_model
+from wakeforge.factory import create_model
 
 
 def main():

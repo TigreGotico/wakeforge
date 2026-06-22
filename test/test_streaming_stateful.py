@@ -9,7 +9,7 @@ import numpy as np
 import onnxruntime as ort
 import torch
 
-from ww_trainer.model import GruClassifierHead
+from wakeforge.model import GruClassifierHead
 
 
 def test_streaming_head_matches_batch(tmp_path):
@@ -50,8 +50,8 @@ def test_streaming_export_rejects_bidirectional(tmp_path):
 
 def test_streaming_inferencer_roundtrip(tmp_path):
     """OnnxStreamingWakeWord drives the exported head with carried state."""
-    from ww_trainer.inference import OnnxStreamingWakeWord
-    from ww_trainer.feats import MfccExtractor
+    from wakeforge.inference import OnnxStreamingWakeWord
+    from wakeforge.feats import MfccExtractor
 
     torch.manual_seed(0)
     n_mfcc = 24

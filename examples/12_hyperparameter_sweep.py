@@ -36,7 +36,7 @@ def main() -> None:
         print("This example requires optuna: uv pip install optuna")
         return
 
-    from ww_trainer.sweep import run_sweep
+    from wakeforge.sweep import run_sweep
 
     tmpdir = tempfile.mkdtemp()
     csv_path = _make_csv(tmpdir)

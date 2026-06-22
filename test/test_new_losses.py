@@ -3,7 +3,7 @@ NTXent, SupCon, ProxyNCA, MultiSimilarity."""
 import pytest
 import torch
 
-from ww_trainer.loss import (
+from wakeforge.loss import (
     FocalLoss,
     LabelSmoothingBCE,
     ArcFaceLoss,

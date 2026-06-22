@@ -6,7 +6,7 @@
 **Priority: High** | Status: Notebook created, model to be published
 
 Train a compact ONNX-exportable CNN encoder on AudioSet as a general-audio
-featurizer, analogous to BEATs but fully within the ww-trainer ONNX pipeline.
+featurizer, analogous to BEATs but fully within the wakeforge ONNX pipeline.
 Trained model to be published to `TigreGotico/onnx-feature-extractors` on
 HuggingFace for downstream use via `OnnxFeatureExtractor`.
 
@@ -64,7 +64,7 @@ trainer = WakeWordTrainer(feature_extractor=feat, ...)
 }
 ```
 
-Enables `ww-trainer list-featurizers` to print a comparison table without
+Enables `wakeforge list-featurizers` to print a comparison table without
 downloading anything.
 
 ### 3. Initial featurizer zoo to publish
@@ -86,9 +86,9 @@ downloading anything.
 
 ### 4. CLI helpers
 ```bash
-ww-trainer featurizers list                    # print zoo + manifests
-ww-trainer featurizers download distilhubert   # cache locally
-ww-trainer featurizers benchmark --eval set.json  # EER/RTF/size table
+wakeforge featurizers list                    # print zoo + manifests
+wakeforge featurizers download distilhubert   # cache locally
+wakeforge featurizers benchmark --eval set.json  # EER/RTF/size table
 ```
 
 ### 5. Frozen-featurizer adapter API

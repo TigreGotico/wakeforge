@@ -11,7 +11,7 @@ jobs:
     secrets: inherit
     with:
       python_version: '3.11'
-      coverage_source: 'ww_trainer'
+      coverage_source: 'wakeforge'
       test_path: 'test/'
       install_extras: 'dev'
       min_coverage: 70

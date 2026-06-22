@@ -6,8 +6,8 @@
 - CQT: constant-Q (logarithmic frequency) transform
 """
 import torch
-from ww_trainer.feats import PLPExtractor, PNCCExtractor, CQTExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import PLPExtractor, PNCCExtractor, CQTExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def main() -> None:

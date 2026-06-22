@@ -1,6 +1,6 @@
 # Robust Prototype Diversity Loss (RPPL) for Binary Wake-Word Detection
 
-> **Status:** engineering experiment specification, not a results paper. The method below is well-defined and implemented (`ww_trainer/loss.py:RobustProtoDiversityLoss`); the per-component ablations and baseline comparisons in §6 list *expected* effects. Numbers will be filled in as runs complete. Treat any quantitative claim as a hypothesis until it appears in a results table.
+> **Status:** engineering experiment specification, not a results paper. The method below is well-defined and implemented (`wakeforge/loss.py:RobustProtoDiversityLoss`); the per-component ablations and baseline comparisons in §6 list *expected* effects. Numbers will be filled in as runs complete. Treat any quantitative claim as a hypothesis until it appears in a results table.
 
 ## 1. Motivation and intuitions
 

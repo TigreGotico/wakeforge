@@ -1,4 +1,4 @@
-# ww-trainer — FAQ
+# wakeforge — FAQ
 
 A topic-ordered Q&A. If you are brand-new, read top to bottom. Otherwise jump
 to the section that matches your task.
@@ -26,7 +26,7 @@ to the section that matches your task.
 **Q: What is a wake word and what does this framework build?**
 
 A wake word is a short phrase ("hey jarvis") that an always-on listener detects
-on-device, before any cloud STT runs. ww-trainer builds the listener: takes a
+on-device, before any cloud STT runs. wakeforge builds the listener: takes a
 phrase or a dataset and emits two ONNX files you can ship to any onnxruntime
 target — laptop, phone, Raspberry Pi, ESP32, browser.
 
@@ -53,7 +53,7 @@ separately so you can:
 - run the featurizer on a DSP and the head on a CPU.
 
 Use `OnnxWakeWordInferencer(featurizer_path, head_path)` —
-`ww_trainer/inference.py:8`.
+`wakeforge/inference.py:8`.
 
 **Q: What's the difference between F1, EER, FAR, FRR, and FA/hour?**
 
@@ -63,7 +63,7 @@ Use `OnnxWakeWordInferencer(featurizer_path, head_path)` —
 | **EER** | Operating point where false-accept = false-reject | < 0.05 |
 | **FAR / FRR** | False-accept and false-reject at a chosen threshold | depends on product |
 | **FA/hour** | False fires per hour of continuous ambient listening | < 1 |
-| **AUT** | Area under the DET curve — lower is better, 0 is perfect. `area_under_det` — `ww_trainer/metrics.py` | the LiveKit operating metric |
+| **AUT** | Area under the DET curve — lower is better, 0 is perfect. `area_under_det` — `wakeforge/metrics.py` | the LiveKit operating metric |
 
 Wake-word users care most about FA/hour and recall. Threshold tuning trades
 one for the other; only data and loss choices can shift the whole curve.
@@ -80,7 +80,7 @@ one for the other; only data and loss choices can shift the whole curve.
 
 ## 2. Install
 
-**Q: How do I install ww-trainer?**
+**Q: How do I install wakeforge?**
 
 ```bash
 uv venv .venv
@@ -128,7 +128,7 @@ is missing.
 **Q: What's the minimum command to get a model?**
 
 ```bash
-ww_trainer-quickstart --wake-word "hey computer" --output-dir ./hey_computer
+wakeforge-quickstart --wake-word "hey computer" --output-dir ./hey_computer
 ```
 
 Synthesises ~1000 TTS positives, mines negatives, trains a `small` tier model,
@@ -138,21 +138,21 @@ and emits `best_f1_featurizer.onnx` + `best_f1.onnx` under
 **Q: Python API equivalent?**
 
 ```python
-from ww_trainer.quickstart import train_from_wakeword
+from wakeforge.quickstart import train_from_wakeword
 
 result = train_from_wakeword("hey jarvis", "./hey_jarvis",
                              tier="micro", epochs=2)
 print(result.best_onnx_path, result.metrics)
 ```
 
-`train_from_wakeword` — `ww_trainer/quickstart.py:231`. Accepts any
+`train_from_wakeword` — `wakeforge/quickstart.py:231`. Accepts any
 `QuickstartConfig` field as a keyword.
 
 **Q: I already have a dataset — how do I skip TTS synthesis?**
 
 Pass `--reuse-dataset` (CLI) or `reuse_dataset=True` (Python). The dataset
 directory must contain `train/metadata.csv` and `test/metadata.csv`.
-`_run_or_load_datagen` — `ww_trainer/quickstart.py:97`.
+`_run_or_load_datagen` — `wakeforge/quickstart.py:97`.
 
 **Q: Which tier should I pick?**
 
@@ -164,7 +164,7 @@ directory must contain `train/metadata.csv` and `test/metadata.csv`.
 | `medium`, `large`, BCResNet/KWT/Conformer | server / GPU | 1–10 M |
 | `hubert_small`, `hubert_medium` | GPU server | tens of M |
 
-Run `ww_trainer-tiers` to list them. See also [`hardware_guide.md`](guides/embedded.md).
+Run `wakeforge-tiers` to list them. See also [`hardware_guide.md`](guides/embedded.md).
 
 ---
 
@@ -239,7 +239,7 @@ Class-imbalance warnings (>10:1) are always on.
 **Q: How do I start a training run from raw flags?**
 
 ```bash
-uv run ww_trainer-train --help
+uv run wakeforge-train --help
 ```
 
 Key flags: `--wake-folder`, `--non-wake-folder`, `--arch {ffn,gru,cnn,bcresnet,…}`,
@@ -264,14 +264,14 @@ The full catalogue is in [`losses.md`](reference/losses.md). The ones you reach 
 
 `--freeze-extractor` freezes the whole feature extractor; `--freeze-layers N`
 freezes the first N classifier params; `--unfreeze-at-epoch N` does progressive
-unfreezing. `WakeWordTrainer._freeze` — `ww_trainer/trainer.py`.
+unfreezing. `WakeWordTrainer._freeze` — `wakeforge/trainer.py`.
 
 **Q: What is feature caching?**
 
 `--feature-cache-dir .feature_cache/` (default). Un-augmented waveforms are
 cached as `.npy` keyed by `MD5(file_content + extractor_identity)`. Bypassed
 when augmentation is active. Disable with `--no-feature-cache`.
-`FeatureCache` — `ww_trainer/cache.py`.
+`FeatureCache` — `wakeforge/cache.py`.
 
 **Q: Epoch-level data replacement?**
 
@@ -281,7 +281,7 @@ the replaced portion. Complements hard-negative mining.
 
 **Q: How do I run multi-GPU training?**
 
-`ww_trainer.ddp` + `torchrun --nproc_per_node=N`. Call `setup_ddp()`,
+`wakeforge.ddp` + `torchrun --nproc_per_node=N`. Call `setup_ddp()`,
 `wrap_model_ddp(model, local_rank)`, `create_distributed_loader(dataset, batch_size)`.
 
 **Q: How do I enable MLflow tracking?**
@@ -313,17 +313,17 @@ corpus. See [`benchmarking.md`](guides/evaluation.md).
 End-of-epoch controller: if the measured FP/hour on `--ambient-dir` exceeds the
 target, `max_neg_weight` is doubled for the next epoch. Requires
 `--neg-weight-schedule {linear|cosine}` and `--ambient-dir`. Doubling site in
-`ww_trainer/loop.py` after `estimate_fp_per_hour`.
+`wakeforge/loop.py` after `estimate_fp_per_hour`.
 
 **Q: How do I calibrate probabilities?**
 
-`ww_trainer.calibration.calibrate_model(model, val_data, output_dir)` after
+`wakeforge.calibration.calibrate_model(model, val_data, output_dir)` after
 training. Fits Platt scaling on validation logits and saves `calibration.json`.
 Apply with `apply_platt_scaling(logits, params)`.
 
 **Q: What is the composite fitness score?**
 
-`compute_fitness_score()` — `ww_trainer/evaluation.py` — combines detection
+`compute_fitness_score()` — `wakeforge/evaluation.py` — combines detection
 quality and model size: `(1 - 0.8·FP_rate - 0.2·FN_rate) · size_penalty`.
 FP is penalised 4× harder than FN. Enable best-fitness checkpointing with
 `--fitness-checkpoint` and set `--fitness-param-budget` for the size penalty.
@@ -331,14 +331,14 @@ FP is penalised 4× harder than FN. Enable best-fitness checkpointing with
 **Q: How do I average several checkpoints?**
 
 ```python
-from ww_trainer.checkpoint import select_best_checkpoints, average_checkpoints
+from wakeforge.checkpoint import select_best_checkpoints, average_checkpoints
 
 keep = select_best_checkpoints(metric_history)  # FPPH ≤ p10 ∧ recall ≥ p90 ∧ acc ≥ p90
 average_checkpoints([h["path"] for h in keep], out_path="best_avg.pt")
 ```
 
 `select_best_checkpoints` falls back to the highest-recall checkpoint if no
-entry passes all three gates. `ww_trainer/checkpoint.py`.
+entry passes all three gates. `wakeforge/checkpoint.py`.
 
 ---
 
@@ -349,7 +349,7 @@ entry passes all three gates. `ww_trainer/checkpoint.py`.
 `OnnxWakeWordInferencer` needs only `numpy` + `onnxruntime`:
 
 ```python
-from ww_trainer.inference import OnnxWakeWordInferencer
+from wakeforge.inference import OnnxWakeWordInferencer
 import numpy as np
 
 inf = OnnxWakeWordInferencer(
@@ -374,13 +374,13 @@ for chunk in audio_chunks:                       # 1-D float32 numpy
 ```
 
 The cache is a `[T_cached, F]` numpy array grown and windowed automatically.
-`OnnxWakeWordInferencer.infer_streaming` — `ww_trainer/inference.py`.
+`OnnxWakeWordInferencer.infer_streaming` — `wakeforge/inference.py`.
 
 **Q: How do I run streaming inference with PyTorch?**
 
 ```python
-from ww_trainer.feats import MfccExtractor, SlidingFeatureCacheTensor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, SlidingFeatureCacheTensor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 extractor = MfccExtractor(sr=16000, n_mfcc=13)
 head = FfnClassifierHead(input_size=13, hidden_dim=64)
@@ -393,7 +393,7 @@ for chunk in audio_chunks:
 ```
 
 `SlidingFeatureCacheTensor` is updated in-place each call.
-`forward_streaming` — `ww_trainer/model.py`.
+`forward_streaming` — `wakeforge/model.py`.
 
 **Q: Can I run wake-word models in the browser?**
 
@@ -415,7 +415,7 @@ trainer.model.feature_extractor.export_to_onnx("best_f1_featurizer.onnx")
 trainer.model.classifier.export_to_onnx("best_f1.onnx")
 ```
 
-`ClassifierHead.export_to_onnx` — `ww_trainer/model.py:62`. All extractor and
+`ClassifierHead.export_to_onnx` — `wakeforge/model.py:62`. All extractor and
 head exports accept an optional `metadata: dict` of key/value strings.
 
 **Q: What metadata is embedded?**
@@ -487,7 +487,7 @@ model = WakeWordTrainer.create_model("gru",
 **Q: How do I query the feature dimension?**
 
 ```python
-from ww_trainer.feats import MfccExtractor, OnnxFeatureExtractor
+from wakeforge.feats import MfccExtractor, OnnxFeatureExtractor
 MfccExtractor(n_mfcc=40).feature_dim                # 40
 OnnxFeatureExtractor("model.onnx").feature_dim      # from ONNX shape
 ```
@@ -502,7 +502,7 @@ HuBERT featurizer once with a standalone script, then load it as a black box:
 
 ```bash
 python scripts/train_markov_featurizer.py --wake-folder ./my_wakes --out markov.onnx
-ww_trainer-train --featurizer markov.onnx --featurizer-type onnx --arch gru ...
+wakeforge-train --featurizer markov.onnx --featurizer-type onnx --arch gru ...
 ```
 
 Examples 38, 39, 40 in [`examples/`](../examples/) show the multi-ONNX
@@ -528,7 +528,7 @@ The full catalogue is in [`classifiers.md`](reference/classifiers.md). Highlight
 
 **Q: What is `OCSVMHead` and when should I use it?**
 
-`OCSVMHead` — `ww_trainer/model.py:271` — is a two-stage classifier: an FFN
+`OCSVMHead` — `wakeforge/model.py:271` — is a two-stage classifier: an FFN
 backbone produces embeddings, then a One-Class SVM provides the decision
 boundary. Use it when you have few or no negatives — the OCSVM encloses the
 positive embedding manifold rather than discriminating against negatives.
@@ -538,8 +538,8 @@ positive embedding manifold rather than discriminating against negatives.
 OCSVMHead.fit_ocsvm(dataloader)         # model.py:392
 ```
 
-Requires `pip install ww_trainer[ocsvm]` (scikit-learn at fit time only). Tier
-preset: `ocsvm_small` — `ww_trainer/tiers.py:174`.
+Requires `pip install wakeforge[ocsvm]` (scikit-learn at fit time only). Tier
+preset: `ocsvm_small` — `wakeforge/tiers.py:174`.
 
 **Q: Which OCSVM kernels are supported?**
 
@@ -559,7 +559,7 @@ bakes in zero buffers and produces constant-zero scores.
 A small head (Conv1d × N → MultiheadAttention + residual → mean-pool → Linear)
 ported from
 [livekit/livekit-wakeword](https://github.com/livekit/livekit-wakeword) under
-Apache-2.0. `ConvAttentionHead` — `ww_trainer/model.py:1357`. Variable-`T` and
+Apache-2.0. `ConvAttentionHead` — `wakeforge/model.py:1357`. Variable-`T` and
 ONNX-exportable.
 
 ---
@@ -576,7 +576,7 @@ Targeting ESP32 (520 KB RAM, 4 MB flash):
 | `esp32_sweet` | ≤ 10 240 params |
 | `esp32_max` | ≤ 51 200 params |
 
-All use MFCC + FFN. Defined in `ww_trainer/tiers.py`.
+All use MFCC + FFN. Defined in `wakeforge/tiers.py`.
 
 **Q: What's the smallest possible model?**
 
@@ -586,7 +586,7 @@ MFCC-13 + FFN-16 = 241 params (0.2 KB).
 **Q: How do I export an FFN head to a C header for the ESP32?**
 
 ```python
-from ww_trainer.export_c import export_to_c_header
+from wakeforge.export_c import export_to_c_header
 export_to_c_header(model, "model.h")
 ```
 
@@ -595,7 +595,7 @@ function. FFN heads only.
 
 **Q: What is `SizeAwareLoss`?**
 
-A wrapper (`ww_trainer/loss.py:SizeAwareLoss`) that adds L1 sparsity +
+A wrapper (`wakeforge/loss.py:SizeAwareLoss`) that adds L1 sparsity +
 param-count penalties to any base loss:
 
 ```python
@@ -624,14 +624,14 @@ in [`sweep.md`](guides/search.md) and [`search_strategies.md`](guides/search.md)
 
 A coarse global search (stage 1) seeds a focused fine-tune round (stage 2)
 with the top-K configs. Each history entry carries a `stage` field.
-`run_two_stage_genetic_search` — `ww_trainer/sweep.py:662`.
+`run_two_stage_genetic_search` — `wakeforge/sweep.py:662`.
 
 **Q: When should I use `n_demes > 1`?**
 
 On multi-core CPUs or multi-GPU. Each deme is an independent GA population
 run in parallel, preventing premature convergence. Use 2–4 demes (one per core).
 Each writes to `output_dir/deme_{id}/` for isolation.
-`run_genetic_search` — `ww_trainer/sweep.py:543`.
+`run_genetic_search` — `wakeforge/sweep.py:543`.
 
 **Q: What fitness function should I pick?**
 
@@ -643,7 +643,7 @@ Each writes to `output_dir/deme_{id}/` for isolation.
 
 The transform is applied **only for selection**; `best_score` in the result is
 always raw F1. Unknown values raise `ValueError`. `_validate_ga_params` —
-`ww_trainer/sweep.py:24`.
+`wakeforge/sweep.py:24`.
 
 **Q: What fields does each GA history entry contain?**
 
@@ -699,7 +699,7 @@ Cell 4 is fully resume-safe across all three dataset modes:
 - **HF / Auto**: `reuse_dataset=True` is always passed — if
   `dataset/train/metadata.csv` and `dataset/test/metadata.csv` exist under
   `OUTPUT_DIR`, datagen is skipped. `_run_or_load_datagen` —
-  `ww_trainer/quickstart.py:97`.
+  `wakeforge/quickstart.py:97`.
 
 ---
 
@@ -707,24 +707,24 @@ Cell 4 is fully resume-safe across all three dataset modes:
 
 | Concern | Module |
 |---|---|
-| Epoch training loop | `training_loop()` — `ww_trainer/loop.py` (delegated from `WakeWordTrainer.train`) |
-| Visualisation (PCA, t-SNE, UMAP, ROC/PR/DET, RPPL dashboard) | `ww_trainer/visualization.py` |
-| Hard-negative mining | `mine_hard_negatives()` — `ww_trainer/mining.py` |
-| Checkpoint save/load | `ww_trainer/checkpoint.py` |
-| Readiness score | `compute_readiness()` — `ww_trainer/evaluation.py` |
-| Intermediate checkpoints | `save_intermediate_checkpoint()` — `ww_trainer/checkpoint.py` |
+| Epoch training loop | `training_loop()` — `wakeforge/loop.py` (delegated from `WakeWordTrainer.train`) |
+| Visualisation (PCA, t-SNE, UMAP, ROC/PR/DET, RPPL dashboard) | `wakeforge/visualization.py` |
+| Hard-negative mining | `mine_hard_negatives()` — `wakeforge/mining.py` |
+| Checkpoint save/load | `wakeforge/checkpoint.py` |
+| Readiness score | `compute_readiness()` — `wakeforge/evaluation.py` |
+| Intermediate checkpoints | `save_intermediate_checkpoint()` — `wakeforge/checkpoint.py` |
 | TTS plugin discovery | `_collect_tts_plugins()` — uses `ovos_plugin_manager.tts.find_tts_plugins()` (auto-discovers edge-tts, piper, phoonnx, …) |
 | VAD | `vadonnx` (pure-ONNX, bundled Silero) by default |
-| Feature cache | `FeatureCache` — `ww_trainer/cache.py` |
-| Silero VAD wrapper | `SileroVadWrapper` — `ww_trainer/feats.py` (lazy `torch.hub.load()` on first `forward`) |
-| Hardware tier presets | `ww_trainer/tiers.py` |
-| Quickstart pipeline | `_run_or_load_datagen`, `_train_from_datagen_result` — `ww_trainer/quickstart.py:97,144` |
+| Feature cache | `FeatureCache` — `wakeforge/cache.py` |
+| Silero VAD wrapper | `SileroVadWrapper` — `wakeforge/feats.py` (lazy `torch.hub.load()` on first `forward`) |
+| Hardware tier presets | `wakeforge/tiers.py` |
+| Quickstart pipeline | `_run_or_load_datagen`, `_train_from_datagen_result` — `wakeforge/quickstart.py:97,144` |
 
 **Q: How is augmentation wired from datagen to training?**
 
 `_train_from_datagen_result` reads `bg_noise_dir`, `music_dir`, `rir_dir` from
 `DatagenResult` and passes them as `bg_noise_folder`, `music_folder`,
-`rir_folder` kwargs to `WakeWordTrainer` — `ww_trainer/quickstart.py:144`.
+`rir_folder` kwargs to `WakeWordTrainer` — `wakeforge/quickstart.py:144`.
 
 **Q: How do I add a new TTS engine?**
 
@@ -738,20 +738,20 @@ entry-point discovery picks it up automatically — no code changes.
 **Q: `ModuleNotFoundError: No module named 'voiceclonnx'`**
 
 Optional voice-conversion dependency. Only needed when `vc_folder` is set on
-`AudioDataset`. `uv pip install "ww_trainer[vc]"`.
+`AudioDataset`. `uv pip install "wakeforge[vc]"`.
 
 **Q: `ModuleNotFoundError: No module named 'torchcodec'` / `ImportError: TorchCodec is required for save_with_torchcodec`**
 
-torchaudio ≥ 2.9 defaults to torchcodec for `load`/`save`. ww-trainer's
+torchaudio ≥ 2.9 defaults to torchcodec for `load`/`save`. wakeforge's
 `dataset._load_audio` and `dataset._save_audio` already fall back to
 `soundfile`; this error means external code is calling `torchaudio.load`/`save`
-directly. Either route it through the helpers, or `pip install ww_trainer[torchcodec]`
+directly. Either route it through the helpers, or `pip install wakeforge[torchcodec]`
 (needs system FFmpeg).
 
 **Q: `ModuleNotFoundError: No module named 'onnxscript'`**
 
 PyTorch ≥ 2.x ONNX export requires `onnxscript`. It is included in the `[dev]`
-and `[test]` extras. `pip install ww_trainer[dev]` or `pip install onnxscript`.
+and `[test]` extras. `pip install wakeforge[dev]` or `pip install onnxscript`.
 
 **Q: `ValueError: Ambiguous feature shape` in GRU**
 

@@ -6,8 +6,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from ww_trainer.feats import MfccExtractor, BaseExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel, ClassifierHead
+from wakeforge.feats import MfccExtractor, BaseExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel, ClassifierHead
 
 
 # ---- S-014: device tracking ----
@@ -45,7 +45,7 @@ class TestDatasetValidation:
 
     def test_validate_flag_accepted(self, tmp_path) -> None:
         """validate=True should not crash on valid data."""
-        from ww_trainer.dataset import AudioDataset
+        from wakeforge.dataset import AudioDataset
         import soundfile as sf
 
         # Create a valid wav file
@@ -57,7 +57,7 @@ class TestDatasetValidation:
 
     def test_validate_detects_bad_file(self, tmp_path) -> None:
         """validate=True should warn about unreadable files."""
-        from ww_trainer.dataset import AudioDataset
+        from wakeforge.dataset import AudioDataset
 
         bad_path = str(tmp_path / "bad.wav")
         with open(bad_path, "w") as f:
@@ -69,7 +69,7 @@ class TestDatasetValidation:
 
     def test_imbalance_warning(self, tmp_path) -> None:
         """Severe imbalance should trigger a warning."""
-        from ww_trainer.dataset import AudioDataset
+        from wakeforge.dataset import AudioDataset
         import soundfile as sf
 
         wav_path = str(tmp_path / "test.wav")
@@ -86,7 +86,7 @@ class TestDatasetValidation:
 class TestCalibration:
 
     def test_fit_platt_scaling(self) -> None:
-        from ww_trainer.calibration import fit_platt_scaling
+        from wakeforge.calibration import fit_platt_scaling
 
         logits = np.array([2.0, 1.5, -1.0, -2.0, 0.5, -0.5, 3.0, -3.0])
         labels = np.array([1, 1, 0, 0, 1, 0, 1, 0])
@@ -96,7 +96,7 @@ class TestCalibration:
         assert params["coef"] > 0  # positive correlation
 
     def test_apply_platt_scaling(self) -> None:
-        from ww_trainer.calibration import apply_platt_scaling
+        from wakeforge.calibration import apply_platt_scaling
 
         params = {"coef": 1.0, "intercept": 0.0}
         logits = np.array([0.0, 10.0, -10.0])
@@ -106,7 +106,7 @@ class TestCalibration:
         assert probs[2] < 0.01
 
     def test_save_load_calibration(self, tmp_path) -> None:
-        from ww_trainer.calibration import save_calibration, load_calibration
+        from wakeforge.calibration import save_calibration, load_calibration
 
         params = {"coef": 1.23, "intercept": -0.45}
         path = str(tmp_path / "cal.json")
@@ -121,7 +121,7 @@ class TestCalibration:
 class TestExportC:
 
     def test_export_c_header(self, tmp_path) -> None:
-        from ww_trainer.export_c import export_to_c_header
+        from wakeforge.export_c import export_to_c_header
 
         head = FfnClassifierHead(input_size=13, hidden_dim=16, device="cpu")
         out = str(tmp_path / "model.h")
@@ -135,7 +135,7 @@ class TestExportC:
         assert "int8_t test_ww_w0" in content
 
     def test_export_c_from_base_wake_model(self, tmp_path) -> None:
-        from ww_trainer.export_c import export_to_c_header
+        from wakeforge.export_c import export_to_c_header
 
         ext = MfccExtractor(n_mfcc=13)
         head = FfnClassifierHead(input_size=13, hidden_dim=8, device="cpu")
@@ -149,8 +149,8 @@ class TestExportC:
         assert "WW_MODEL_HIDDEN_DIM 8" in content
 
     def test_export_c_rejects_non_ffn(self, tmp_path) -> None:
-        from ww_trainer.export_c import export_to_c_header
-        from ww_trainer.model import GruClassifierHead
+        from wakeforge.export_c import export_to_c_header
+        from wakeforge.model import GruClassifierHead
 
         head = GruClassifierHead(input_size=13, hidden_dim=16, device="cpu")
         with pytest.raises(TypeError, match="FfnClassifierHead"):
@@ -162,7 +162,7 @@ class TestExportC:
 class TestQAT:
 
     def test_prepare_qat(self) -> None:
-        from ww_trainer.qat import prepare_qat
+        from wakeforge.qat import prepare_qat
 
         head = FfnClassifierHead(input_size=13, hidden_dim=16, device="cpu")
         prepared = prepare_qat(head, backend="x86")
@@ -173,7 +173,7 @@ class TestQAT:
         assert out.shape == (1,)
 
     def test_convert_qat(self) -> None:
-        from ww_trainer.qat import prepare_qat, convert_qat
+        from wakeforge.qat import prepare_qat, convert_qat
 
         head = FfnClassifierHead(input_size=13, hidden_dim=16, device="cpu")
         prepare_qat(head, backend="x86")
@@ -190,18 +190,18 @@ class TestQAT:
 class TestDDP:
 
     def test_is_ddp_available_false(self) -> None:
-        from ww_trainer.ddp import is_ddp_available
+        from wakeforge.ddp import is_ddp_available
         # In test env, LOCAL_RANK is not set
         if "LOCAL_RANK" not in os.environ:
             assert not is_ddp_available()
 
     def test_is_main_process(self) -> None:
-        from ww_trainer.ddp import is_main_process
+        from wakeforge.ddp import is_main_process
         # Without DDP, should be True (rank 0)
         if "LOCAL_RANK" not in os.environ:
             assert is_main_process()
 
     def test_get_local_rank_default(self) -> None:
-        from ww_trainer.ddp import get_local_rank
+        from wakeforge.ddp import get_local_rank
         if "LOCAL_RANK" not in os.environ:
             assert get_local_rank() == 0

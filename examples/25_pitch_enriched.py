@@ -5,8 +5,8 @@ PitchExtractor wraps any base extractor and appends 3 per-frame signals:
 normalized F0, voicing probability, and F0 delta (pitch dynamics).
 """
 import torch
-from ww_trainer.feats import MfccExtractor, PitchExtractor
-from ww_trainer.model import FfnClassifierHead, BaseWakeModel
+from wakeforge.feats import MfccExtractor, PitchExtractor
+from wakeforge.model import FfnClassifierHead, BaseWakeModel
 
 
 def main() -> None:

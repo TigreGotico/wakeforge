@@ -1,4 +1,4 @@
-# ww-trainer — Architecture
+# wakeforge — Architecture
 
 Deep-dive into the system design: why it is structured the way it is, how data flows through it, and what every major component does.
 
@@ -6,9 +6,9 @@ Deep-dive into the system design: why it is structured the way it is, how data f
 
 ## Core Abstraction: Three Layers
 
-The entire system rests on three abstract types defined in `ww_trainer/feats.py` and `ww_trainer/model.py`.
+The entire system rests on three abstract types defined in `wakeforge/feats.py` and `wakeforge/model.py`.
 
-### `BaseExtractor` — `ww_trainer/feats.py:70`
+### `BaseExtractor` — `wakeforge/feats.py:70`
 
 Converts raw audio `[B, T]` float32 waveforms into dense frame-level feature tensors `[B, T_frames, F]`.
 
@@ -22,7 +22,7 @@ The split between extractor and head exists so that a heavy neural extractor (Hu
 - Shared by multiple heads simultaneously via the `shared_extractor` argument to `WakeWordTrainer`.
 - Replaced at inference time without changing the head.
 
-### `ClassifierHead` — `ww_trainer/model.py:27`
+### `ClassifierHead` — `wakeforge/model.py:27`
 
 Maps feature frames `[B, T_frames, F]` to a scalar logit `[B]` (pre-sigmoid).
 
@@ -32,7 +32,7 @@ Every concrete head must implement:
 
 The `embed()` method is what makes metric losses (triplet, RPPL, cn2pair) possible.
 
-### `BaseWakeModel` — `ww_trainer/model.py:93`
+### `BaseWakeModel` — `wakeforge/model.py:93`
 
 Combines one extractor and one head. Holds no learnable parameters directly; they all live in the extractor and head submodules.
 
@@ -42,7 +42,7 @@ Combines one extractor and one head. Holds no learnable parameters directly; the
 
 ## Hybrid & Multi-ONNX Pipelines
 
-While the standard architecture uses a single feature extractor and a single head, `ww-trainer` supports two advanced patterns for robust edge deployment:
+While the standard architecture uses a single feature extractor and a single head, `wakeforge` supports two advanced patterns for robust edge deployment:
 
 ### 1. Hybrid Pipeline Export (Markov/HMM)
 For classical sequential extractors like `MarkovTransitionExtractor` or `HMMStateExtractor`, the entire processing chain—from raw waveforms to enriched features—is symbolic and can be traced into a single ONNX graph. This includes the base featurizer (e.g., MFCC), the vector quantization (VQ) codebook, and the Markov/HMM logic.
@@ -176,7 +176,7 @@ When `quantize=True`:
 
 ## Hardware Tiers
 
-Defined in `ww_trainer/tiers.py`. Each tier is a `TierConfig` dataclass (`tiers.py:12`) specifying a complete extractor+head configuration.
+Defined in `wakeforge/tiers.py`. Each tier is a `TierConfig` dataclass (`tiers.py:12`) specifying a complete extractor+head configuration.
 
 | Tier | Extractor | Head | Hidden | n_mfcc | Bidirectional | Layers | Params | Target |
 |------|-----------|------|--------|--------|---------------|--------|--------|--------|
@@ -196,8 +196,8 @@ When `--tier` is passed to the CLI (`trainer.py:795`–`805`), it sets `arch`, `
 When training multiple wake words (or ablations), you can build one extractor and pass it to all trainers to avoid loading it multiple times:
 
 ```python
-from ww_trainer.feats import OnnxFeatureExtractor
-from ww_trainer.trainer import WakeWordTrainer
+from wakeforge.feats import OnnxFeatureExtractor
+from wakeforge.trainer import WakeWordTrainer
 
 extractor = OnnxFeatureExtractor("distilhubert.onnx", device="cuda")
 
@@ -217,7 +217,7 @@ trainer_b = WakeWordTrainer(
 
 ## Sliding Feature Cache
 
-`SlidingFeatureCacheTensor` — `ww_trainer/feats.py:27`
+`SlidingFeatureCacheTensor` — `wakeforge/feats.py:27`
 
 Used in streaming inference to accumulate the most recent `window_size` feature frames without recomputing the entire history.
 
