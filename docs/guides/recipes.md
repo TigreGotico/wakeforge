@@ -111,7 +111,7 @@ ww_trainer-train \
 
 **Target:** Find the best extractor + head + loss combination without manual tuning.
 
-**Config:** Genetic search with `full=True` over 4 extractors x 10 heads x 6 losses.
+**Config:** Genetic search with `full=True` over the featurizers, heads and losses that `_build_search_space(full=True)` in `ww_trainer/sweep.py` lists.
 
 ```python
 from ww_trainer.sweep import run_genetic_search

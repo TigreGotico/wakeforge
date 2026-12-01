@@ -49,7 +49,7 @@ here.
 ## Highlights
 
 - **Single-string-to-ONNX** quickstart — `train_from_wakeword("hey jarvis", out)` produces a deployable model.
-- **11 built-in featurizers (+ enrichment wrappers) × 15 classifier heads × 15 losses** — a real research surface.
+- **Research surface** — the featurizers in `EXTRACTOR_REGISTRY` (plus enrichment wrappers), the classifier heads in `HEAD_REGISTRY` ([`ww_trainer/factory.py`](ww_trainer/factory.py)) and the losses in [`ww_trainer/loss.py`](ww_trainer/loss.py) combine freely. See [docs/reference/extractors.md](docs/reference/extractors.md).
 - **Pretrained WakeHuBERT featurizer** — a 0.64M-parameter streaming extractor distilled from HuBERT-base (128-d at 50 fps, float32 and int8), downloaded from [`TigreGotico/wakehubert-tiny`](https://huggingface.co/TigreGotico/wakehubert-tiny) with `--tier wakehubert` or `--featurizer-type wakehubert`. A GRU head trained on 900 synthetic "alexa" clips detected 95% (95% interval 92–97) of the real speakers in the Picovoice benchmark at a threshold set for 0.5 false activations per hour (0.31 measured on 6.5 h of held-out streams), and 94 / 85 / 56% in babble at 10 / 5 / 0 dB, in a single run. Other published extractors (other architectures, 256-d outputs, WavLM and XEUS teachers) can be selected by name for comparison. Every training path takes a featurizer name — every head (`--arch gru`, `bigru`, `cnn`, ...), the `wakehubert` and `wakehubert-bigru` tiers, the quickstart, grid and genetic search, multi-stage and infinite training — and computes its features once per clip. Exported heads name the featurizer and its revision, so inference needs only the head. See [Use a pretrained WakeHuBERT featurizer](docs/reference/extractors.md#use-a-pretrained-wakehubert-featurizer) and `notebooks/nb12_wakehubert.ipynb`.
 - **Genetic + Bayesian HP search** with island-model parallelism, adaptive mutation, two-stage refinement.
 - **Synthetic datagen** — TTS + pure-ONNX voice conversion ([voiceclonnx](https://github.com/TigreGotico/voiceclonnx)) to bootstrap a dataset from zero recordings.
@@ -126,9 +126,9 @@ nothing about whether a trained model works; see
 Everything lives in [`docs/`](docs/index.md). Start with:
 
 - [docs/learning_path.md](docs/learning_path.md) — **zero-to-hero curriculum** with literature anchors
-- [docs/faq.md](docs/faq.md) — topic-ordered Q&A in 15 sections
+- [docs/faq.md](docs/faq.md) — topic-ordered Q&A
 - [docs/index.md](docs/index.md) — full documentation index
-- [examples/README.md](examples/README.md) — 43 runnable examples
+- [examples/README.md](examples/README.md) — runnable examples
 
 ## Contributing
 

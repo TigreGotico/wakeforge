@@ -517,7 +517,7 @@ Hard-negative inference scores are persisted to `hardneg_cache.pt` and reloaded 
 `ww_trainer/vc_helpers.py` is a thin delegation to the pure-ONNX
 [voiceclonnx](https://github.com/TigreGotico/voiceclonnx) library — there is no
 bespoke backend hierarchy. Voice conversion is audio-to-audio only; pick one of
-voiceclonnx's 14 engines. Text→speech is handled separately by the OVOS TTS
+the voiceclonnx engines. Text→speech is handled separately by the OVOS TTS
 datagen pipeline.
 
 | Engine | SR | Notes |
@@ -534,7 +534,7 @@ See `voiceclonnx` for the full list; `from ww_trainer.vc_helpers import list_eng
 
 ```bash
 # Environment variable (persists across scripts)
-export WW_VC_ENGINE=knnvc        # any of the 14 voiceclonnx engines
+export WW_VC_ENGINE=knnvc        # any voiceclonnx engine
 
 # Or per-script CLI flag
 .venv/bin/python generate_vc_positives.py --vc-engine facodec

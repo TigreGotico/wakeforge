@@ -20,10 +20,10 @@ stay `ww_trainer`; the package, repo, and docs are `wakeforge`)
 | Document | For… |
 |---|---|
 | [learning_path.md](learning_path.md) | The **zero-to-hero curriculum** — staged path from first model to research surface, with literature anchors |
-| [faq.md](faq.md) | Topic-ordered Q&A — 15 sections, jump to the one matching your task |
+| [faq.md](faq.md) | Topic-ordered Q&A — jump to the one matching your task |
 | [getting_started/quickstart.md](getting_started/quickstart.md) | One command, one ONNX pair |
 | [getting_started/requirements.md](getting_started/requirements.md) | Disk, bandwidth, RAM, and time budget per quickstart preset |
-| [examples/README.md](https://github.com/TigreGotico/wakeforge/blob/dev/examples/README.md) | 43 runnable examples |
+| [examples/README.md](https://github.com/TigreGotico/wakeforge/blob/dev/examples/README.md) | Runnable examples |
 
 ---
 
