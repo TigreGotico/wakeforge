@@ -520,13 +520,7 @@ bespoke backend hierarchy. Voice conversion is audio-to-audio only; pick one of
 the voiceclonnx engines. Text→speech is handled separately by the OVOS TTS
 datagen pipeline.
 
-| Engine | SR | Notes |
-|--------|----|-------|
-| `knnvc` | 16 kHz | **Default.** Zero-shot any-to-any, pure-numpy kNN matching. |
-| `facodec` / `freevc` / `openvoice` | 16–24 kHz | Zero-shot any-to-any neural converters. |
-| `rvc` | 40 kHz | Any-to-one (reference is a trained `.onnx` model). |
-| `linacodec` | 48 kHz | Codec-quality (formerly vendored, now a voiceclonnx engine). |
-| `chatterbox` | 24 kHz | Chatterbox AR codec-LM, VC path. |
+The engines are `bicodec`, `chatterbox`, `cosyvoice`, `facodec`, `focalcodec`, `knnvc` (the default), `lscodec`, `openvoice`, `rvc` and `triaan`. The [voiceclonnx engine pages](https://github.com/TigreGotico/voiceclonnx/tree/dev/docs/engines) give the sample rate, licence and reference type of each one.
 
 See `voiceclonnx` for the full list; `from ww_trainer.vc_helpers import list_engines`.
 
@@ -538,7 +532,7 @@ export WW_VC_ENGINE=knnvc        # any voiceclonnx engine
 
 # Or per-script CLI flag
 .venv/bin/python generate_vc_positives.py --vc-engine facodec
-.venv/bin/python train_infinite.py --vc-backend linacodec
+.venv/bin/python train_infinite.py --vc-backend openvoice
 ```
 
 **Python API:**
