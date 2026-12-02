@@ -87,7 +87,7 @@ All audio is expected at 16 000 Hz. `AudioDataset.__getitem__` (`dataset.py:325`
 | `micro` | MFCC (40 coeff) | FFN (128d) | ~50K | MCU, RPi Zero | Embedded, no GPU, minimum latency |
 | `small` | MFCC (40 coeff) | GRU (128d) | ~200K | RPi, small SBC | Constrained device, better temporal modelling |
 | `medium` | HuBERT ONNX | FFN (128d) | ~90M feat + 200K head | RPi 4, laptop | High accuracy, extractor pre-exported |
-| `large` | HuBERT (PyTorch) | GRU bidir 2-layer (256d) | ~300M feat + 1M head | Server/workstation | Best accuracy, GPU available |
+| `large` | WakeHuBERT (ONNX) | GRU bidir 2-layer (256d) | 0.64M feat + ~2M head | Server/workstation | Best accuracy, GPU available |
 | `wakehubert` | WakeHuBERT (pretrained ONNX, 128-d, 50 fps) | GRU (128d) | 0.64M feat + ~100K head | RPi 4, laptop CPU | Speech-aware front end on CPU; streams |
 | `wakehubert-bigru` | WakeHuBERT (pretrained ONNX, 128-d, 50 fps) | GRU bidir (128d) | 0.64M feat + ~200K head | RPi 4, laptop CPU | Whole-window scoring |
 

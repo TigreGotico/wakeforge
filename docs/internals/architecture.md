@@ -183,7 +183,7 @@ Defined in `ww_trainer/tiers.py`. Each tier is a `TierConfig` dataclass (`tiers.
 | `micro` | `mfcc` | `ffn` | 128 | 40 | No | 1 | ~50K | MCU, RPi Zero |
 | `small` | `mfcc` | `gru` | 128 | 40 | No | 1 | ~200K | RPi, small SBC |
 | `medium` | `onnx` | `ffn` | 128 | — | No | 1 | ~90M feat + 200K head | RPi 4, laptop |
-| `large` | `hubert` | `gru` | 256 | — | Yes | 2 | ~300M feat + 1M head | Server/workstation |
+| `large` | `wakehubert` | `gru` | 256 | — | Yes | 2 | 0.64M feat + ~2M head | Server/workstation |
 
 `HARDWARE_TIERS` dict: `tiers.py:220`. `get_tier(name)`: `tiers.py:220`. `list_tiers()` formatted table: `tiers.py:220`.
 
