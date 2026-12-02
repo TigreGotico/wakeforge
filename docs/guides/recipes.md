@@ -38,13 +38,13 @@ ext.export_to_onnx("mfcc13.onnx", quantize=True)
 
 **Target:** Server/workstation. Accuracy is the only concern.
 
-**Config:** HuBERT + Conformer + BCE+ArcFace+SupCon.
+**Config:** WakeHuBERT + Conformer + BCE+ArcFace+SupCon.
 
 ```bash
 ww_trainer-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
-  --tier large \
+  --tier wakehubert \
   --loss-type bce,arcface,supcon \
   --loss-weight 0.5,0.3,0.2 \
   --epochs 30 --batch-size 64 \
@@ -59,8 +59,7 @@ For even higher accuracy, replace the default GRU head with Conformer:
 ww_trainer-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
-  --featurizer-type hubert \
-  --featurizer "voidful/hubert-tiny-v2" \
+  --featurizer-type wakehubert \
   --arch conformer \
   --loss-type bce,arcface,supcon \
   --loss-weight 0.5,0.3,0.2 \
