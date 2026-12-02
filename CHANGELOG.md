@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.23.1a3](https://github.com/TigreGotico/wakeforge/tree/0.23.1a3) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a2...0.23.1a3)
+
+**Merged pull requests:**
+
+- fix: large tier uses the wakehubert featurizer key [\#115](https://github.com/TigreGotico/wakeforge/pull/115) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: fix CLI flags, tier names, links and version line [\#113](https://github.com/TigreGotico/wakeforge/pull/113) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.23.1a2](https://github.com/TigreGotico/wakeforge/tree/0.23.1a2) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a1...0.23.1a2)
