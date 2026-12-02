@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.23.1a3](https://github.com/TigreGotico/wakeforge/tree/0.23.1a3) (2026-12-02)
+## [0.23.2a1](https://github.com/TigreGotico/wakeforge/tree/0.23.2a1) (2026-12-02)
 
-[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a2...0.23.1a3)
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a2...0.23.2a1)
 
 **Merged pull requests:**
 
