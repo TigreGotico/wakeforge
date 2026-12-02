@@ -13,7 +13,7 @@ Defined in `HARDWARE_TIERS` -- `ww_trainer/tiers.py:26`.
 | `micro` | MFCC (40) | FFN | 128 | ~50K | MCU, RPi Zero |
 | `small` | MFCC (40) | GRU | 128 | ~200K | RPi, small SBC |
 | `medium` | ONNX (HuBERT) | FFN | 128 | ~90M feat + 200K head | RPi 4, laptop |
-| `large` | HuBERT | GRU (bidir, 2-layer) | 256 | ~300M feat + 1M head | Server |
+| `large` | WakeHuBERT | GRU (bidir, 2-layer) | 256 | 0.64M feat + ~2M head | Server |
 | `sincnet_small` | SincNet | GRU | 128 | ~300K | RPi, small SBC |
 | `filterbank_small` | FilterBank | GRU | 128 | ~200K | RPi, small SBC |
 | `delta_micro` | Delta+MFCC (13x3) | FFN | 128 | ~55K | MCU, RPi Zero |
