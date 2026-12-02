@@ -37,7 +37,7 @@ class QuickstartConfig:
             dataset, drawn before anything is downloaded. ``None`` takes as many
             clips as *n_positive*; ``0`` takes every clip.
         llm_url: Optional Ollama URL for LLM-based adversarial generation.
-        tier: Hardware tier name (see ``ww_trainer-tiers``).
+        tier: Hardware tier name (list them with ``ww_trainer-train --list-tiers --wake-word x --metadata x``).
         featurizer: Pretrained featurizer name (e.g. ``"wakehubert-mel-tcn-wide"``,
             see :data:`~ww_trainer.pretrained.PRETRAINED_FEATURIZERS`) that
             replaces the tier's extractor; the tier's head is kept.

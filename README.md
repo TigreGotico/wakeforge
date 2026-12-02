@@ -56,7 +56,7 @@ here.
 - **Voice-grid synthetic data** — `ww_trainer-voicegrid` says a phrase with every donor voice of a language (OmniVoice random speakers plus the language's specialised engines) at several speaking rates, pitches and text forms, resumably and in parallel; see [Voice-grid synthetic data](docs/guides/voicegrid.md).
 - **Hard-negative mining** and **infinite training** for industrial-scale negative pools.
 - **ONNX-first**: featurizer and head export cleanly; no CUDA-only kernels.
-- **Hardware tiers** from `esp32_nano` (sub-1 KB int8) to `hubert_medium`.
+- **Hardware tiers** from `esp32_nano` (sub-1 KB int8) to `large` (HuBERT features, GRU head).
 
 ### Honest trade-offs
 

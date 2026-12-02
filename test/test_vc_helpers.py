@@ -50,5 +50,5 @@ def test_load_vc_backend_engine_kwarg_takes_precedence(monkeypatch):
         lambda engine: type("S", (), {"engine": engine})(),
     )
     # engine= wins over the legacy backend= alias
-    backend = vc_helpers.load_vc_backend(backend="linacodec", engine="freevc")
-    assert backend.engine == "freevc"
+    backend = vc_helpers.load_vc_backend(backend="linacodec", engine="facodec")
+    assert backend.engine == "facodec"

@@ -14,8 +14,8 @@ Complete configurations for common deployment scenarios. Each recipe specifies e
 ww_trainer-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
-  --featurizer-type mfcc --n-mfcc 13 \
-  --arch bcresnet --tau 1 \
+  --featurizer-type mfcc \
+  --arch bcresnet \
   --loss-type focal --loss-weight 1.0 \
   --epochs 50 --batch-size 32 \
   --export-onnx --save-best \
@@ -61,7 +61,7 @@ ww_trainer-train \
   --metadata dataset.csv \
   --featurizer-type hubert \
   --featurizer "voidful/hubert-tiny-v2" \
-  --arch conformer --d-model 64 --n-layers 4 \
+  --arch conformer \
   --loss-type bce,arcface,supcon \
   --loss-weight 0.5,0.3,0.2 \
   --epochs 30 --amp --device cuda \
@@ -88,8 +88,8 @@ PNCC is inherently noise-robust via power normalization (`feats.py:1100`). SNRAw
 ww_trainer-train \
   --wake-word hey_jarvis \
   --metadata dataset.csv \
-  --featurizer-type pncc --n-pncc 13 \
-  --arch bcresnet --tau 3 \
+  --featurizer-type pncc \
+  --arch bcresnet \
   --loss-type focal,supcon \
   --loss-weight 0.7,0.3 \
   --aug-prob 0.9 \

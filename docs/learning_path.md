@@ -218,7 +218,7 @@ implementation. Full bibliography in [`references.md`](research/references.md).
 - **AudioSet** — Gemmeke et al., ICASSP 2017. <https://research.google.com/audioset/>
 - **Speech Commands** — Warden, 2018. ArXiv <https://arxiv.org/abs/1804.03209>
 - **MIT IR Survey (RIRs)** — Traer & McDermott, 2016. <https://mcdermottlab.mit.edu/Reverb/IR_Survey.html>
-- **ONNX Runtime** — GitHub <https://github.com/microsoft/onnxruntime>
-- **onnxruntime-web** — same repo, browser/WASM bindings.
+- **ONNX Runtime** — <https://onnxruntime.ai>
+- **onnxruntime-web** — browser/WASM bindings, documented on the same site.
 - **OpenVoiceOS** — downstream consumer of wakeforge models. GitHub <https://github.com/OpenVoiceOS>
 

@@ -9,8 +9,8 @@ OVOS TTS plugins in :mod:`ww_trainer.datagen`.
 
 Selecting an engine
 -------------------
-* ``WW_VC_ENGINE`` env var (e.g. ``knnvc``, ``facodec``, ``freevc``,
-  ``openvoice``, ``rvc``, ``linacodec``, ``chatterbox`` …), or
+* ``WW_VC_ENGINE`` env var (e.g. ``knnvc``, ``facodec``,
+  ``openvoice``, ``rvc``, ``chatterbox`` …), or
 * the ``engine=`` argument to :func:`load_vc_backend`.
 
 ``knnvc`` is the default: zero-shot any-to-any, pure-numpy kNN matching, 16 kHz
