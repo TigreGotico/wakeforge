@@ -20,6 +20,13 @@ from ww_trainer.trainer import WakeWordTrainer
 MAX_MISSING_FRACTION = 0.05
 
 
+def _print_tiers_and_exit(ctx, _param, value):
+    """Eager callback: runs before the required-option check."""
+    if value:
+        click.echo(list_tiers())
+        ctx.exit()
+
+
 def _load_rows(csv_path: str, flag: str, allow_missing: bool) -> List[Tuple[str, str]]:
     """Read ``path,label`` rows, keeping those whose audio file exists.
 
@@ -126,7 +133,8 @@ hard-negative mining, and evaluation — with optional MLflow tracking and ONNX 
                                  "wakehubert-bigru"]),
               help="Hardware tier preset. Overrides --arch and --featurizer-type if set. "
                    "Run with --list-tiers to see all options.")
-@click.option("--list-tiers", "show_tiers", is_flag=True, default=False,
+@click.option("--list-tiers", is_flag=True, is_eager=True, expose_value=False,
+              callback=_print_tiers_and_exit,
               help="Print hardware tier table and exit.")
 # -------------------------- Dataset --------------------------
 @click.option("--wake-word", required=True,
@@ -337,11 +345,6 @@ hard-negative mining, and evaluation — with optional MLflow tracking and ONNX 
               help="Run UMAP embedding visualization every N epochs (0 disables).")
 def train(**opts: dict) -> None:
     """Train a wake word model using WakeWordTrainer with optional ONNX export."""
-    show_tiers = opts.pop("show_tiers", False)
-    if show_tiers:
-        click.echo(list_tiers())
-        return
-
     tier = opts.pop("tier", None)
     overwrite = opts.pop("overwrite", False)
 

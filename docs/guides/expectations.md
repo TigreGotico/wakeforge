@@ -18,8 +18,7 @@ A wake-word detector is judged on two axes that trade against each other:
 | **FA/hour** (False Activations per Hour) | How often the detector fires on audio that was not the wake word. Measured with a sliding window over long negative audio. |
 | **FRR** (False Reject Rate) — equivalently **TPR** (Recall) `= 1 − FRR` | The fraction of real wake-word utterances the detector misses. Measured with one pass per positive clip. |
 
-These definitions match `ww-benchmarks`
-(<https://github.com/OpenVoiceOS/ww-benchmarks>), the harness used
+These definitions match `ww-benchmarks`, the harness used
 to measure them — see its `eval_fn.py` (FNR/recall) and `eval_fp.py`
 (FA/hour). A threshold controls the trade-off between the two; moving it
 does not make a bad detector good, it only chooses which failure mode you
@@ -39,8 +38,7 @@ convention from the published literature, not a number wakeforge measured.
 
 wakeforge has one set of measured numbers. They come from the first two
 models it trained, and both models failed validation. They are the state
-before the dataset fix, not a quality claim. The rows are in draft pull
-request [OpenVoiceOS/ww-benchmarks#9](https://github.com/OpenVoiceOS/ww-benchmarks/pull/9).
+before the dataset fix, not a quality claim.
 
 The models are `hey_mycroft` and `wake_up`, `tier=small`, 50 epochs. The
 threshold is 0.5. The run was on a laptop CPU on 2026-09-10.
@@ -66,8 +64,7 @@ python eval_fp.py --model <model dir> --model-type wakeforge --wake-word-id hey_
 ```
 
 The other rows change only `--audio-folder`, `--dataset-id` and
-`--wake-word-id`. `--model-type wakeforge` is the adapter in draft pull
-request [OpenVoiceOS/ww-benchmarks#8](https://github.com/OpenVoiceOS/ww-benchmarks/pull/8).
+`--wake-word-id`. `--model-type wakeforge` selects the wakeforge model adapter.
 
 Read the table this way. The model finds the wake word in clean synthetic
 audio. It also fires thousands of times per hour on any speech, noise or

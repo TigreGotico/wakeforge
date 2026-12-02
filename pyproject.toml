@@ -89,7 +89,7 @@ markov = [
 
 # ── Voice conversion ───────────────────────────────────────────────────────
 # Voice conversion is provided exclusively by the pure-ONNX `voiceclonnx`
-# library (14 engines incl. knnvc/facodec/freevc/linacodec/chatterbox), zero
+# library (10 engines incl. knnvc/facodec/openvoice/chatterbox), zero
 # PyTorch at runtime. ``vc-onnx`` is kept as a back-compat alias.
 vc = [
     "voiceclonnx",

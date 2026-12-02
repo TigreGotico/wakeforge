@@ -169,9 +169,9 @@ directory must contain `train/metadata.csv` and `test/metadata.csv`.
 | `micro` / `delta_micro` | Pi Zero, very tight CPU | ~50 K |
 | `small`, `filterbank_small`, `gammatone_small`, `sincnet_small` | Pi 3/4, generic Linux | ~200 K |
 | `medium`, `large`, BCResNet/KWT/Conformer | server / GPU | 1–10 M |
-| `hubert_small`, `hubert_medium` | GPU server | tens of M |
+| `ssl_small`, `ssl_medium`, `wakehubert`, `wakehubert-bigru` | x86 / GPU server | featurizer + 0.1–1 M head |
 
-Run `ww_trainer-tiers` to list them. See also [`hardware_guide.md`](guides/embedded.md).
+Run `ww_trainer-train --list-tiers` to list them. See also [`hardware_guide.md`](guides/embedded.md).
 
 ---
 

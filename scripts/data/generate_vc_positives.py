@@ -10,7 +10,7 @@ Voice conversion is delegated entirely to the pure-ONNX **voiceclonnx** library
 pipeline for synthetic-from-text positives.
 
 Engine selection:
-  1. --vc-engine CLI arg (any voiceclonnx engine, e.g. knnvc/facodec/freevc)
+  1. --vc-engine CLI arg (any voiceclonnx engine, e.g. knnvc/facodec/openvoice)
   2. WW_VC_ENGINE env var  (set in .env)
   3. "knnvc" — zero-shot any-to-any, 16 kHz
 
@@ -74,8 +74,8 @@ parser.add_argument("--budget-hours", type=float,
 parser.add_argument("--wake-word",    default=_e("WW_WAKE_WORD", "hey_mycroft"),
                     help="Wake word slug (used to locate dataset paths)")
 parser.add_argument("--vc-engine",    default=_e("WW_VC_ENGINE", "knnvc"),
-                    help="voiceclonnx engine (knnvc, facodec, freevc, openvoice, "
-                         "rvc, linacodec, chatterbox, ...).")
+                    help="voiceclonnx engine (knnvc, facodec, openvoice, "
+                         "rvc, chatterbox, ...).")
 parser.add_argument("--skip-existing", action="store_true", default=True,
                     help="Skip files that already exist in the output directory")
 parser.add_argument("--dry-run",      action="store_true",

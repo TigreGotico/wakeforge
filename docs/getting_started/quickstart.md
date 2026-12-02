@@ -83,7 +83,7 @@ All options:
 |------|---------|-------------|
 | `--wake-word` | required | Wake-word phrase |
 | `--output-dir` | required | Root output directory |
-| `--tier` | `small` | Hardware tier (see `ww_trainer-tiers`) |
+| `--tier` | `small` | Hardware tier (list them with `ww_trainer-train --list-tiers`) |
 | `--epochs` | `50` | Training epochs |
 | `--batch-size` | `16` | Batch size |
 | `--lr` | `5e-4` | Learning rate |

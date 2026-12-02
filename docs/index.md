@@ -10,8 +10,7 @@ false-accept and false-reject numbers, and how to tell a demonstration
 preset from a deployable one. Every component exports to ONNX; production
 inference requires only `onnxruntime` and `numpy`.
 
-Version: `0.4.1a3` — `ww_trainer/version.py` (import path and CLI scripts
-stay `ww_trainer`; the package, repo, and docs are `wakeforge`)
+The import path and CLI scripts stay `ww_trainer`; the package, repo, and docs are `wakeforge`.
 
 ---
 

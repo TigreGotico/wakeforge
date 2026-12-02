@@ -222,7 +222,7 @@ def infinite_training_loop(
     spec_augment: bool = True,
     neg_weight_schedule: str = "linear",
     vc_per_epoch: int = 0,             # how many VC positives to generate per epoch
-    vc_backend: str = "auto",          # voiceclonnx engine alias (e.g. "knnvc", "linacodec")
+    vc_backend: str = "auto",          # voiceclonnx engine alias (e.g. "knnvc", "facodec")
     vc_device: str = "auto",           # PyTorch device for torch backend
     vc_out_dir: Optional["str | Path"] = None,
     eval_every: int = 1,               # evaluate every N epochs
