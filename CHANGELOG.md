@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.23.1a2](https://github.com/TigreGotico/wakeforge/tree/0.23.1a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a1...0.23.1a2)
+
+**Merged pull requests:**
+
+- docs: drop stale hard counts of heads, losses and examples [\#111](https://github.com/TigreGotico/wakeforge/pull/111) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.23.1a1](https://github.com/TigreGotico/wakeforge/tree/0.23.1a1) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.0a1...0.23.1a1)
@@ -453,19 +461,19 @@
 
 ## [0.4.0a3](https://github.com/TigreGotico/wakeforge/tree/0.4.0a3) (2026-05-13)
 
-[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.4.0a1...0.4.0a3)
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.4.0a2...0.4.0a3)
 
 **Merged pull requests:**
 
 - docs: publish-ready overhaul + repo cleanup + CI fixes [\#11](https://github.com/TigreGotico/wakeforge/pull/11) ([JarbasAl](https://github.com/JarbasAl))
 
-## [0.4.0a1](https://github.com/TigreGotico/wakeforge/tree/0.4.0a1) (2026-05-13)
-
-[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.4.0a2...0.4.0a1)
-
 ## [0.4.0a2](https://github.com/TigreGotico/wakeforge/tree/0.4.0a2) (2026-05-13)
 
-[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.3.0a1...0.4.0a2)
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.4.0a1...0.4.0a2)
+
+## [0.4.0a1](https://github.com/TigreGotico/wakeforge/tree/0.4.0a1) (2026-05-13)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.3.0a1...0.4.0a1)
 
 **Merged pull requests:**
 
