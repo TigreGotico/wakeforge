@@ -112,7 +112,7 @@ CUDA when available and falls back to CPU otherwise.
 | `sweep` | Optuna Bayesian search |
 | `mlflow` | Experiment tracking |
 | `datagen` | TTS + VAD synthetic dataset generation |
-| `vc` (alias `vc-onnx`) | Voice conversion — pure-ONNX [voiceclonnx](https://github.com/TigreGotico/voiceclonnx), 14 engines |
+| `vc` (alias `vc-onnx`) | Voice conversion — pure-ONNX [voiceclonnx](https://github.com/TigreGotico/voiceclonnx) engines |
 | `ocsvm` | One-Class SVM head (needs scikit-learn at fit time) |
 | `mic` | Live microphone testing (sounddevice) |
 | `viz` | UMAP embedding plots |

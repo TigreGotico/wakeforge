@@ -120,16 +120,11 @@ download otherwise.
 
 VC is provided exclusively by the pure-ONNX
 [voiceclonnx](https://github.com/TigreGotico/voiceclonnx) library (install via
-`[vc]`, zero PyTorch at runtime). It exposes 14 audio-to-audio engines; the
-per-engine ONNX weights are downloaded on first use from the HuggingFace Hub
-(sizes vary by engine — the default `knnvc`/WavLM-based path is a few hundred
-MB; `linacodec` and others differ).
+`[vc]`, zero PyTorch at runtime). It exposes the voiceclonnx audio-to-audio
+engines. Each engine downloads its ONNX weights from the Hugging Face Hub on
+first use, and the download size differs by engine.
 
-| Engine | SR | Notes |
-|---|---|---|
-| `knnvc` (default) | 16 kHz | Zero-shot any-to-any, pure-numpy kNN matching. |
-| `facodec` / `freevc` / `openvoice` | 16–24 kHz | Zero-shot any-to-any neural converters. |
-| `linacodec` | 48 kHz | Codec-quality converter. |
+The engines are `bicodec`, `chatterbox`, `cosyvoice`, `facodec`, `focalcodec`, `knnvc` (the default), `lscodec`, `openvoice`, `rvc` and `triaan`. The [voiceclonnx engine pages](https://github.com/TigreGotico/voiceclonnx/tree/dev/docs/engines) give the sample rate, licence and reference type of each one.
 
 Set the engine with `WW_VC_ENGINE` (or `--vc-engine` / `--vc-backend`). See
 `voiceclonnx` for the full engine list.
