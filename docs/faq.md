@@ -171,7 +171,7 @@ directory must contain `train/metadata.csv` and `test/metadata.csv`.
 | `medium`, `large`, BCResNet/KWT/Conformer | server / GPU | 1–10 M |
 | `ssl_small`, `ssl_medium`, `wakehubert`, `wakehubert-bigru` | x86 / GPU server | featurizer + 0.1–1 M head |
 
-Run `ww_trainer-train --list-tiers --wake-word x --metadata x` to list them (the two required options take any value). See also [`hardware_guide.md`](guides/embedded.md).
+Run `ww_trainer-train --list-tiers` to list them. See also [`hardware_guide.md`](guides/embedded.md).
 
 ---
 

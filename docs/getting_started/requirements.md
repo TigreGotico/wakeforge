@@ -165,7 +165,7 @@ ONNX sizes are estimates for the **head** only; SSL tiers also ship a
 | `ssl_small` | ~200 K | ~800 KB | ~300 MB (TinyHuBERT / DistilHuBERT) |
 | `large` | ~2 M | ~8 MB | ~1–2 GB (HuBERT base / Wav2Vec2-BERT) |
 
-Run `ww_trainer-train --list-tiers --wake-word x --metadata x` to print the live table (the two required options take any value).
+Run `ww_trainer-train --list-tiers` to print the live table.
 
 Pre-exported feature-extractor ONNX files for SSL tiers live in the
 [`onnx-feature-extractors` collection](https://huggingface.co/collections/TigreGotico/onnx-feature-extractors-690a3d2bced386cc3c338c77):
