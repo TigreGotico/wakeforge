@@ -242,12 +242,12 @@ class PhoonnxDonor(GridEngine):
 
         extra = dict(extra or {})
         if rate is None:
-            return SynthesisConfig(extra_params=extra)
+            return SynthesisConfig(extra=extra)
         factor = 1 + rate / 100
         if engine in _SPEED_ENGINES:
             extra["speed"] = float(model.adapter.default_params().get("speed", 1.0)) * factor
-            return SynthesisConfig(extra_params=extra)
-        return SynthesisConfig(length_scale=float(model.config.length_scale or 1.0) / factor, extra_params=extra)
+            return SynthesisConfig(extra=extra)
+        return SynthesisConfig(length_scale=float(model.config.length_scale or 1.0) / factor, extra=extra)
 
     def _run(self, voice_id: str, text: str, rate: Optional[int], extra: Optional[dict] = None):
         with self._cache.lease(voice_id) as model:

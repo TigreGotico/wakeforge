@@ -838,3 +838,25 @@ def test_metadata_csv_trains_from_any_working_directory(tmp_path, monkeypatch):
         assert len(rows) == 2 and all(Path(p).is_file() and label == "1" for p, label in rows)
     monkeypatch.chdir(tmp_path.parent)
     assert len(_load_rows(os.path.relpath(csv_path), "--metadata", False)) == 2
+
+
+def test_a_phoonnx_donor_gives_engine_params_in_the_extra_field(monkeypatch):
+    """The stand-in has only the fields of the current phoonnx SynthesisConfig, so a 1.x keyword raises TypeError."""
+    import sys
+    from dataclasses import dataclass, field
+    from typing import Optional
+
+    @dataclass
+    class SynthesisConfig:
+        length_scale: Optional[float] = None
+        extra: dict = field(default_factory=dict)
+
+    monkeypatch.setitem(sys.modules, "phoonnx", types.ModuleType("phoonnx"))
+    monkeypatch.setitem(sys.modules, "phoonnx.config", types.SimpleNamespace(SynthesisConfig=SynthesisConfig))
+    donor = vg.PhoonnxDonor.__new__(vg.PhoonnxDonor)
+    model = types.SimpleNamespace(config=types.SimpleNamespace(length_scale=1.2),
+                                  adapter=types.SimpleNamespace(default_params=lambda: {"speed": 1.0}))
+
+    assert donor._config(model, "vits", None, {"seed": 7}) == SynthesisConfig(extra={"seed": 7})
+    assert donor._config(model, "vits", 20) == SynthesisConfig(length_scale=1.0)
+    assert donor._config(model, "supertonic", 50) == SynthesisConfig(extra={"speed": 1.5})

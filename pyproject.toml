@@ -108,7 +108,8 @@ datagen = [
 
 # ── Voice-grid synthetic data (ww_trainer-voicegrid) ───────────────────────
 voicegrid = [
-    "phoonnx",
+    # >=1.136.0a1: SynthesisConfig.extra
+    "phoonnx>=1.136.0a1",
     "edge-tts",
     "ovos-plugin-manager",
     "ovos-tts-plugin-edge-tts",
