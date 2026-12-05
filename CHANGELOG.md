@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.23.3a1](https://github.com/TigreGotico/wakeforge/tree/0.23.3a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.2a1...0.23.3a1)
+
+**Merged pull requests:**
+
+- fix: shuffle a capped Parquet read one shard at a time [\#108](https://github.com/TigreGotico/wakeforge/pull/108) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.23.2a1](https://github.com/TigreGotico/wakeforge/tree/0.23.2a1) (2026-12-02)
 
-[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a2...0.23.2a1)
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a3...0.23.2a1)
+
+## [0.23.1a3](https://github.com/TigreGotico/wakeforge/tree/0.23.1a3) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a2...0.23.1a3)
 
 **Merged pull requests:**
 
