@@ -8,25 +8,27 @@ All heads inherit from `ClassifierHead` — `ww_trainer/model.py:101`. Input: `[
 
 | Head | Class | Line | Architecture | Approx Params | Hardware Fit |
 |------|-------|------|-------------|---------------|-------------|
-| FFN | `FfnClassifierHead` | `model.py:393` | Mean pool + 2-layer MLP | ~10-35K | MCU |
-| OCSVM | `OCSVMHead` | `model.py:418` | FFN backbone + One-Class SVM | ~20-50K + SVs | RPi/laptop |
-| CNN | `CnnClassifierHead` | `model.py:619` | 2x Conv1d + pool + FC | ~70-200K | MCU/RPi |
-| GRU | `GruClassifierHead` | `model.py:648` | GRU + mean pool + FC | ~50-500K | RPi |
-| BCResNet | `BCResNetHead` | `model.py:976` | 2D broadcasted residual CNN | 6K-280K (tau) | MCU/RPi |
-| TCResNet | `TCResNetHead` | `model.py:1157` | 1D temporal residual CNN | ~30-120K | MCU/RPi |
-| DSCNN | `DSCNNHead` | `model.py:1214` | Depthwise-separable 2D CNN | 20-250K (S/M/L) | MCU |
-| MatchboxNet | `MatchboxNetHead` | `model.py:1299` | 1D time-channel separable CNN | 25-90K | MCU/RPi |
-| Res15 | `Res15Head` | `model.py:1376` | 1D dilated residual (dil 1-32) | ~50K | RPi |
-| KWT | `KWTHead` | `model.py:1413` | Vision Transformer on patches | ~50-200K | RPi4/laptop |
-| Conformer | `ConformerHead` | `model.py:1523` | Conv-augmented transformer | ~100-500K | RPi4/laptop |
-| MixConv | `MixConvHead` | `model.py:1622` | Mixed depthwise convolutions | ~20-100K | MCU/RPi |
-| CRNN | `CRNNHead` | `model.py:1691` | 2D CNN + GRU | ~50-200K | RPi |
+| FFN | `FfnClassifierHead` | `model.py:393` | Mean pool + 2-layer MLP | ~5K | MCU |
+| OCSVM | `OCSVMHead` | `model.py:418` | FFN backbone + One-Class SVM | ~14K + SVs | RPi/laptop |
+| CNN | `CnnClassifierHead` | `model.py:619` | 2x Conv1d + pool + FC | ~261K | MCU/RPi |
+| GRU | `GruClassifierHead` | `model.py:648` | GRU + mean pool + FC | ~82K (more with wider or bidirectional) | RPi |
+| BCResNet | `BCResNetHead` | `model.py:976` | 2D broadcasted residual CNN | 10K-324K (tau) | MCU/RPi |
+| TCResNet | `TCResNetHead` | `model.py:1157` | 1D temporal residual CNN | 211K-434K (TC8/TC14) | MCU/RPi |
+| DSCNN | `DSCNNHead` | `model.py:1214` | Depthwise-separable 2D CNN | 20-110K (S/M/L) | MCU |
+| MatchboxNet | `MatchboxNetHead` | `model.py:1299` | 1D time-channel separable CNN | 52-98K | MCU/RPi |
+| Res15 | `Res15Head` | `model.py:1376` | 1D dilated residual (dil 1-32) | ~80K | RPi |
+| KWT | `KWTHead` | `model.py:1413` | Vision Transformer on patches | ~160K | RPi4/laptop |
+| Conformer | `ConformerHead` | `model.py:1523` | Conv-augmented transformer | ~276K | RPi4/laptop |
+| MixConv | `MixConvHead` | `model.py:1622` | Mixed depthwise convolutions | ~13K | MCU/RPi |
+| CRNN | `CRNNHead` | `model.py:1691` | 2D CNN + GRU | ~155K | RPi |
 | EfficientNet | `EfficientNetHead` | `model.py:1739` | EfficientNet-B0 on log-mel | ~4M (backbone) | Laptop/server |
-| ConvAttention | `ConvAttentionHead` | `model.py:1801` | 1D conv stack + self-attention + mean-pool | ~5-30K | MCU/RPi |
+| ConvAttention | `ConvAttentionHead` | `model.py:1801` | 1D conv stack + self-attention + mean-pool | ~11K | MCU/RPi |
+
+The counts are measured from this implementation with 40 input features and default arguments, except where a size is named. The EfficientNet figure is not measured.
 
 Supporting module: `AttentionPooling` — `model.py:1110`. Used internally by `ConformerHead`.
 
-`ConvAttentionHead` is ported from [livekit/livekit-wakeword](https://github.com/livekit/livekit-wakeword) (Apache-2.0). Their docs report "60x lower AUT and 100x fewer FPs/h vs openWakeWord" with this head over a frozen embedding front-end — LiveKit's own reported figure, not reproduced or measured by `wakeforge`; see the head's own section below. The port relaxes the original fixed `LayerNorm([D, T=16])` to `LayerNorm(D)` over the channel axis, so the head accepts any `T` and exports with a dynamic time axis like the rest of `wakeforge`.
+`ConvAttentionHead` is ported from [livekit/livekit-wakeword](https://github.com/livekit/livekit-wakeword) (Apache-2.0). `wakeforge` does not measure its accuracy against other detectors. The port relaxes the original fixed `LayerNorm([D, T=16])` to `LayerNorm(D)` over the channel axis, so the head accepts any `T` and exports with a dynamic time axis like the rest of `wakeforge`.
 
 ---
 
@@ -92,12 +94,12 @@ BC-ResNet (Kim et al., *Broadcasted Residual Learning for Efficient Keyword Spot
 
 | tau | base_c | Approx Params |
 |-----|--------|---------------|
-| 1 | 8 | ~6K |
-| 1.5 | 12 | ~12K |
-| 2 | 16 | ~20K |
-| 3 | 24 | ~43K |
-| 6 | 48 | ~160K |
-| 8 | 64 | ~280K |
+| 1 | 8 | ~10K |
+| 1.5 | 12 | ~18K |
+| 2 | 16 | ~28K |
+| 3 | 24 | ~55K |
+| 6 | 48 | ~190K |
+| 8 | 64 | ~324K |
 
 4 stages of 2/2/4/4 blocks — `model.py:735`. Stages at index 1 and 2 use stride — `model.py:726`.
 
@@ -139,8 +141,8 @@ DS-CNN (Zhang et al., *Hello Edge: Keyword Spotting on Microcontrollers*, 2017).
 | Size | Channels | Approx Params |
 |------|----------|---------------|
 | S | [64]*4 | ~20K |
-| M | [64]*5 | ~80K |
-| L | [128]*6 | ~250K |
+| M | [64]*5 | ~25K |
+| L | [128]*6 | ~110K |
 
 **When to use:** MCU deployment. Well-studied, quantization-friendly, documented on ARM Cortex-M in the source paper.
 
@@ -156,13 +158,15 @@ MatchboxNet (Majumdar & Ginsburg, *MatchboxNet: 1D Time-Channel Separable Convol
 
 **Status:** this is `wakeforge`'s own implementation of the published architecture; accuracy figures in the paper are not reproduced or verified here.
 
+**Differences from the paper:** the paper's blocks use kernels 13, 15 and 17 after an 11-wide `Conv1`, and three more convolutions follow the blocks, the first with kernel 29 and dilation 2 (Table 1, p. 3). This head uses block kernels 11, 13 and 15 and one 1×1 convolution after the blocks. The paper reports 77K parameters for MatchboxNet-3x1x64 with 64 MFCC inputs (p. 4).
+
 **Parameters:** `B` (3), `R` (2), `C` (64), `kernel_sizes` ((11, 13, 15)), `input_size`.
 
 | Config | B | R | C | Approx Params |
 |--------|---|---|---|---------------|
-| 3x1x64 | 3 | 1 | 64 | ~25K |
-| 3x2x64 | 3 | 2 | 64 | ~45K |
-| 6x2x64 | 6 | 2 | 64 | ~90K |
+| 3x1x64 | 3 | 1 | 64 | ~52K |
+| 3x2x64 | 3 | 2 | 64 | ~67K |
+| 6x2x64 | 6 | 2 | 64 | ~98K |
 
 **When to use:** A published architecture with a stated accuracy/size tradeoff (not verified against this project's own runs). Large receptive field via big kernels.
 
@@ -174,7 +178,7 @@ MatchboxNet (Majumdar & Ginsburg, *MatchboxNet: 1D Time-Channel Separable Convol
 
 ### Res15Head — `model.py:1376`
 
-Res15 (Tang & Lin, *Deep Residual Learning for Small-Footprint Keyword Spotting*, ICASSP 2018). ArXiv <https://arxiv.org/abs/1710.10361>. 1D residual blocks with exponentially increasing dilation: [1, 2, 4, 8, 16, 32]. Large receptive field in 6 blocks.
+Res15 (Tang & Lin, *Deep Residual Learning for Small-Footprint Keyword Spotting*, ICASSP 2018). ArXiv <https://arxiv.org/abs/1710.10361>. The paper's res15 has six residual blocks of 2-D 3×3 convolutions with 45 feature maps, dilation `2^⌊i/3⌋` at layer `i`, and 238K parameters (Table 1, p. 2). This head is a 1-D variant: six residual blocks with block dilations [1, 2, 4, 8, 16, 32], about 80K parameters with 40 input features.
 
 **Status:** this is `wakeforge`'s own implementation of the published architecture; accuracy figures in the paper are not reproduced or verified here.
 
@@ -193,6 +197,8 @@ Res15 (Tang & Lin, *Deep Residual Learning for Small-Footprint Keyword Spotting*
 Keyword Transformer (Berg et al., *Keyword Transformer: A Self-Attention Model for Keyword Spotting*, Interspeech 2021). ArXiv <https://arxiv.org/abs/2104.00769>; full entry in [`../research/references.md`](../research/references.md). Vision Transformer adapted for spectrograms: patches along time, positional embedding, transformer encoder, CLS token classification.
 
 **Status:** this is `wakeforge`'s own implementation of the published architecture; accuracy figures in the paper are not reproduced or verified here.
+
+**Variant:** the paper's smallest model, KWT-1, has `d` = 64, an MLP width of 256, 1 head, 12 layers and 607K parameters (p. 2). The defaults here are a reduced variant of about 160K parameters with 40 input features.
 
 **Parameters:** `patch_len` (5), `d_model` (64), `n_heads` (4), `n_layers` (4), `dim_ff` (128), `dropout` (0.1), `input_size`.
 
@@ -338,25 +344,27 @@ EfficientNet-B0 (Tan & Le, *EfficientNet: Rethinking Model Scaling for Convoluti
 
 ### ConvAttentionHead — `model.py:1801`
 
-Ported from [livekit/livekit-wakeword](https://github.com/livekit/livekit-wakeword) (Apache-2.0). Their docs report "60x lower AUT and 100x fewer FPs/hour vs openWakeWord" using this head over a frozen embedding front-end.
+Ported from [livekit/livekit-wakeword](https://github.com/livekit/livekit-wakeword) (Apache-2.0). The original runs over a frozen embedding front-end.
 
-**Status:** that "60x / 100x" figure is LiveKit's own reported result on their own setup and evaluation data — `wakeforge` has not reproduced or measured it. This port also changes the normalization layer (below), so the figure may not transfer exactly even if you trusted it as-is.
+**Status:** `wakeforge` does not measure the accuracy of this head against other detectors. The port changes the normalization layer (below).
 
 **Architecture:** Conv1d(F→D, k=3) → (Conv1d(D→D, k=3))×n_blocks → MultiheadAttention(D, n_heads) + residual + LayerNorm → mean-pool(T) → Linear(D, 1).
 
 The original implementation fixes `LayerNorm([D, T=16])`; this port uses `LayerNorm(D)` over the channel axis so any `T` is accepted and the head exports with a dynamic time axis.
 
-**Parameters:** `layer_dim` (96), `n_heads` (8), `n_blocks` (2), `input_size`.
+**Parameters:** `layer_dim` (32), `n_heads` (4), `n_blocks` (1), `dropout` (0.0), `input_size` (96).
 
 **When to use:** When you need a very small, fast head with attention-level accuracy. Pairs well with frozen SSL embeddings.
 
 **When NOT to use:** When T varies wildly across inference calls (attention is O(T²)).
 
-**Data appetite:** not measured by this project. LiveKit's own reported figure above is not a data-budget number and should not be read as one.
+**Data appetite:** not measured by this project.
 
 ---
 
 ## Hardware Fit Summary
+
+The parameter budgets are project guidelines. With 40 input features, these listed configurations are above the budget of their row: BCResNet tau=3 (55K), MatchboxNet-3x1x64 (52K), TCResNet8 (211K) and BCResNet tau=8 (324K).
 
 | Hardware | Recommended Heads | Max Params |
 |----------|-------------------|------------|

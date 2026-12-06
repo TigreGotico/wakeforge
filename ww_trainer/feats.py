@@ -826,7 +826,7 @@ class LEAFExtractor(BaseExtractor):
         hop_length: Hop length in samples (default 160 = 10ms at 16kHz).
         min_freq: Minimum center frequency in Hz.
         max_freq: Maximum center frequency in Hz (default sr/2).
-        pcen_alpha: PCEN alpha (smoothing).
+        pcen_alpha: Smoother coefficient before a sigmoid (project default).
         pcen_delta: PCEN delta (bias).
         pcen_r: PCEN r (exponent).
         pcen_s: PCEN s (gain normalization strength).
@@ -1104,7 +1104,7 @@ class PNCCExtractor(BaseExtractor):
     3. Power-law nonlinearity (1/15 power instead of log)
     4. DCT to produce cepstral coefficients
 
-    Significantly outperforms MFCC in noisy conditions.
+    Its noise robustness is not measured against MFCC by this project.
 
     Args:
         sr: Sample rate.

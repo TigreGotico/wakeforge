@@ -1302,14 +1302,14 @@ class MatchboxNetHead(ClassifierHead):
     1D time-channel separable convolutions with residual connections.
     Architecture: ``MatchboxNet-B×R×C`` where B=blocks, R=sub-blocks, C=channels.
 
-    Predefined sizes:
+    Sizes (parameters with 40 input features):
 
     ======  ====  ====  =======  ===========
     size     B     R     C       ~Params
     ======  ====  ====  =======  ===========
-    3×1×64   3    1     64       ~25K
-    3×2×64   3    2     64       ~45K
-    6×2×64   6    2     64       ~90K
+    3×1×64   3    1     64       ~52K
+    3×2×64   3    2     64       ~67K
+    6×2×64   6    2     64       ~98K
     ======  ====  ====  =======  ===========
 
     Args:
@@ -1317,7 +1317,7 @@ class MatchboxNetHead(ClassifierHead):
         B: Number of blocks.
         R: Sub-blocks per block.
         C: Channel width.
-        kernel_sizes: Kernel size per block (cycles if shorter than B).
+        kernel_sizes: Kernel size per block, cycled (the paper uses 13, 15, 17).
         sample_rate: Metadata only.
         device: Device placement.
     """
@@ -1374,9 +1374,9 @@ class _Res15Block(nn.Module):
 
 
 class Res15Head(ClassifierHead):
-    """Res15 classifier head (Tang & Lin, Interspeech 2018).
+    """Res15 classifier head (Tang & Lin, ICASSP 2018).
 
-    1D residual network with exponentially increasing dilation.
+    1-D variant of the paper's res15, which uses 2-D 3x3 convolutions.
     6 residual blocks with dilations [1, 2, 4, 8, 16, 32].
 
     Args:
@@ -1411,7 +1411,7 @@ class Res15Head(ClassifierHead):
 
 
 class KWTHead(ClassifierHead):
-    """Keyword Transformer head (Berg et al. 2021).
+    """Reduced variant of the Keyword Transformer (Berg et al. 2021).
 
     Vision Transformer adapted for spectrograms: patches along time,
     positional embedding, transformer encoder, CLS token for classification.
@@ -1801,10 +1801,10 @@ class EfficientNetHead(ClassifierHead):
 class ConvAttentionHead(ClassifierHead):
     """1D-convolution + self-attention classifier head.
 
-    Adapted from ``livekit/livekit-wakeword`` (Apache-2.0). Their docs report
-    "60x lower AUT and 100x fewer false positives per hour than openWakeWord"
-    using this head over the frozen Google-speech + openWakeWord embedding
-    front-end. The original implementation assumes a fixed ``(T=16, F=96)``
+    Adapted from ``livekit/livekit-wakeword`` (Apache-2.0), where this head
+    runs over a frozen Google-speech + openWakeWord embedding front-end.
+    Its accuracy is not measured by this project.
+    The original implementation assumes a fixed ``(T=16, F=96)``
     embedding shape and applies ``LayerNorm([layer_dim, n_timesteps])``; we
     relax that to ``LayerNorm(layer_dim)`` over the channel axis so the head
     works with any time length and exports to ONNX with a dynamic ``T_features``

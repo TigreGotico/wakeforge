@@ -40,7 +40,7 @@ Use `get_tier("micro")` (`tiers.py:220`) or `--tier micro` on CLI.
 **Best combos:**
 1. MFCC(13) + Delta + FFN(64) -- ~10K params, simplest
 2. MFCC(40) + DSCNN-S -- ~20K params, better accuracy
-3. MFCC(40) + BCResNet(tau=1) -- ~6K params, smallest CNN option
+3. MFCC(40) + BCResNet(tau=1) -- ~10K params, smallest CNN option
 
 ---
 
@@ -57,9 +57,9 @@ Use `get_tier("micro")` (`tiers.py:220`) or `--tier micro` on CLI.
 | Quantization | INT8 ONNX |
 
 **Best combos:**
-1. MFCC(40) + BCResNet(tau=3) -- ~43K params
-2. MFCC(40) + MatchboxNet-3x1x64 -- ~25K params
-3. PNCC(13) + SNRAware + TCResNet8 -- ~35K params (noisy environments)
+1. MFCC(40) + BCResNet(tau=3) -- ~55K params
+2. MFCC(40) + MatchboxNet-3x1x64 -- ~52K params
+3. PNCC(13) + SNRAware + TCResNet8 -- ~195K params (noisy environments)
 
 ---
 
@@ -76,7 +76,7 @@ Use `get_tier("micro")` (`tiers.py:220`) or `--tier micro` on CLI.
 
 **Best combos:**
 1. SincNet(80) + GRU(128) -- ~300K, learnable frontend
-2. FilterBank(80) + BCResNet(tau=8) -- ~280K head, fast
+2. FilterBank(80) + BCResNet(tau=8) -- ~336K head, fast
 3. ONNX-HuBERT(quantized) + FFN(128) -- ~98K head, best accuracy
 4. Gammatone(64) + CRNN -- ~150K, noise-robust
 

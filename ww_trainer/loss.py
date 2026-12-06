@@ -534,7 +534,7 @@ class FocalLoss(nn.Module):
     ``FL(p_t) = -alpha_t * (1 - p_t)^gamma * log(p_t)``
 
     Args:
-        alpha: Balancing factor for positive class (default 0.90).
+        alpha: Balancing factor for positive class (project default 0.90).
         gamma: Focusing parameter — higher values focus more on hard examples.
         reduction: ``"mean"`` or ``"sum"``.
     """
@@ -580,7 +580,7 @@ class LabelSmoothingBCE(nn.Module):
     Prevents overconfident predictions and improves generalization.
 
     Args:
-        smoothing: Label smoothing factor (default 0.1).
+        smoothing: Label smoothing factor (project default 0.03).
     """
 
     def __init__(self, smoothing: float = 0.03) -> None:
@@ -609,15 +609,15 @@ class ArcFaceLoss(nn.Module):
     """Additive Angular Margin Loss / ArcFace (Deng et al., CVPR 2019).
 
     Adds an angular margin penalty in cosine space to enforce inter-class
-    separability.  Gold standard for face/speaker verification, increasingly
-    used for KWS.
+    separability.  Proposed for face recognition; applied here to wake-word
+    embeddings.
 
     For binary wake word detection, uses 2 class centers (wake / not-wake).
 
     Args:
         embed_dim: Embedding dimension.
         margin: Angular margin in radians (default 0.5 ≈ 28.6°).
-        scale: Cosine scaling factor (default 30.0).
+        scale: Cosine scaling factor (project default 30.0; the paper uses 64).
     """
 
     def __init__(self, embed_dim: int, margin: float = 0.5,
@@ -711,7 +711,7 @@ class NTXentLoss(nn.Module):
     samples sharing the same label.
 
     Args:
-        temperature: Softmax temperature (default 0.07).
+        temperature: Softmax temperature (project default 0.07).
     """
 
     def __init__(self, temperature: float = 0.07) -> None:
@@ -761,7 +761,7 @@ class SupConLoss(nn.Module):
     stable and effective than triplet loss.
 
     Args:
-        temperature: Softmax temperature (default 0.07).
+        temperature: Softmax temperature (project default 0.07; the paper uses 0.1).
     """
 
     def __init__(self, temperature: float = 0.07) -> None:
@@ -864,7 +864,7 @@ class MultiSimilarityLoss(nn.Module):
     Args:
         alpha: Positive pair weighting (default 2.0).
         beta: Negative pair weighting (default 50.0).
-        base: Similarity threshold lambda (default 0.5).
+        base: Similarity threshold lambda (project default 0.5; the paper uses 1).
         epsilon: Mining margin (default 0.1).
     """
 
@@ -919,8 +919,8 @@ class HALOLoss(nn.Module):
     squared Euclidean distance between embeddings and learnable class centroids.
     Adds an origin "abstain" sink (K+1 class) and a geometric radial regularizer.
 
-    Compared to BCE, HALO yields better-calibrated probabilities and improved
-    out-of-distribution detection — useful for rejecting non-wake-word audio.
+    The origin sink is meant to reject non-wake-word audio. Calibration and
+    out-of-distribution behaviour are not measured by this project.
 
     Reference: https://github.com/4rtemi5/halo — pisoni.ai/posts/halo/
 
