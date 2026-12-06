@@ -30,7 +30,7 @@ ext.export_to_onnx("mfcc13.onnx", quantize=True)
 # Produces: mfcc13.onnx, mfcc13_int8.onnx, mfcc13_int16.onnx
 ```
 
-**Alternative:** MFCC(40) + DSCNN-S (~20K params) or MFCC(40) + FFN(64) (~10K params).
+**Alternative:** MFCC(40) + DSCNN-S (~20K params) or MFCC(40) + FFN(64) (~2.7K params).
 
 ---
 
@@ -197,7 +197,7 @@ for chunk in microphone_stream():  # float32 arrays, 4000 samples
 | Recipe | Extractor | Head | Loss | Params (head) | Target |
 |--------|-----------|------|------|---------------|--------|
 | MCU smallest | MFCC(13)+Delta | BCResNet(tau=1) | Focal | ~10K | Cortex-M |
-| Max accuracy | HuBERT | Conformer | BCE+ArcFace+SupCon | ~100K | GPU server |
+| Max accuracy | HuBERT | Conformer | BCE+ArcFace+SupCon | ~322K | GPU server |
 | Noisy env | PNCC+SNRAware | BCResNet(tau=3) | Focal+SupCon | ~51K | RPi/SBC |
 | Auto search | (searched) | (searched) | (searched) | varies | Any |
-| RPi deploy | MFCC(40) | GRU(128) | BCE | ~200K | RPi 3/4 |
+| RPi deploy | MFCC(40) | GRU(128) | BCE | ~82K | RPi 3/4 |

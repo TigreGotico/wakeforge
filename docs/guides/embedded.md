@@ -38,7 +38,7 @@ Use `get_tier("micro")` (`tiers.py:220`) or `--tier micro` on CLI.
 | Quantization | INT8 via `export_to_onnx(quantize=True)` |
 
 **Best combos:**
-1. MFCC(13) + Delta + FFN(64) -- ~10K params, simplest
+1. MFCC(13) + Delta + FFN(64) -- ~2.6K params, simplest
 2. MFCC(40) + DSCNN-S -- ~20K params, better accuracy
 3. MFCC(40) + BCResNet(tau=1) -- ~10K params, smallest CNN option
 
@@ -61,6 +61,8 @@ Use `get_tier("micro")` (`tiers.py:220`) or `--tier micro` on CLI.
 2. MFCC(40) + MatchboxNet-3x1x64 -- ~52K params
 3. PNCC(13) + SNRAware + TCResNet8 -- ~195K params (noisy environments)
 
+All three combos are above the 50K budget of this profile. `BCResNetHead(tau=2)`, about 28K parameters with 40 input features, is inside it.
+
 ---
 
 ### RPi 3/4 / Jetson Nano
@@ -75,10 +77,12 @@ Use `get_tier("micro")` (`tiers.py:220`) or `--tier micro` on CLI.
 | Total params | <300K head (extractor varies) |
 
 **Best combos:**
-1. SincNet(80) + GRU(128) -- ~300K, learnable frontend
+1. SincNet(80) + GRU(128) -- ~97K head, learnable frontend
 2. FilterBank(80) + BCResNet(tau=8) -- ~336K head, fast
 3. ONNX-HuBERT(quantized) + FFN(128) -- ~98K head, best accuracy
-4. Gammatone(64) + CRNN -- ~150K, noise-robust
+4. Gammatone(64) + CRNN -- ~228K head, for noisy environments
+
+Combo 2 is above the 300K head budget of this profile.
 
 ---
 

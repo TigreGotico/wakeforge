@@ -101,7 +101,7 @@ Perceptual Linear Prediction (Hermansky, *Perceptual Linear Predictive (PLP) Ana
 
 Power-Normalized Cepstral Coefficients (Kim & Stern, IEEE/ACM TASLP 2016, <https://ieeexplore.ieee.org/document/7439789>). Uses gammatone-like filterbank, medium-time power processing for asymmetric noise suppression, and 1/15-power nonlinearity instead of log.
 
-**Status:** `wakeforge`'s own implementation of the published technique. The technique is designed for noise robustness. This project does not measure it against MFCC.
+**Status:** `wakeforge`'s own implementation of the published technique. Kim & Stern report a noise-robustness advantage over MFCC on their speech-recognition tasks (<https://doi.org/10.1109/TASLP.2016.2545928>). This advantage is not measured by this project for wake-word detection.
 
 **Parameters:** `sr` (16000), `n_pncc` (13), `n_fft` (512), `hop_length` (160), `n_filters` (40), `power` (1/15).
 

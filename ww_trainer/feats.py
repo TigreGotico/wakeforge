@@ -828,8 +828,8 @@ class LEAFExtractor(BaseExtractor):
         max_freq: Maximum center frequency in Hz (default sr/2).
         pcen_alpha: Smoother coefficient before a sigmoid (project default).
         pcen_delta: PCEN delta (bias).
-        pcen_r: PCEN r (exponent).
-        pcen_s: PCEN s (gain normalization strength).
+        pcen_r: Exponent of ``(M + pcen_delta)``, M the smoothed energy.
+        pcen_s: Outer exponent of the normalised energy.
     """
 
     def __init__(

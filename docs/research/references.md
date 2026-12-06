@@ -293,7 +293,7 @@ In response to the increasing interest in human–machine communication across v
 
 ### Classifier heads and front-ends
 
-- Wang et al. (2017). Per-channel energy normalization (PCEN) front-end for keyword spotting. ICASSP. <https://arxiv.org/abs/1607.05666>
+- Wang et al. (2017). `Trainable Frontend For Robust and Far-Field Keyword Spotting` (PCEN). ICASSP. <https://arxiv.org/abs/1607.05666>
 - Zhang et al. (2017). *Hello Edge: Keyword Spotting on Microcontrollers*. arXiv. <https://arxiv.org/abs/1711.07128>
 - Ravanelli, Bengio (2018). *Speaker Recognition from Raw Waveform with SincNet*. SLT. <https://arxiv.org/abs/1808.00158>
 - Tang, Lin (2018). *Deep Residual Learning for Small-Footprint Keyword Spotting*. ICASSP. <https://arxiv.org/abs/1710.10361>

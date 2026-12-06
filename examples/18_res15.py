@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Res15 classifier head (Tang & Lin, Interspeech 2018).
+"""Res15 classifier head (Tang & Lin, ICASSP 2018).
 
 1D dilated residual network with exponentially increasing dilation.
 6 residual blocks with dilations [1, 2, 4, 8, 16, 32].

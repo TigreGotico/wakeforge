@@ -24,7 +24,7 @@ All heads inherit from `ClassifierHead` — `ww_trainer/model.py:101`. Input: `[
 | EfficientNet | `EfficientNetHead` | `model.py:1739` | EfficientNet-B0 on log-mel | ~4M (backbone) | Laptop/server |
 | ConvAttention | `ConvAttentionHead` | `model.py:1801` | 1D conv stack + self-attention + mean-pool | ~11K | MCU/RPi |
 
-The counts are measured from this implementation with 40 input features and default arguments, except where a size is named. The EfficientNet figure is not measured.
+The counts are measured from this implementation with 40 input features and default arguments, except where a size is named.
 
 Supporting module: `AttentionPooling` — `model.py:1110`. Used internally by `ConformerHead`.
 
@@ -158,7 +158,7 @@ MatchboxNet (Majumdar & Ginsburg, *MatchboxNet: 1D Time-Channel Separable Convol
 
 **Status:** this is `wakeforge`'s own implementation of the published architecture; accuracy figures in the paper are not reproduced or verified here.
 
-**Differences from the paper:** the paper's blocks use kernels 13, 15 and 17 after an 11-wide `Conv1`, and three more convolutions follow the blocks, the first with kernel 29 and dilation 2 (Table 1, p. 3). This head uses block kernels 11, 13 and 15 and one 1×1 convolution after the blocks. The paper reports 77K parameters for MatchboxNet-3x1x64 with 64 MFCC inputs (p. 4).
+**Differences from the paper:** the paper's blocks use kernels 13, 15 and 17 after an 11-wide `Conv1`, and three more convolutions follow the blocks, the first with kernel 29 and dilation 2 (Table 1, p. 2). This head uses block kernels 11, 13 and 15 and one 1×1 convolution after the blocks. The paper reports 77K parameters for MatchboxNet-3x1x64 with 64 MFCC inputs (p. 2).
 
 **Parameters:** `B` (3), `R` (2), `C` (64), `kernel_sizes` ((11, 13, 15)), `input_size`.
 
@@ -364,7 +364,7 @@ The original implementation fixes `LayerNorm([D, T=16])`; this port uses `LayerN
 
 ## Hardware Fit Summary
 
-The parameter budgets are project guidelines. With 40 input features, these listed configurations are above the budget of their row: BCResNet tau=3 (55K), MatchboxNet-3x1x64 (52K), TCResNet8 (211K) and BCResNet tau=8 (324K).
+The parameter budgets are project guidelines. With 40 input features, these listed configurations are above the budget of their row: BCResNet tau=3 (55K), MatchboxNet-3x1x64 (52K), TCResNet8 (211K), BCResNet tau=8 (324K) and EfficientNet (4,008,253).
 
 | Hardware | Recommended Heads | Max Params |
 |----------|-------------------|------------|
