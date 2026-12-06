@@ -144,7 +144,7 @@ Every individual component of RPPL comes from prior work. The contribution of th
 
 **Not yet demonstrated.** This document describes the method; the per-component ablation table in §6 lists *expected* effects, not measured ones. Treat RPPL as a working engineering recipe pending an ablation study against `BCE`, `Focal`, `BCE+SupCon`, and `BCE+ArcFace` on identical data and seeds. Until those numbers exist, no claim of superiority is made.
 
-**Closest prior work:** the (C_N,2+1)-pair loss (López-Espejo, Tan, Jensen, "A Novel Loss Function and Training Strategy for Noise-Robust Keyword Spotting", 2021) trains a keyword embedding extractor for noise-robust multi-class keyword spotting. RPPL addresses the binary, fixed-keyword setting.
+**Closest prior work:** the (C_N,2+1)-pair loss (López-Espejo, Tan, Jensen, IEEE/ACM TASLP 2021, <https://doi.org/10.1109/TASLP.2021.3092567>) trains a keyword embedding extractor for multi-class keyword spotting in noise. RPPL addresses the binary, fixed-keyword setting.
 
 ---
 

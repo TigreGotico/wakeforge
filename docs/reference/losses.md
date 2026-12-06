@@ -160,7 +160,7 @@ The shared intuition: pull same-class embeddings together, push different-class 
 
 **Intuition.** Most pair/triplet losses only worry about pulling positives together and pushing one negative away. CN₂⁺¹ also pushes *negatives apart from each other* — preventing the model from collapsing all non-wake clips onto a single point. For wake-word detection that matters: if "TV chatter" and "fridge hum" embed to the same vector, your model has no headroom to learn fine-grained NWW structure.
 
-**Theory.** (C_N,2 + 1)-pair loss (López-Espejo, Tan, Jensen, "A Novel Loss Function and Training Strategy for Noise-Robust Keyword Spotting", IEEE/ACM TASLP 29, 2254-2266, 2021. <https://doi.org/10.1109/TASLP.2021.3092567>). This implementation computes `softplus(D_ap − (Σ D_an + mean D_nn) / N + (N − 1) · d_max / 2 + margin)` on L2-normalised embeddings. `D` is a squared distance, `N` is the number of negatives, and `D_nn` covers all `C(N, 2)` negative-negative pairs. `d_max` sets a constant offset in the softplus argument.
+**Theory.** (C_N,2 + 1)-pair loss (López-Espejo, Tan, Jensen, IEEE/ACM TASLP 29, 2254-2266, 2021, <https://doi.org/10.1109/TASLP.2021.3092567>. The title is in [`../research/references.md`](../research/references.md)). This implementation computes `softplus(D_ap − (Σ D_an + mean D_nn) / N + (N − 1) · d_max / 2 + margin)` on L2-normalised embeddings. `D` is a squared distance, `N` is the number of negatives, and `D_nn` covers all `C(N, 2)` negative-negative pairs. `d_max` sets a constant offset in the softplus argument.
 
 **Config:** `{"name": "cn2pair", "weight": 0.5, "d_max": 2.0, "margin": 0.0}`
 
