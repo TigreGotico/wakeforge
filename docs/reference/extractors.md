@@ -101,11 +101,11 @@ Perceptual Linear Prediction (Hermansky, *Perceptual Linear Predictive (PLP) Ana
 
 Power-Normalized Cepstral Coefficients (Kim & Stern, IEEE/ACM TASLP 2016, <https://ieeexplore.ieee.org/document/7439789>). Uses gammatone-like filterbank, medium-time power processing for asymmetric noise suppression, and 1/15-power nonlinearity instead of log.
 
-**Status:** `wakeforge`'s own implementation of the published technique. The paper reports a noise-resistance advantage over MFCC on the speech-recognition tasks it evaluates; `wakeforge` has not reproduced that comparison for wake-word detection.
+**Status:** `wakeforge`'s own implementation of the published technique. Kim & Stern report a noise-robustness advantage over MFCC on their speech-recognition tasks (<https://doi.org/10.1109/TASLP.2016.2545928>). This advantage is not measured by this project for wake-word detection.
 
 **Parameters:** `sr` (16000), `n_pncc` (13), `n_fft` (512), `hop_length` (160), `n_filters` (40), `power` (1/15).
 
-**When to use:** Noisy deployment environments (cars, kitchens, factories), per the source paper's motivation — not verified against MFCC by this project.
+**When to use:** Noisy deployment environments (cars, kitchens, factories), the target of the design — not verified against MFCC by this project.
 
 **When NOT to use:** Clean environments where MFCC is sufficient. The medium-time processing adds latency.
 
@@ -176,6 +176,8 @@ Learnable Audio Frontend (Zeghidour et al., *LEAF: A Learnable Frontend for Audi
 **Status:** `wakeforge`'s own implementation of the published architecture; the paper's own results are on general audio classification benchmarks, not keyword spotting, and are not reproduced here.
 
 **Parameters:** `sr` (16000), `n_filters` (40), `window_len` (400), `hop_length` (160), `min_freq` (60.0), `max_freq` (sr/2), `pcen_alpha` (0.96), `pcen_delta` (2.0), `pcen_r` (0.5), `pcen_s` (0.025).
+
+**PCEN in this implementation:** `pcen_alpha` sets the smoother: its coefficient is `sigmoid(pcen_alpha)`. It is not the gain exponent `α` of the PCEN paper (Wang et al., 2017). The layer computes `(x / (M + pcen_delta)^pcen_r + 1e-6)^pcen_s − 1`, where `M` is the smoothed energy. The default `pcen_alpha` is a project default.
 
 **When to use:** When you want maximum adaptability — the entire frontend learns from data.
 

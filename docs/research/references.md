@@ -1,4 +1,4 @@
-___
+# References
 
 ## Speech Model Pre-training for End-to-End Spoken Language Understanding
 
@@ -85,7 +85,7 @@ Wake-word detection is an indispensable technology for preventing virtual voice 
 
 ## A Novel Loss Function and Training Strategy for Noise-Robust Keyword Spotting
 
-https://ieeexplore.ieee.org/document/9465680 [25 June 2021]
+https://ieeexplore.ieee.org/document/9465680 [25 June 2021]. IEEE/ACM TASLP 29, 2254-2266. https://doi.org/10.1109/TASLP.2021.3092567
 
 > Espejo, Iván López; Tan, Zheng-Hua; Jensen, Jesper
 
@@ -153,9 +153,9 @@ Wake-up word detection models are widely used in real life, but suffer from seve
 
 ## On the Efficiency of Integrating Self-Supervised Learning and Meta-Learning for User-Defined Few-Shot Keyword Spotting
 
-> Wei-Tsung Kao; Yuan-Kuei Wu; Chia-Ping Chen; Zhi-Sheng Chen; Yu-Pao Tsai; Hung-Yi Lee
-
 https://ieeexplore.ieee.org/document/10022697 [ 27 January 2023 ]
+
+> Wei-Tsung Kao; Yuan-Kuei Wu; Chia-Ping Chen; Zhi-Sheng Chen; Yu-Pao Tsai; Hung-Yi Lee
 
 User-defined keyword spotting is a task to detect new spoken terms defined by users. This can be viewed as a few-shot learning problem since it is unreasonable for users to define their desired keywords by providing many examples. To solve this problem, previous works try to incorporate self-supervised learning models or apply meta-learning algorithms. But it is unclear whether self-supervised learning and meta-learning are complementary and which combination of the two types of approaches is most effective for few-shot keyword discovery. In this work, we systematically study these questions by utilizing various self-supervised learning models and combining them with a wide variety of meta-learning algorithms. Our result shows that HuBERT combined with Matching network achieves the best result and is robust to the changes of few-shot examples.
 
@@ -252,7 +252,7 @@ It is crucial that Keyword Spotting (KWS) systems learn to understand new classe
 
 ## Keyword Transformer: A Self-Attention Model for Keyword Spotting
 
-https://www.isca-archive.org/interspeech_2021/cai21c_interspeech.html
+https://www.isca-archive.org/interspeech_2021/berg21_interspeech.html
 
 > Axel Berg, Mark O’Connor, Miguel Tairum Cruz
 
@@ -264,6 +264,42 @@ The Transformer architecture has been successful across many domains, including 
 
 https://ieeexplore.ieee.org/document/10447696
 
-> https://ieeexplore.ieee.org/document/10447696
-
 In response to the increasing interest in human–machine communication across various domains, this paper introduces a novel approach called iPhonMatchNet, which addresses the challenge of barge-in scenarios, wherein user speech overlaps with device playback audio, thereby creating a self-referencing problem. The proposed model leverages implicit acoustic echo cancellation (iAEC) techniques to increase the efficiency of user-defined keyword spotting models, achieving a remarkable 95% reduction in mean absolute error with a minimal increase in model size (0.13%) compared to the baseline model, PhonMatchNet. We also present an efficient model structure and demonstrate its capability to learn iAEC functionality without requiring a clean signal. The findings of our study indicate that the proposed model achieves competitive performance in real-world deployment conditions of smart devices.
+
+---
+
+## Papers cited for losses, heads and front-ends
+
+### Losses
+
+- Hadsell, Chopra, LeCun (2006). *Dimensionality Reduction by Learning an Invariant Mapping*. CVPR. <http://yann.lecun.com/exdb/publis/pdf/hadsell-chopra-lecun-06.pdf>
+- Schroff, Kalenichenko, Philbin (2015). *FaceNet: A Unified Embedding for Face Recognition and Clustering*. CVPR. <https://arxiv.org/abs/1503.03832>
+- Song et al. (2016). *Deep Metric Learning via Lifted Structured Feature Embedding*. CVPR. <https://arxiv.org/abs/1511.06452>
+- Szegedy et al. (2016). *Rethinking the Inception Architecture for Computer Vision*. CVPR. <https://arxiv.org/abs/1512.00567>
+- Wen et al. (2016). *A Discriminative Feature Learning Approach for Deep Face Recognition*. ECCV. <https://ydwen.github.io/papers/WenECCV16.pdf>
+- Hermans, Beyer, Leibe (2017). *In Defense of the Triplet Loss for Person Re-Identification*. arXiv. <https://arxiv.org/abs/1703.07737>
+- Lin et al. (2017). *Focal Loss for Dense Object Detection*. ICCV. <https://arxiv.org/abs/1708.02002>
+- Movshovitz-Attias et al. (2017). *No Fuss Distance Metric Learning using Proxies*. ICCV. <https://arxiv.org/abs/1703.07464>
+- Snell, Swersky, Zemel (2017). *Prototypical Networks for Few-shot Learning*. NeurIPS. <https://arxiv.org/abs/1703.05175>
+- Tarvainen, Valpola (2017). *Mean teachers are better role models*. NeurIPS. <https://arxiv.org/abs/1703.01780>
+- Wang et al. (2017). *Deep Metric Learning with Angular Loss*. ICCV. <https://arxiv.org/abs/1708.01682>
+- Zhang et al. (2017). *Learning Spread-out Local Feature Descriptors*. ICCV. <https://arxiv.org/abs/1708.06320>
+- Deng et al. (2019). *ArcFace: Additive Angular Margin Loss for Deep Face Recognition*. CVPR. <https://arxiv.org/abs/1801.07698>
+- Wang et al. (2019). *Multi-Similarity Loss with General Pair Weighting for Deep Metric Learning*. CVPR. <https://arxiv.org/abs/1904.06627>
+- Chen et al. (2020). *A Simple Framework for Contrastive Learning of Visual Representations*. ICML. <https://arxiv.org/abs/2002.05709>
+- Grill et al. (2020). *Bootstrap your own latent: A new approach to self-supervised learning*. NeurIPS. <https://arxiv.org/abs/2006.07733>
+- He et al. (2020). *Momentum Contrast for Unsupervised Visual Representation Learning*. CVPR. <https://arxiv.org/abs/1911.05722>
+- Khosla et al. (2020). *Supervised Contrastive Learning*. NeurIPS. <https://arxiv.org/abs/2004.11362>
+
+### Classifier heads and front-ends
+
+- Wang et al. (2017). `Trainable Frontend For Robust and Far-Field Keyword Spotting` (PCEN). ICASSP. <https://arxiv.org/abs/1607.05666>
+- Zhang et al. (2017). *Hello Edge: Keyword Spotting on Microcontrollers*. arXiv. <https://arxiv.org/abs/1711.07128>
+- Ravanelli, Bengio (2018). *Speaker Recognition from Raw Waveform with SincNet*. SLT. <https://arxiv.org/abs/1808.00158>
+- Tang, Lin (2018). *Deep Residual Learning for Small-Footprint Keyword Spotting*. ICASSP. <https://arxiv.org/abs/1710.10361>
+- Choi et al. (2019). *Temporal Convolution for Real-time Keyword Spotting on Mobile Devices*. Interspeech. <https://arxiv.org/abs/1904.03814>
+- Tan, Le (2019). *EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks*. ICML. <https://arxiv.org/abs/1905.11946>
+- Tan, Le (2019). *MixConv: Mixed Depthwise Convolutional Kernels*. BMVC. <https://arxiv.org/abs/1907.09595>
+- Kim et al. (2021). *Broadcasted Residual Learning for Efficient Keyword Spotting*. Interspeech. <https://arxiv.org/abs/2106.04140>
+- Zeghidour et al. (2021). *LEAF: A Learnable Frontend for Audio Classification*. ICLR. <https://arxiv.org/abs/2101.08596>
+- Lee, Cho (2023). *PhonMatchNet: Phoneme-Guided Zero-Shot Keyword Spotting for User-Defined Keywords*. Interspeech. <https://arxiv.org/abs/2308.16511>

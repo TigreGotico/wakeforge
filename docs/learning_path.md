@@ -204,7 +204,7 @@ implementation. Full bibliography in [`references.md`](research/references.md).
 - **SupCon** — Khosla et al., NeurIPS 2020. ArXiv <https://arxiv.org/abs/2004.11362> · GitHub <https://github.com/HobbitLong/SupContrast>
 - **NT-Xent / SimCLR** — Chen et al., ICML 2020. ArXiv <https://arxiv.org/abs/2002.05709>
 - **Triplet loss** — Schroff et al., *FaceNet*, CVPR 2015. ArXiv <https://arxiv.org/abs/1503.03832>
-- **HALO** — Hou et al., *Regional Hard-Example mining for KWS*, ICASSP 2020. <https://ieeexplore.ieee.org/document/9053009>
+- **HALO** — no peer-reviewed paper. GitHub <https://github.com/4rtemi5/halo> · blog <https://pisoni.ai/posts/halo/>
 - **RPPL** — wakeforge's own prototype-diversity loss. See [`rppl_whitepaper.md`](research/rppl.md) for the full name and formulation.
 
 ### Search & training

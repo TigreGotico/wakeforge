@@ -4,7 +4,7 @@
 
 ## 1. Motivation and intuitions
 
-Wake-word detection (WWD) is a binary, fixed-keyword problem with severe class imbalance: in a realistic data mix roughly 94 % of samples are non-wake-word (NWW), so a model that always predicts "not wake" achieves ~94 % accuracy. Accuracy is therefore a misleading metric; F1, EER, and FAR/FRR at an operating threshold are appropriate.
+Wake-word detection (WWD) is a binary, fixed-keyword problem with severe class imbalance: non-wake-word (NWW) samples far outnumber wake samples, so a model that always predicts "not wake" has high accuracy. Accuracy is therefore a misleading metric; F1, EER, and FAR/FRR at an operating threshold are appropriate.
 
 Standard binary cross-entropy (BCE) optimises the decision boundary but does not shape the embedding space. Two trained models can have identical BCE loss yet very different embedding geometries — one may cluster wake utterances tightly, the other may scatter them. In a hard-negative mining regime (where the NWW pool is very large and only confusable negatives are trained on), a well-structured embedding space directly helps: the model's uncertainty about confusable sounds is visible in the geometry, and the mining loop exploits this signal.
 
@@ -72,7 +72,7 @@ The hinge form bounds the gradient: once a pair of confusable negatives is furth
 
 If fewer than two negatives clear the threshold in a given batch, `L_div = 0` for that step (no fallback to easy negatives — falling back would defeat the targeting).
 
-Prior work: spread-out regularisation (Boudiaf et al. 2020), standard DML hinge losses. The hard-negative targeting via cosine threshold is the implementation-specific bit; nothing about the formulation is novel.
+Related prior work: the spread-out condition and its global orthogonal regularisation (Zhang et al. 2017), and standard DML hinge losses. The hinge form here is not the regulariser of that paper. The hard-negative targeting via cosine threshold is the implementation-specific bit; nothing about the formulation is novel.
 
 ### 2.4 Center loss (L_center)
 
@@ -130,10 +130,10 @@ Every individual component of RPPL comes from prior work. The contribution of th
 | BCE | standard |
 | Proto-softmax (online, 2-class) | Prototypical Networks (Snell et al. 2017) |
 | Center loss | Wen et al. 2016 |
-| Hinge negative-diversity (spread-out) | Boudiaf et al. 2020 and the DML hinge tradition |
+| Hinge negative-diversity (spread-out) | Related to Zhang et al. 2017 and DML hinge losses |
 | Representation consistency under augmentation | MeanTeacher (Tarvainen & Valpola 2017), BYOL (Grill et al. 2020), SupCon (Khosla et al. 2020) |
 | EMA target for prototype/teacher | MoCo (He et al. 2020), MeanTeacher |
-| Curriculum / warmup of metric terms | ArcFace and successors |
+| Curriculum / warmup of metric terms | Project choice |
 
 **Engineering adaptations specific to this implementation (not paper-worthy on their own):**
 
@@ -144,7 +144,7 @@ Every individual component of RPPL comes from prior work. The contribution of th
 
 **Not yet demonstrated.** This document describes the method; the per-component ablation table in §6 lists *expected* effects, not measured ones. Treat RPPL as a working engineering recipe pending an ablation study against `BCE`, `Focal`, `BCE+SupCon`, and `BCE+ArcFace` on identical data and seeds. Until those numbers exist, no claim of superiority is made.
 
-**Closest prior work:** CN₂⁺¹ (Zeng et al., "Contrastive Metric Learning for Small-Sample Wake Word Detection") uses metric learning for a similar task but is multi-class/enrollment-based. The binary, fixed-keyword setting addressed here has no enrollment step.
+**Closest prior work:** the (C_N,2+1)-pair loss (López-Espejo, Tan, Jensen, `A Novel Loss Function and Training Strategy for Noise-Robust Keyword Spotting`, IEEE/ACM TASLP 2021, <https://doi.org/10.1109/TASLP.2021.3092567>) trains a keyword embedding extractor for multi-class keyword spotting in noise. RPPL addresses the binary, fixed-keyword setting.
 
 ---
 
@@ -228,6 +228,8 @@ Limitations (true regardless of results):
 3. **EMA cold start.** For the first ~20 batches the EMA prototype is noisy. Warmup of geometric terms mitigates this; the EMA itself updates only in `model.train()` mode so validation batches do not drift the target.
 4. **Single wake-word per model.** A single shared wake prototype is appropriate for fixed-keyword detection only. For multi-keyword or open-vocabulary KWS, a prototype per keyword is needed (standard Prototypical Networks regime).
 5. **Hyperparameter count.** Eleven knobs is a lot. Defaults are educated guesses, not tuned values; expect the experiment in §6 to collapse this surface (e.g. by dropping a term entirely).
+
+Full references are in [`references.md`](references.md).
 
 Open questions to resolve with results (revise this document once answered):
 
