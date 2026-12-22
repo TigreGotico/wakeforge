@@ -4,11 +4,13 @@ What `ww_trainer-quickstart` will actually cost you before you run it.
 
 ## TL;DR — pick a preset
 
+The disk and download sizes on this page are estimates, not measurements.
+
 | Preset | Flags | Disk (HF cache + outputs) | Network, first run | Peak RAM | Time, CPU | Time, GPU |
 |---|---|---|---|---|---|---|
 | **Smoke** | `--no-augmentation-data --n-positive 200 --epochs 10 --tier micro` | ~1.5 GB | ~1.3 GB | ~4.5 GB | up to ~70 min with a novel phrase on 8 cores (download- and synthesis-bound) | download- and synthesis-bound, as on CPU |
-| **Known phrase** | `--wake-word "hey mycroft"` (any phrase in [§ Pre-built positives](#pre-built-positives-skip-the-synth-step)) | ~2 GB | ~2.5 GB | ~2 GB | ~10 min | ~3 min |
-| **Default** | (no flags, novel phrase) | ~2 GB | ~2.5 GB | ~3 GB | ~30–60 min | ~10–15 min |
+| **Known phrase** | `--wake-word "hey mycroft"` (any phrase in [§ Pre-built positives](#pre-built-positives-skip-the-synth-step)) | ~3 GB | ~2.5 GB | ~2 GB | ~10 min | ~3 min |
+| **Default** | (no flags, novel phrase) | ~3 GB | ~2.5 GB | ~3 GB | ~30–60 min | ~10–15 min |
 | **Default + VC** | `--vc-refs <dir>` | + engine ONNX | + engine ONNX (voiceclonnx, downloaded on first use) | ~5 GB | + ~15 min | + ~5 min |
 | **Production** | `--n-positive 5000 --epochs 100 --tier large` | ~11–16 GB | ~4.5 GB | ~8 GB | not recommended | ~1–2 h |
 | **Kitchen sink** | every dataset + VC engine weights + all SSL featurizers — see [§ All-in](#all-in-budget) | ~27–32 GB | ~22 GB | ~8 GB | — | — |
@@ -43,8 +45,8 @@ to `train_from_wakeword` in Python.
 
 Sum of upstream sizes, default preset (excluding AudioSet which is
 streamed): ~0.4 GB. Add locally written outputs (~1 GB) plus HF cache
-Parquet/Arrow intermediates (~30–50 % overhead) → ~2 GB for the
-default run.
+Parquet/Arrow intermediates (~30–50 % overhead) → about 2 GB. Allow ~3 GB for the
+default run, to cover the ~2.5 GB download.
 
 ### If you already cached the full AudioSet by mistake
 
@@ -214,5 +216,5 @@ In order of impact:
    reduces the positive footprint to a known number.
 2. `--reuse-dataset` — skip datagen on subsequent runs.
 3. `--n-positive 200` — fewer TTS calls. `--max-negative 200` — fewer mined negatives.
-5. `--tier esp32_nano` / `micro` — smallest models, no SSL featurizer.
-6. Skip `--vc-refs` — no VC engine download.
+4. `--tier esp32_nano` / `micro` — smallest models, no SSL featurizer.
+5. Skip `--vc-refs` — no VC engine download.

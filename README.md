@@ -86,7 +86,7 @@ Optional extras (`sweep`, `transformers`, `mlflow`, `datagen`, `voicegrid`, `vc`
 `viz`, `markov`, `ocsvm`, `torchcodec`) — see
 [`docs/faq.md`](docs/faq.md#2-install).
 
-A default quickstart run needs **≈ 2 GB disk** and **~2.5 GB download**.
+A default quickstart run needs **≈ 3 GB disk** and **~2.5 GB download** (estimates).
 No background noise, music or room impulse response is downloaded. Voice cloning via `--vc-refs`
 adds the per-engine ONNX weights downloaded on first use from the
 HuggingFace Hub (size varies by `voiceclonnx` engine). A smoke run with a novel phrase

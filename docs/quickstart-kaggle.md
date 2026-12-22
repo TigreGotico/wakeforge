@@ -101,8 +101,8 @@ Troubleshooting:
 
 ### Cell 6 — Train
 
-Calls `train_from_wakeword()`.  The augmentation assets from Cell 5 are picked up
-automatically.  Best checkpoint and both ONNX files are saved to
+Calls `train_from_wakeword()`.  No augmentation audio is downloaded; to add your own,
+pass `bg_noise_folder`, `music_folder` or `rir_folder` to that call.  Best checkpoint and both ONNX files are saved to
 `OUTPUT_DIR/model/`.
 
 Expected time: **5–15 min** on Kaggle GPU T4 (50 epochs, `small` tier).

@@ -188,7 +188,7 @@ a single best config.
 **File:** `nb12_wakehubert.ipynb`
 **Purpose:** Train a detector for a typed wake word on the published WakeHuBERT featurizer
 (`featurizer_type="wakehubert"`), with no distillation step: synthetic positives from
-wakeforge's datagen, negatives and augmentation folders as in the quickstart, a GRU head,
+wakeforge's datagen, negatives as in the quickstart (no augmentation audio is downloaded), a GRU head,
 ONNX export and a stateful streaming demo.
 **Prerequisites:** nb01.
 **What you learn:** Selecting a pretrained featurizer by name; streaming a 50 fps featurizer

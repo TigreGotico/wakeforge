@@ -137,7 +137,8 @@ def load_generated(
         n_positive: Number of positive samples to synthesise.
         lang: BCP-47 language code for TTS.
         adversarial: Generate adversarial hard-negatives.
-        download_augmentation: Download HF bg-noise/music/RIR data.
+        download_augmentation: Run the augmentation download stage. No default
+            source exists, so it downloads only the extra HF repos.
         seed: Random seed.
         hf_dataset: If set, force this HF repo ID for positives.
         extra_negatives_hf: Comma-sep HF repos appended to general negatives.

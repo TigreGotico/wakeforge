@@ -2,8 +2,8 @@
 
 > **Before you start — resource budget.** The default run downloads
 > negative audio from Hugging Face, plus voice conversion weights if you opt
-> into voice cloning. Plan for **≈ 2 GB free disk and 2.5 GB download**
-> on the default preset, **~30–60 min on CPU** (or ~10–15 min on a
+> into voice cloning. Plan for **≈ 3 GB free disk and 2.5 GB download**
+> (estimates) on the default preset, **~30–60 min on CPU** (or ~10–15 min on a
 > mid-range GPU). Smoke runs with `--n-positive 200` need ≈ 1.5 GB of disk.
 > With a novel phrase they take up to about **70 min on an 8-core CPU**,
 > almost all of it in datagen rather than training: the negative downloads
