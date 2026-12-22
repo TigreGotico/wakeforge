@@ -25,15 +25,15 @@ exported separately.
 
 ---
 
-## Stage 1 — Your first model (10 minutes, one command)
+## Stage 1 — Your first model (one command)
 
 **Goal:** produce a working `best_f1.onnx` + `best_f1_featurizer.onnx` pair
 for a phrase of your choice.
 
 ```bash
 ww_trainer-quickstart \
-  --wake-word "hey jarvis" \
-  --output-dir ./hey_jarvis \
+  --wake-word "hey toaster" \
+  --output-dir ./hey_toaster \
   --tier micro \
   --epochs 10 \
   --no-augmentation-data
@@ -218,7 +218,7 @@ implementation. Full bibliography in [`references.md`](research/references.md).
 - **AudioSet** — Gemmeke et al., ICASSP 2017. <https://research.google.com/audioset/>
 - **Speech Commands** — Warden, 2018. ArXiv <https://arxiv.org/abs/1804.03209>
 - **MIT IR Survey (RIRs)** — Traer & McDermott, 2016. <https://mcdermottlab.mit.edu/Reverb/IR_Survey.html>
-- **ONNX Runtime** — GitHub <https://github.com/microsoft/onnxruntime>
-- **onnxruntime-web** — same repo, browser/WASM bindings.
+- **ONNX Runtime** — <https://onnxruntime.ai>
+- **onnxruntime-web** — browser/WASM bindings, documented on the same site.
 - **OpenVoiceOS** — downstream consumer of wakeforge models. GitHub <https://github.com/OpenVoiceOS>
 

@@ -16,10 +16,32 @@ The training metadata is a plain-text CSV with two columns and no header:
 /absolute/path/to/hey_jarvis_002.wav,1
 ```
 
-- Column 1: absolute or relative path to an audio file (WAV, FLAC, MP3, OGG, M4A).
+- Column 1: absolute or relative path to an audio file (WAV, FLAC, MP3, OGG, M4A). A relative path is resolved against the directory `ww_trainer-train` runs in, not against the CSV's own directory. `ww_trainer-train` drops rows whose file does not exist before it splits, without a log line or a count. This is a known defect, not intended behaviour: a wrong working directory leaves an empty or short training set with no warning, so check the `Training ... on N samples` line.
 - Column 2: `1` for wake word, `0` for non-wake.
 
-`AudioDataset` (`dataset.py:80`) accepts this as a list of `(path, label)` tuples. Files are validated on construction; missing files are logged with `logger.warning`. Label distribution is logged via `logger.info`.
+### CSVs written by datagen
+
+`ww_trainer-datagen --output-dir <out>` (and the quickstart, which uses `<out>/dataset`) writes two CSVs, one per split, instead of a single `dataset.csv`:
+
+```
+<out>/train/metadata.csv
+<out>/test/metadata.csv
+```
+
+Each path in them is written as `<out>/positives/processed/<name>.wav` or `<out>/negatives/processed/<name>.wav`, exactly as spelled in `--output-dir`. A relative `--output-dir` therefore yields relative paths, which only resolve when `ww_trainer-train` runs from the directory datagen ran in. Pass an absolute `--output-dir` to train from anywhere. Train on both splits by passing them as `--metadata` and `--test-metadata`:
+
+```bash
+ww_trainer-train \
+  --wake-word hey_toaster \
+  --metadata <out>/train/metadata.csv \
+  --test-metadata <out>/test/metadata.csv \
+  --tier micro \
+  --output-dir ./models/hey_toaster_micro
+```
+
+The examples below use `dataset.csv` as a stand-in for either a hand-written CSV or `train/metadata.csv`.
+
+`AudioDataset` (`dataset.py:80`) accepts this as a list of `(path, label)` tuples. Files are validated on construction; `AudioDataset` logs missing files with `logger.warning`, but `ww_trainer-train` removes them before building the dataset, so the CLI never reaches that warning. Label distribution is logged via `logger.info`.
 
 ### Directory layout
 
@@ -65,7 +87,7 @@ All audio is expected at 16 000 Hz. `AudioDataset.__getitem__` (`dataset.py:325`
 | `micro` | MFCC (40 coeff) | FFN (128d) | ~50K | MCU, RPi Zero | Embedded, no GPU, minimum latency |
 | `small` | MFCC (40 coeff) | GRU (128d) | ~200K | RPi, small SBC | Constrained device, better temporal modelling |
 | `medium` | HuBERT ONNX | FFN (128d) | ~90M feat + 200K head | RPi 4, laptop | High accuracy, extractor pre-exported |
-| `large` | HuBERT (PyTorch) | GRU bidir 2-layer (256d) | ~300M feat + 1M head | Server/workstation | Best accuracy, GPU available |
+| `large` | WakeHuBERT (ONNX) | GRU bidir 2-layer (256d) | 0.64M feat + ~2M head | Server/workstation | Best accuracy, GPU available |
 | `wakehubert` | WakeHuBERT (pretrained ONNX, 128-d, 50 fps) | GRU (128d) | 0.64M feat + ~100K head | RPi 4, laptop CPU | Speech-aware front end on CPU; streams |
 | `wakehubert-bigru` | WakeHuBERT (pretrained ONNX, 128-d, 50 fps) | GRU bidir (128d) | 0.64M feat + ~200K head | RPi 4, laptop CPU | Whole-window scoring |
 
@@ -272,6 +294,15 @@ Each epoch, `replacement_ratio` fraction of the epoch data is dropped and replac
 
 Composite fitness: `(1 - fp_weight*FP_rate - fn_weight*FN_rate) * size_penalty`. See `compute_fitness_score()` — `evaluation.py`.
 
+### Calibration Checkpoint
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `--calib-speech` | dir | `None` | Held-out speech (LibriSpeech-style flac/wav, searched recursively); turns calibration selection on |
+| `--calib-seconds` | float | `3600` | Seconds of calibration negatives, half speech and half babble |
+
+A synthetic validation split saturates within a few epochs, so its F1 does not tell checkpoints apart. With `--calib-speech`, the trainer builds a calibration set once at the start: every validation wake clip mixed with three-talker babble cut from the calibration speech at 10 dB and at 5 dB, and with `--bg-noise-folder` noise at 5 dB, against windows of the speech and of babble at a 0.5 s hop, each as long as the median wake clip. Each epoch it scores that set through the model like the validation clips and logs `calib_recall`, the share of positives scoring above the highest negative (recall at zero false accepts), with `val_loss` in the metrics CSV. `best_calib.pt` is the checkpoint with the best `(calib_recall, -val_loss)`, and `final_model.pt` is that checkpoint. With `--training-stages`, each stage starts from the previous stage's `best_calib.pt`, and the top-level `final_model.pt` is the stage `best_calib.pt` with the best `(calib_recall, -val_loss)`, not an average of stages. Use speech no evaluation touches, for example LibriSpeech dev-other. See `ww_trainer/calibration_audio.py`.
+
 ### Performance
 
 | Option | Type | Default | Description |
@@ -422,10 +453,11 @@ When `--save-best` is set, the trainer saves a separate checkpoint whenever a me
 | `best_recall.pt` + `best_recall.ts` | Highest eval recall |
 | `best_f1.pt` + `best_f1.ts` | Highest eval F1 |
 | `best_fitness.pt` | Highest composite fitness score (requires `--fitness-checkpoint`) |
+| `best_calib.pt` + `best_calib.ts` | Highest recall at zero false accepts on calibration audio (requires `--calib-speech`; saved with or without `--save-best`) |
 
 Without `--save-best`, a checkpoint `ep{N}.pt` is saved every epoch.
 
-A final checkpoint is always saved as `final_model.pt` at the end of training.
+A final checkpoint is always saved as `final_model.pt` at the end of training. With `--calib-speech` it holds the `best_calib.pt` weights instead of the last epoch's.
 
 The `.pt` file contains model weights only. The `.ts` (trainer state) file contains epoch number, best metrics, and optimizer state. Both are needed to fully resume training.
 
@@ -485,16 +517,10 @@ Hard-negative inference scores are persisted to `hardneg_cache.pt` and reloaded 
 `ww_trainer/vc_helpers.py` is a thin delegation to the pure-ONNX
 [voiceclonnx](https://github.com/TigreGotico/voiceclonnx) library — there is no
 bespoke backend hierarchy. Voice conversion is audio-to-audio only; pick one of
-voiceclonnx's 14 engines. Text→speech is handled separately by the OVOS TTS
+the voiceclonnx engines. Text→speech is handled separately by the OVOS TTS
 datagen pipeline.
 
-| Engine | SR | Notes |
-|--------|----|-------|
-| `knnvc` | 16 kHz | **Default.** Zero-shot any-to-any, pure-numpy kNN matching. |
-| `facodec` / `freevc` / `openvoice` | 16–24 kHz | Zero-shot any-to-any neural converters. |
-| `rvc` | 40 kHz | Any-to-one (reference is a trained `.onnx` model). |
-| `linacodec` | 48 kHz | Codec-quality (formerly vendored, now a voiceclonnx engine). |
-| `chatterbox` | 24 kHz | Chatterbox AR codec-LM, VC path. |
+The engines are `bicodec`, `chatterbox`, `cosyvoice`, `facodec`, `focalcodec`, `knnvc` (the default), `lscodec`, `openvoice`, `rvc` and `triaan`. The [voiceclonnx engine pages](https://github.com/TigreGotico/voiceclonnx/tree/dev/docs/engines) give the sample rate, licence and reference type of each one.
 
 See `voiceclonnx` for the full list; `from ww_trainer.vc_helpers import list_engines`.
 
@@ -502,11 +528,11 @@ See `voiceclonnx` for the full list; `from ww_trainer.vc_helpers import list_eng
 
 ```bash
 # Environment variable (persists across scripts)
-export WW_VC_ENGINE=knnvc        # any of the 14 voiceclonnx engines
+export WW_VC_ENGINE=knnvc        # any voiceclonnx engine
 
 # Or per-script CLI flag
 .venv/bin/python generate_vc_positives.py --vc-engine facodec
-.venv/bin/python train_infinite.py --vc-backend linacodec
+.venv/bin/python train_infinite.py --vc-backend openvoice
 ```
 
 **Python API:**
@@ -530,8 +556,11 @@ ww_trainer-train \
   --metadata dataset.csv \
   --tier small \
   --resume ./models/hey_jarvis_small/best_f1.pt \
+  --save-best \
   --output-dir ./models/hey_jarvis_small
 ```
+
+`best_f1.pt` exists only for a run that used `--save-best`. A run without it leaves `ep1.pt`, `ep2.pt`, ... and `final_model.pt`, so resume from one of those (for example `--resume ./models/hey_jarvis_small/ep30.pt`).
 
 On resume (model weights, at trainer construction: `trainer.py:94`–`95`; hard-negative cache and optimizer/LR state, in the training loop: `loop.py:307`–`344`):
 - Model weights are loaded from `resume`.

@@ -4,6 +4,7 @@ import csv
 import random
 import sys
 import tempfile
+import uuid
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -19,6 +20,7 @@ from ww_trainer.datagen import (
     GraphemeAugmenter,
     KNOWN_POSITIVE_DATASETS,
     NEGATIVE_DATASETS,
+    split_source,
     download_hf_audio_dataset,
     find_positive_dataset,
     normalize_wake_word,
@@ -28,6 +30,12 @@ from ww_trainer.datagen import (
     synthesize_positives,
     write_metadata_csv,
 )
+
+
+@pytest.fixture(autouse=True)
+def _no_parquet_probe(monkeypatch):
+    """Keep these tests off the Hub: no repo here is probed for Parquet shards."""
+    monkeypatch.setattr(datagen, "_list_parquet_configs", lambda repo: [])
 
 
 # ---------------------------------------------------------------------------
@@ -225,13 +233,13 @@ class TestGraphemeAugmenter:
 
 class TestNegativeDatasetPurposeMapping:
     def test_general_and_speech_sources(self) -> None:
-        assert NEGATIVE_DATASETS["general"] == ["agkphysics/AudioSet"]
+        assert NEGATIVE_DATASETS["general"] == ["agkphysics/AudioSet:balanced"]
         assert NEGATIVE_DATASETS["speech"] == ["TigreGotico/not-wake-words-speech-en"]
 
     def test_every_pipeline_dataset_has_a_permissive_licence(self) -> None:
         """A dataset enters the pipeline only with a permissive licence on record."""
         from ww_trainer.datagen import DATASET_LICENSES, KNOWN_POSITIVE_DATASETS, PERMISSIVE_LICENSES
-        used = {d for ds in NEGATIVE_DATASETS.values() for d in ds} | set(KNOWN_POSITIVE_DATASETS.values())
+        used = {split_source(d)[0] for ds in NEGATIVE_DATASETS.values() for d in ds} | set(KNOWN_POSITIVE_DATASETS.values())
         missing = used - set(DATASET_LICENSES)
         assert not missing, missing
         non_permissive = {d: lic for d, lic in DATASET_LICENSES.items() if lic not in PERMISSIVE_LICENSES}
@@ -239,7 +247,7 @@ class TestNegativeDatasetPurposeMapping:
 
     def test_excluded_sources_stay_out(self) -> None:
         """NC and unlicensed sources ruled out of the training set never come back."""
-        used = {d for ds in NEGATIVE_DATASETS.values() for d in ds}
+        used = {split_source(d)[0] for ds in NEGATIVE_DATASETS.values() for d in ds}
         for banned in ("TigreGotico/ESC-50", "TigreGotico/NAR", "hf-internal-testing/librispeech_asr_demo",
                        "TigreGotico/ambient_noises", "TigreGotico/building_106_kitchen_3secs",
                        "TigreGotico/public_domain_sounds_3secs", "TigreGotico/FMA_3secs",
@@ -440,8 +448,8 @@ class TestFolderReposBypassTheDatasetsBuilder:
         monkeypatch.setitem(sys.modules, "torchcodec", None)
         monkeypatch.setattr(datagen, "_list_repo_audio_files", lambda repo: ["a.wav", "b.wav"])
         import huggingface_hub
-        monkeypatch.setattr(huggingface_hub, "hf_hub_download",
-                            lambda repo, name, repo_type=None: str(src / name))
+        monkeypatch.setattr(huggingface_hub, "snapshot_download",
+                            lambda repo, repo_type=None, allow_patterns=None, max_workers=None: str(src))
         monkeypatch.setitem(sys.modules, "datasets", _fake_datasets_module())
 
         files = datagen.download_hf_audio_dataset("org/folder", tmp_path / "out", max_samples=1, sr=16000)
@@ -463,7 +471,8 @@ class TestPipelineRefusesEmptyClasses:
         monkeypatch.setattr(datagen, "download_hf_audio_dataset", lambda *a, **k: [])
         monkeypatch.setattr(datagen, "find_positive_dataset", lambda ww: "org/positives")
         cfg = datagen.DatagenConfig(wake_word="hey test", output_dir=tmp_path,
-                                    n_positive=10, download_augmentation=False, adversarial=False)
+                                    n_positive=10, download_augmentation=False, adversarial=False,
+                                    silence_windows=0)
         with pytest.raises(RuntimeError, match="0 positives and 0 negatives"):
             datagen.run_datagen_pipeline(cfg)
         assert not (tmp_path / "train" / "metadata.csv").exists()
@@ -541,22 +550,28 @@ def _install_folder_repos(monkeypatch, tmp_path: Path, n_files: int = 30) -> Non
     def list_files(repo):
         return [f"clips/{i:03d}.wav" for i in range(n_files)]
 
-    def hub_download(repo, name, repo_type=None):
-        path = src / repo.replace("/", "__") / name
-        if not path.exists():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            _make_wav(path, duration=0.3)
-        return str(path)
+    def snapshot(repo, repo_type=None, allow_patterns=None, max_workers=None):
+        root = src / repo.replace("/", "__")
+        for name in allow_patterns:
+            path = root / name
+            if not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                _make_wav(path, duration=0.3)
+        return str(root)
 
     monkeypatch.setitem(sys.modules, "datasets", _fake_datasets_module())
     monkeypatch.setattr(datagen, "_list_repo_audio_files", list_files)
-    monkeypatch.setattr(huggingface_hub, "hf_hub_download", hub_download)
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot)
+    monkeypatch.setattr(datagen, "NEGATIVE_DATASETS", {
+        k: [datagen.split_source(v)[0] for v in vs] for k, vs in datagen.NEGATIVE_DATASETS.items()
+    })
 
 
 def _pipeline_config(out: Path, seed: int = 42) -> DatagenConfig:
     return DatagenConfig(
         wake_word="hey_mycroft", output_dir=out, n_positive=6, max_negative=6,
         vad_trim=False, download_augmentation=False, adversarial=False, seed=seed,
+        silence_windows=0,  # synthetic silence negatives have their own tests
     )
 
 
@@ -627,6 +642,143 @@ class TestUndecodableItemsAreSkipped:
         assert files[0].exists()
 
 
+class TestCappedLoadStreamsAndStopsAtTheCap:
+    def _run(self, tmp_path, monkeypatch, max_samples):
+        import io
+        import sys
+        import soundfile as sf
+
+        hf_datasets = _fake_datasets_module()
+        monkeypatch.setitem(sys.modules, "datasets", hf_datasets)
+        buf = io.BytesIO()
+        sf.write(buf, np.zeros(16000, dtype=np.float32), 16000, format="WAV")
+        row = {"audio": {"bytes": buf.getvalue(), "path": "clip.wav"}}
+        calls: list = []
+        pulled = [0]
+
+        class FakeDataset:
+            features = {"audio": hf_datasets.Audio()}
+
+            def cast_column(self, col, feature):
+                return self
+
+            def __iter__(self):
+                for _ in range(50):
+                    pulled[0] += 1
+                    yield row
+
+        def fake_load(dataset_id, **kwargs):
+            calls.append(kwargs)
+            return FakeDataset()
+
+        monkeypatch.setattr(datagen, "_list_repo_audio_files", lambda repo: [])
+        monkeypatch.setattr(hf_datasets, "load_dataset", fake_load)
+        files = datagen.download_hf_audio_dataset(
+            "org/parquet", tmp_path / "out", max_samples=max_samples, sr=16000)
+        return files, calls, pulled[0]
+
+    def test_a_capped_load_streams_and_reads_no_more_than_the_cap(self, tmp_path, monkeypatch) -> None:
+        files, calls, pulled = self._run(tmp_path, monkeypatch, 3)
+
+        assert calls == [{"split": "train", "streaming": True}]
+        assert len(files) == 3
+        assert pulled == 3
+
+    def test_an_uncapped_load_still_uses_the_cache_first(self, tmp_path, monkeypatch) -> None:
+        _, calls, _ = self._run(tmp_path, monkeypatch, None)
+
+        assert calls[0]["streaming"] is False
+
+
+class TestFolderRepoFetchesOnlyTheDrawnFilesInOneCall:
+    def test_a_capped_folder_repo_makes_one_batched_request_for_n_files(self, tmp_path, monkeypatch) -> None:
+        import huggingface_hub
+
+        listing = [f"clips/{i:05d}.wav" for i in range(10000)]
+        requests: list = []
+        singles: list = []
+
+        def snapshot(repo, repo_type=None, allow_patterns=None, max_workers=None):
+            requests.append(list(allow_patterns))
+            root = tmp_path / "hub"
+            for name in allow_patterns:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                _make_wav(path, duration=0.2)
+            return str(root)
+
+        monkeypatch.setitem(sys.modules, "datasets", _fake_datasets_module())
+        monkeypatch.setattr(datagen, "_list_repo_audio_files", lambda repo: listing)
+        monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot)
+        monkeypatch.setattr(huggingface_hub, "hf_hub_download",
+                            lambda *a, **k: singles.append(a) or "")
+
+        files = datagen.download_hf_audio_dataset("org/folder", tmp_path / "out", max_samples=7, sr=16000)
+
+        assert len(files) == 7
+        assert len(requests) == 1 and len(requests[0]) == 7
+        assert set(requests[0]) <= set(listing)
+        assert singles == []
+
+
+class TestSnapshotPatternsAreLiteral:
+    def test_special_characters_in_names_match_only_the_drawn_files(self, tmp_path, monkeypatch) -> None:
+        import huggingface_hub
+        from huggingface_hub.utils import filter_repo_objects
+
+        drawn_names = ["a[1].wav", "b*.wav", "c?.wav", "d e.wav"]
+        decoys = ["a1.wav", "bxyz.wav", "cz.wav", "d  e.wav", "other.wav"]
+        listing = sorted(drawn_names + decoys)
+        patterns: list = []
+
+        def snapshot(repo, repo_type=None, allow_patterns=None, max_workers=None):
+            patterns.extend(allow_patterns)
+            root = tmp_path / "hub"
+            root.mkdir(exist_ok=True)
+            for name in listing:
+                _make_wav(root / name, duration=0.2)
+            return str(root)
+
+        monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot)
+
+        (tmp_path / "out").mkdir()
+        datagen._download_audio_files("org/folder", drawn_names, tmp_path / "out", 16000)
+
+        matched = list(filter_repo_objects(listing, allow_patterns=patterns))
+        assert sorted(matched) == sorted(drawn_names)
+
+    def test_a_failed_snapshot_raises_instead_of_yielding_no_clips(self, tmp_path, monkeypatch) -> None:
+        import huggingface_hub
+
+        def snapshot(*a, **k):
+            raise OSError("network down")
+
+        monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot)
+
+        with pytest.raises(RuntimeError, match="org/folder.*network down"):
+            datagen._download_audio_files("org/folder", ["a.wav"], tmp_path / "out", 16000)
+
+
+class TestUnreachableRepoRaises:
+    def test_a_failed_listing_and_a_failed_load_raise_naming_both(self, tmp_path, monkeypatch) -> None:
+        import huggingface_hub
+
+        hf_datasets = _fake_datasets_module()
+        monkeypatch.setitem(sys.modules, "datasets", hf_datasets)
+
+        def broken_listing(self, *a, **k):
+            raise OSError("listing refused")
+
+        def broken_load(*a, **k):
+            raise ValueError("load refused")
+
+        monkeypatch.setattr(huggingface_hub.HfApi, "list_repo_files", broken_listing)
+        monkeypatch.setattr(hf_datasets, "load_dataset", broken_load)
+
+        with pytest.raises(RuntimeError, match="org/folder.*listing refused.*load refused"):
+            datagen.download_hf_audio_dataset("org/folder", tmp_path / "out", max_samples=5)
+
+
 class TestNotebookForwardsMaxNegative:
     def test_load_generated_passes_the_cap_to_datagen(self, tmp_path, monkeypatch) -> None:
         monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "notebooks"))
@@ -645,3 +797,522 @@ class TestNotebookForwardsMaxNegative:
                 adversarial=False, download_augmentation=False, seed=1, max_negative=7,
             )
         assert seen["max_negative"] == 7
+
+
+# ---------------------------------------------------------------------------
+# the split keeps both labels in both files
+# ---------------------------------------------------------------------------
+
+class TestSplitKeepsBothLabelsInBothFiles:
+    """The split must not hand back a single-class test set."""
+
+    @staticmethod
+    def _labels(csv_path: Path) -> set:
+        with open(csv_path) as f:
+            return {row[1] for row in csv.reader(f) if row}
+
+    @staticmethod
+    def _fake_download(dataset_id, output_dir, **kwargs):
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        n = kwargs.get("max_samples") or 5
+        return [_make_wav(output_dir / f"{i:04d}.wav") for i in range(n)]
+
+    @pytest.mark.parametrize("size", [2, 3, 5, 10])
+    def test_both_splits_hold_both_labels(self, size, tmp_path, monkeypatch) -> None:
+        monkeypatch.setattr(datagen, "download_hf_audio_dataset", self._fake_download)
+        cfg = DatagenConfig(
+            wake_word="hey_mycroft", output_dir=tmp_path / "ds",
+            n_positive=size, max_negative=size, vad_trim=False,
+            download_augmentation=False, seed=42,
+        )
+        result = datagen.run_datagen_pipeline(cfg)
+        assert self._labels(result.train_csv) == {"0", "1"}
+        assert self._labels(result.test_csv) == {"0", "1"}
+
+    def test_a_dataset_too_small_to_split_is_refused(self, tmp_path, monkeypatch) -> None:
+        # One clip of each label cannot give both labels to both files. The old
+        # code wrote a single-class test set and the completeness guard called
+        # it fine; now it raises.
+        monkeypatch.setattr(datagen, "download_hf_audio_dataset", self._fake_download)
+        cfg = DatagenConfig(
+            wake_word="hey_mycroft", output_dir=tmp_path / "ds",
+            n_positive=1, max_negative=1, vad_trim=False,
+            download_augmentation=False, seed=42,
+        )
+        with pytest.raises(RuntimeError, match="single-class test set"):
+            datagen.run_datagen_pipeline(cfg)
+
+
+# ---------------------------------------------------------------------------
+# Every training example is a fixed-length window
+# ---------------------------------------------------------------------------
+
+
+class TestFixedWindows:
+    def test_every_example_is_window_long_and_negatives_include_a_short_fragment(self) -> None:
+        import random
+        import numpy as np
+        from ww_trainer.datagen import fit_to_window, negative_windows
+
+        rng = random.Random(0)
+        sr, w = 16000, 1.5
+        short = np.ones(int(0.6 * sr), dtype=np.float32)
+        assert len(fit_to_window(short, sr, w, rng)) == int(w * sr)
+        long = np.random.RandomState(0).randn(10 * sr).astype(np.float32)
+        wins = negative_windows(long, sr, w, 3, rng)
+        assert len(wins) == 4 and all(len(x) == int(w * sr) for x in wins)
+        assert any((x == 0).mean() > 0.3 for x in wins)      # the short zero-padded fragment
+        assert sum((x == 0).mean() < 0.01 for x in wins) == 3  # three full windows
+        one_second = np.ones(sr, dtype=np.float32)
+        wins = negative_windows(one_second, sr, w, 3, rng)
+        assert len(wins) == 2 and all(len(x) == int(w * sr) for x in wins)
+
+
+# ---------------------------------------------------------------------------
+# A positive longer than the window is not blind-cropped
+# ---------------------------------------------------------------------------
+
+
+def _make_word_clip(path: Path, word_start: float, word_dur: float, total_dur: float,
+                     sr: int = 16000) -> Path:
+    """A clip of silence with one loud burst (the "word") at *word_start*."""
+    wav = np.zeros(int(sr * total_dur), dtype=np.float32)
+    start = int(sr * word_start)
+    end = start + int(sr * word_dur)
+    wav[start:end] = 0.8
+    path.parent.mkdir(parents=True, exist_ok=True)
+    from ww_trainer.dataset import _save_audio
+    _save_audio(str(path), torch.tensor(wav).unsqueeze(0).float(), sr)
+    return path
+
+
+def _add_burst(path: Path, start: float, dur: float, sr: int = 16000) -> Path:
+    import soundfile as sf
+    wav, _ = sf.read(str(path), dtype="float32")
+    wav[int(sr * start):int(sr * (start + dur))] = 0.8
+    sf.write(str(path), wav, sr)
+    return path
+
+
+class TestLongPositiveIsNotBlindCropped:
+    def test_off_centre_long_positive_is_skipped_not_corrupted(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        import logging
+
+        def fake_download(dataset_id: str, output_dir: Path, **kwargs) -> list:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            if dataset_id != "TigreGotico/synthetic-wakeword-hey_mycroft":
+                # One short negative clip per negative dataset, so Stage 5's
+                # empty-class check does not fire on an unrelated class.
+                return [_make_word_clip(output_dir / "neg.wav", 0.0, 0.1, 1.0)]
+            return [
+                # Two clips short enough to survive as-is: PR #74's split
+                # guard refuses a test set holding only one class, so the
+                # intentional skip below needs at least two survivors.
+                _make_word_clip(output_dir / "good.wav", word_start=0.5, word_dur=0.4, total_dur=1.0),
+                _make_word_clip(output_dir / "good2.wav", word_start=0.3, word_dur=0.4, total_dur=1.0),
+                # The word sits at 0.2-0.6s of a 5s clip, well off-centre: a
+                # uniform random crop to the 1.5s window misses it most of
+                # the time (the reviewer's probe lost it in 83% of trials).
+                # A second burst at 4.5s keeps the clip long after the
+                # silence trim, so only the skip can protect the word.
+                _add_burst(_make_word_clip(output_dir / "bad_long.wav", word_start=0.2, word_dur=0.4,
+                                           total_dur=5.0), 4.5, 0.4),
+            ]
+
+        monkeypatch.setattr(datagen, "download_hf_audio_dataset", fake_download)
+        cfg = DatagenConfig(
+            wake_word="hey_mycroft", output_dir=tmp_path / "ds", n_positive=3,
+            vad_trim=False, download_augmentation=False, adversarial=False, seed=1,
+            allow_positive_skips=True,
+        )
+
+        with caplog.at_level(logging.WARNING):
+            result = run_datagen_pipeline(cfg)
+
+        proc_pos = sorted((tmp_path / "ds" / "positives" / "processed").glob("*.wav"))
+        assert [p.name for p in proc_pos] == ["good.wav", "good2.wav"]
+        assert result.n_positive == 2
+        assert any("bad_long.wav" in r.message and "window" in r.message for r in caplog.records)
+
+
+# ---------------------------------------------------------------------------
+# Windows of one source clip stay on one side of the split
+# ---------------------------------------------------------------------------
+
+
+def _source_of(path: str) -> str:
+    import re
+    return re.sub(r"_w\d+$", "", Path(path).stem)
+
+
+class TestSplitKeepsSourceClipsApart:
+    def _download(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def fake_download(dataset_id: str, output_dir: Path, **kwargs) -> list:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            if dataset_id == "TigreGotico/synthetic-wakeword-hey_mycroft":
+                return [_make_word_clip(output_dir / f"pos{i}.wav", 0.2, 0.4, 1.0) for i in range(10)]
+            return [_make_wav(output_dir / f"neg{i}.wav", duration=4.0 + i % 3) for i in range(12)]
+
+        monkeypatch.setattr(datagen, "download_hf_audio_dataset", fake_download)
+
+    def test_no_source_clip_is_in_both_train_and_test(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._download(monkeypatch)
+        cfg = DatagenConfig(
+            wake_word="hey_mycroft", output_dir=tmp_path / "ds", n_positive=10,
+            vad_trim=False, download_augmentation=False, adversarial=False, seed=3,
+        )
+
+        result = run_datagen_pipeline(cfg)
+
+        train = {_source_of(p) for p, _ in read_metadata_csv(result.train_csv)}
+        test = {_source_of(p) for p, _ in read_metadata_csv(result.test_csv)}
+        assert test and train
+        assert train & test == set()
+
+    def test_whole_groups_are_assigned_and_singletons_split_randomly(self) -> None:
+        from ww_trainer.datagen import split_groups
+
+        random.seed(0)
+        groups = [[(f"a{i}_w{j}", 0) for j in range(4)] for i in range(5)]
+        groups += [[(f"s{i}", 0)] for i in range(20)]
+        train, test = split_groups(groups, 0.2)
+
+        assert len(train) + len(test) == 40
+        assert test and train
+        sources = lambda es: {n.split("_w")[0] for n, _ in es if "_w" in n}
+        assert sources(train) & sources(test) == set()
+
+    def test_a_single_group_stays_in_train(self) -> None:
+        from ww_trainer.datagen import split_groups
+
+        train, test = split_groups([[("a_w0", 0), ("a_w1", 0)]], 0.2)
+        assert len(train) == 2 and test == []
+
+
+class TestNearMissPhraseStaysOnOneSide:
+    def test_renderings_of_one_phrase_are_not_split_across_train_and_test(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        stem_phrase: dict = {}
+
+        def fake_download(dataset_id: str, output_dir: Path, **kwargs) -> list:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            return [_make_wav(output_dir / f"neg{i}.wav") for i in range(4)]
+
+        def fake_synth(text: str, output_dir: Path, n: int = 1, lang: str = "en", tts_config=None) -> list:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            files = [_make_wav(output_dir / f"{uuid.uuid4().hex[:8]}.wav", duration=1.0) for _ in range(n)]
+            stem_phrase.update({f.stem: text for f in files})
+            return files
+
+        monkeypatch.setattr(datagen, "download_hf_audio_dataset", fake_download)
+        monkeypatch.setattr(datagen, "generate_adversarial_texts", lambda *a, **k: [])
+        monkeypatch.setattr(datagen, "synthesize_positives", fake_synth)
+        adv_file = tmp_path / "near_miss.txt"
+        adv_file.write_text("".join(f"hey phrase{i}\n" for i in range(8)))
+        cfg = DatagenConfig(
+            wake_word="hey test", output_dir=tmp_path / "ds", n_positive=3,
+            vad_trim=False, download_augmentation=False, seed=1,
+            adversarial=True, adversarial_file=str(adv_file), adversarial_per_text=3,
+        )
+
+        result = run_datagen_pipeline(cfg)
+
+        def phrases(csv_path: Path) -> set:
+            out = set()
+            for path, label in read_metadata_csv(csv_path):
+                if label == 0 and "adversarial" in path:
+                    out.add(stem_phrase[_source_of(path).split("adversarial_")[-1]])
+            return out
+
+        train, test = phrases(result.train_csv), phrases(result.test_csv)
+        assert train and test
+        assert train & test == set()
+
+
+# ---------------------------------------------------------------------------
+# Skipped positives are counted and a mostly-skipped run is refused
+# ---------------------------------------------------------------------------
+
+
+def _padded_clip(path: Path, pad_s: float, word_s: float, sr: int = 16000) -> Path:
+    return _make_word_clip(path, word_start=pad_s, word_dur=word_s, total_dur=2 * pad_s + word_s, sr=sr)
+
+
+class TestEnergyTrimOnNoisyClips:
+    @pytest.mark.parametrize("snr_db", [30, 20])
+    def test_padding_with_recording_noise_is_trimmed(self, snr_db: int) -> None:
+        from ww_trainer.datagen import trim_silence_energy
+
+        rng = np.random.RandomState(snr_db)
+        sr = 16000
+        word = rng.randn(int(0.8 * sr)).astype(np.float32) * 0.3
+        noise_rms = 0.3 / 10 ** (snr_db / 20)
+        wav = rng.randn(int(2.0 * sr)).astype(np.float32) * noise_rms
+        wav[int(0.5 * sr):int(1.3 * sr)] += word
+
+        trimmed = trim_silence_energy(wav, sr)
+
+        assert len(trimmed) <= int(1.5 * sr)
+        assert len(trimmed) >= int(0.75 * sr)
+
+
+class TestPositiveSkipSummary:
+    def _download(self, monkeypatch: pytest.MonkeyPatch, positives) -> None:
+        def fake_download(dataset_id: str, output_dir: Path, **kwargs) -> list:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            if dataset_id == "TigreGotico/synthetic-wakeword-hey_mycroft":
+                return [make(output_dir / f"pos{i}.wav") for i, make in enumerate(positives)]
+            return [_make_wav(output_dir / f"neg{i}.wav", duration=3.0) for i in range(6)]
+
+        monkeypatch.setattr(datagen, "download_hf_audio_dataset", fake_download)
+
+    def _cfg(self, tmp_path: Path, n: int, **kw) -> DatagenConfig:
+        return DatagenConfig(
+            wake_word="hey_mycroft", output_dir=tmp_path / "ds", n_positive=n,
+            vad_trim=False, download_augmentation=False, adversarial=False, seed=1, **kw,
+        )
+
+    def test_padded_clips_are_trimmed_and_kept_without_vad(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._download(monkeypatch, [lambda p, i=i: _padded_clip(p, 0.4 + 0.05 * (i % 4), 0.6) for i in range(8)])
+
+        result = run_datagen_pipeline(self._cfg(tmp_path, 8))
+
+        assert result.n_positive == 8
+
+    def test_summary_line_reports_counts(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                         caplog: pytest.LogCaptureFixture) -> None:
+        import logging
+
+        positives = [lambda p: _make_word_clip(p, 0.5, 0.4, 1.0)] * 9
+        positives.append(lambda p: _make_word_clip(p, 0.5, 2.0, 3.0))
+        self._download(monkeypatch, positives)
+
+        with caplog.at_level(logging.INFO):
+            run_datagen_pipeline(self._cfg(tmp_path, 10))
+
+        assert any("Positives: 9 kept, 1 skipped too long, 0 skipped other (of 10)" in r.message
+                   for r in caplog.records)
+
+    def test_refuses_when_over_a_fifth_is_skipped(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        positives = [lambda p: _make_word_clip(p, 0.5, 0.4, 1.0)] * 3
+        positives += [lambda p: _make_word_clip(p, 0.5, 2.0, 3.0)] * 2
+        self._download(monkeypatch, positives)
+
+        with pytest.raises(RuntimeError, match="2 of 5 positives were skipped"):
+            run_datagen_pipeline(self._cfg(tmp_path, 5))
+
+    def test_allow_flag_overrides_the_refusal(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        positives = [lambda p: _make_word_clip(p, 0.5, 0.4, 1.0)] * 3
+        positives += [lambda p: _make_word_clip(p, 0.5, 2.0, 3.0)] * 2
+        self._download(monkeypatch, positives)
+
+        result = run_datagen_pipeline(self._cfg(tmp_path, 5, allow_positive_skips=True))
+
+        assert result.n_positive == 3
+
+
+# ---------------------------------------------------------------------------
+# --adversarial-file
+# ---------------------------------------------------------------------------
+
+
+class TestAdversarialFile:
+    def _patch_pipeline(self, monkeypatch: pytest.MonkeyPatch):
+        def fake_download(dataset_id: str, output_dir: Path, **kwargs) -> list:
+            # One real negative per negative dataset, so Stage 5's
+            # empty-class check never fires for a reason unrelated to the
+            # adversarial-file handling under test here.
+            output_dir.mkdir(parents=True, exist_ok=True)
+            return [_make_wav(output_dir / "neg.wav")]
+
+        monkeypatch.setattr(datagen, "download_hf_audio_dataset", fake_download)
+        monkeypatch.setattr(datagen, "generate_adversarial_texts", lambda *a, **k: [])
+        calls: list = []
+
+        def fake_synth(text: str, output_dir: Path, n: int = 1, lang: str = "en", tts_config=None) -> list:
+            calls.append((text, n))
+            output_dir.mkdir(parents=True, exist_ok=True)
+            return [_make_wav(output_dir / f"{uuid.uuid4().hex[:8]}.wav") for _ in range(n)]
+
+        monkeypatch.setattr(datagen, "synthesize_positives", fake_synth)
+        return calls
+
+    def _cfg(self, tmp_path: Path, adv_file: str | None, adversarial: bool = True) -> DatagenConfig:
+        return DatagenConfig(
+            wake_word="hey test", output_dir=tmp_path / "ds", n_positive=3,
+            vad_trim=False, download_augmentation=False, seed=1,
+            adversarial=adversarial, adversarial_file=adv_file, adversarial_per_text=2,
+        )
+
+    def test_phrases_from_file_become_negatives(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        calls = self._patch_pipeline(monkeypatch)
+        adv_file = tmp_path / "near_miss.txt"
+        adv_file.write_text("hey rest\nhey west\n")
+
+        result = run_datagen_pipeline(self._cfg(tmp_path, str(adv_file)))
+
+        texts_rendered_per_text = {text for text, n in calls if n == 2}
+        assert {"hey rest", "hey west"} <= texts_rendered_per_text
+        entries = read_metadata_csv(result.train_csv) + read_metadata_csv(result.test_csv)
+        negatives = [p for p, label in entries if label == 0]
+        assert any("adversarial" in p for p in negatives)
+
+    def test_missing_file_raises(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._patch_pipeline(monkeypatch)
+        cfg = self._cfg(tmp_path, str(tmp_path / "does_not_exist.txt"))
+        with pytest.raises(FileNotFoundError):
+            run_datagen_pipeline(cfg)
+
+    def test_empty_or_comment_only_file_is_a_noop(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        calls = self._patch_pipeline(monkeypatch)
+        adv_file = tmp_path / "near_miss.txt"
+        adv_file.write_text("# nothing here\n\n   \n")
+
+        run_datagen_pipeline(self._cfg(tmp_path, str(adv_file)))
+
+        # Only Stage 1's positive synthesis call (n=3) happened; no
+        # adversarial text reached synthesize_positives.
+        assert all(n == 3 for _, n in calls)
+
+    def test_file_without_adversarial_flag_is_a_noop(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._patch_pipeline(monkeypatch)
+        # A missing file would raise if ever opened; adversarial=False must
+        # keep it unopened (datagen.py gates the read behind `if config.adversarial`).
+        cfg = self._cfg(tmp_path, str(tmp_path / "does_not_exist.txt"), adversarial=False)
+
+        result = run_datagen_pipeline(cfg)
+
+        assert result.n_positive == 3
+
+
+# ---------------------------------------------------------------------------
+# Silence and near-silence negative windows
+# ---------------------------------------------------------------------------
+
+
+class TestSilenceWindows:
+    def test_three_classes_at_window_length_and_at_level(self, tmp_path: Path) -> None:
+        import numpy as np
+        import soundfile as sf
+        from ww_trainer.datagen import _write_window, silence_windows
+
+        sr, w = 16000, 1.5
+        wins = silence_windows(sr, w, 7, seed=0)
+        assert len(wins) == 21 and all(len(x) == int(w * sr) for _, x in wins)
+        by_name = {}
+        for name, x in wins:
+            by_name.setdefault(name, []).append(x)
+        assert sorted(by_name) == ["noise_m40dbfs", "noise_m60dbfs", "zeros"]
+        assert all((x == 0).all() for x in by_name["zeros"])
+        for name, level in (("noise_m60dbfs", -60.0), ("noise_m40dbfs", -40.0)):
+            for x in by_name[name]:
+                rms_db = 20 * np.log10(np.sqrt(np.mean(x ** 2)))
+                assert abs(rms_db - level) < 1.0, (name, rms_db)
+        # The level survives the write: no peak normalisation on silence windows.
+        dst = tmp_path / "noise_m60dbfs_0000.wav"
+        _write_window(by_name["noise_m60dbfs"][0], dst, sr, normalize=False)
+        back, _ = sf.read(str(dst), dtype="float32")
+        rms_db = 20 * np.log10(np.sqrt(np.mean(back ** 2)))
+        assert abs(rms_db + 60.0) < 1.0, rms_db
+        zeros = tmp_path / "zeros_0000.wav"
+        _write_window(by_name["zeros"][0], zeros, sr, normalize=False)
+        back, _ = sf.read(str(zeros), dtype="float32")
+        assert (back == 0).all()
+
+    @patch("ww_trainer.datagen.download_hf_audio_dataset")
+    def test_pipeline_writes_silence_negatives_and_counts_them(
+        self, mock_download: MagicMock, tmp_path: Path
+    ) -> None:
+        import json
+
+        def fake_download(dataset_id: str, output_dir: Path, **kwargs) -> list:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            return [_make_wav(output_dir / f"{i:04d}.wav") for i in range(3)]
+
+        mock_download.side_effect = fake_download
+        cfg = DatagenConfig(
+            wake_word="hey_mycroft", output_dir=tmp_path / "dataset", n_positive=3,
+            max_negative=3, vad_trim=False, download_augmentation=False,
+            silence_windows=4, seed=1,
+        )
+        result = run_datagen_pipeline(cfg)
+        silence = sorted((result.negatives_dir / "silence").glob("*.wav"))
+        assert len(silence) == 12
+        entries = read_metadata_csv(result.train_csv) + read_metadata_csv(result.test_csv)
+        assert sum(1 for p, label in entries if "/silence/" in p and label == 0) == 12
+        cfg_json = json.loads((tmp_path / "dataset" / "datagen_config.json").read_text())
+        assert cfg_json["n_silence_windows"] == {"zeros": 4, "noise_m60dbfs": 4, "noise_m40dbfs": 4}
+
+
+class TestSilenceWindowsSurviveAugmentation:
+    def test_augmented_silence_windows_stay_quiet(self, tmp_path: Path) -> None:
+        import numpy as np
+        from ww_trainer.dataset import AudioDataset
+        from ww_trainer.datagen import _write_window, silence_windows
+
+        sr = 16000
+        samples = []
+        for name, win in silence_windows(sr, 1.5, 2, seed=0):
+            dst = tmp_path / "negatives" / "silence" / f"{name}_{len(samples)}.wav"
+            _write_window(win, dst, sr, normalize=False)
+            samples.append((str(dst), "0"))
+        ds = AudioDataset(samples, sample_rate=sr, aug_prob=1.0)
+        for i in range(len(samples)):
+            for _ in range(5):
+                wav = ds[i][0].numpy()
+                rms_db = 20 * np.log10(np.sqrt(np.mean(wav ** 2)) + 1e-12)
+                assert rms_db < -35.0, (samples[i][0], rms_db)
+
+
+    def test_a_positive_in_a_user_folder_named_silence_is_augmented(self, tmp_path: Path) -> None:
+        import numpy as np
+        import soundfile as sf
+        from ww_trainer.dataset import AudioDataset
+
+        sr = 16000
+        path = tmp_path / "my_clips" / "silence" / "hey_jarvis_017.wav"
+        path.parent.mkdir(parents=True)
+        sf.write(str(path), (0.01 * np.sin(np.linspace(0, 400, int(1.5 * sr)))).astype(np.float32), sr)
+        ds = AudioDataset([(str(path), "1")], sample_rate=sr, aug_prob=1.0)
+        peaks = [float(np.abs(ds[0][0].numpy()).max()) for _ in range(5)]
+        assert all(p > 0.5 for p in peaks), peaks
+
+
+class TestSilenceWindowProperties:
+    @staticmethod
+    def _run(tmp_path: Path, n: int):
+        def fake_download(dataset_id: str, output_dir: Path, **kwargs) -> list:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            return [_make_wav(output_dir / f"{i:04d}.wav") for i in range(3)]
+
+        with patch("ww_trainer.datagen.download_hf_audio_dataset", side_effect=fake_download):
+            cfg = DatagenConfig(
+                wake_word="hey_mycroft", output_dir=tmp_path / "dataset", n_positive=3,
+                max_negative=3, vad_trim=False, download_augmentation=False,
+                silence_windows=n, seed=1,
+            )
+            return run_datagen_pipeline(cfg)
+
+    def test_pipeline_writes_silence_at_its_real_level(self, tmp_path: Path) -> None:
+        import numpy as np
+        import soundfile as sf
+
+        result = self._run(tmp_path, 3)
+        levels = {}
+        for f in (result.negatives_dir / "silence").glob("*.wav"):
+            x, _ = sf.read(str(f), dtype="float32")
+            levels.setdefault(f.name.rsplit("_", 1)[0], []).append(
+                20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12))
+        assert all(v < -120 for v in levels["zeros"])
+        assert all(abs(v + 60.0) < 1.0 for v in levels["noise_m60dbfs"])
+        assert all(abs(v + 40.0) < 1.0 for v in levels["noise_m40dbfs"])
+
+    def test_silence_windows_are_independent_split_groups(self, tmp_path: Path) -> None:
+        result = self._run(tmp_path, 30)
+        entries = {"train": read_metadata_csv(result.train_csv), "test": read_metadata_csv(result.test_csv)}
+        for side, rows in entries.items():
+            assert any("/silence/" in p for p, _ in rows), side

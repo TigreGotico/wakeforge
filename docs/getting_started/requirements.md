@@ -6,8 +6,8 @@ What `ww_trainer-quickstart` will actually cost you before you run it.
 
 | Preset | Flags | Disk (HF cache + outputs) | Network, first run | Peak RAM | Time, CPU | Time, GPU |
 |---|---|---|---|---|---|---|
-| **Smoke** | `--no-augmentation-data --n-positive 200 --epochs 10 --tier micro` | ~1.5 GB | ~1.3 GB | ~1.5 GB | ~10 min | ~3 min |
-| **Known phrase** | `--wake-word "hey jarvis"` (any phrase in [§ Pre-built positives](#pre-built-positives-skip-the-synth-step)) | ~3 GB | ~2.5 GB | ~2 GB | ~10 min | ~3 min |
+| **Smoke** | `--no-augmentation-data --n-positive 200 --epochs 10 --tier micro` | ~1.5 GB | ~1.3 GB | ~4.5 GB | ~70 min, measured with a novel phrase on 8 cores (download- and synthesis-bound) | download- and synthesis-bound, as on CPU |
+| **Known phrase** | `--wake-word "hey mycroft"` (any phrase in [§ Pre-built positives](#pre-built-positives-skip-the-synth-step)) | ~3 GB | ~2.5 GB | ~2 GB | ~10 min | ~3 min |
 | **Default** | (no flags, novel phrase) | ~6–8 GB | ~5 GB | ~3 GB | ~30–60 min | ~10–15 min |
 | **Default + VC** | `--vc-refs <dir>` | + engine ONNX | + engine ONNX (voiceclonnx, downloaded on first use) | ~5 GB | + ~15 min | + ~5 min |
 | **Production** | `--n-positive 5000 --epochs 100 --tier large` | ~15–20 GB | ~7 GB | ~8 GB | not recommended | ~1–2 h |
@@ -22,20 +22,20 @@ laptop; GPU times a mid-range consumer card (RTX 3060 or similar).
 
 Sources are declared in `NEGATIVE_DATASETS` —
 [`ww_trainer/datagen.py:47-73`](https://github.com/TigreGotico/wakeforge/blob/dev/ww_trainer/datagen.py).
-"Upstream" is the full repo size on HF (what ends up in the HF cache if
+The default cap is `--max-negative`, which defaults to `--n-positive` clips per negative dataset (`0` takes every clip). The sample is drawn from the repo's file list before download, and only the drawn files are fetched, in one batched call. "Upstream" is the full repo size on HF (what ends up in the HF cache if
 loaded non-streaming). "Local output" is what wakeforge writes under
 `<output-dir>/dataset/` after sampling and resampling to 16 kHz WAV.
 
 | Dataset | Role | Licence | Default cap | Upstream | Local output |
 |---|---|---|---|---|---|
-| [`agkphysics/AudioSet`](https://huggingface.co/datasets/agkphysics/AudioSet) | General negatives | CC BY 4.0 | **5 000 samples** | 2.4 TB total — streamed, only the 5 000 capped samples are kept | ~500 MB |
-| [`TigreGotico/not-wake-words-speech-en`](https://huggingface.co/datasets/TigreGotico/not-wake-words-speech-en) | Speech negatives (primary), also a voice-donor pool for VC | CC BY 4.0 | none | 320 MB | ~250 MB |
+| [`agkphysics/AudioSet`](https://huggingface.co/datasets/agkphysics/AudioSet) | General negatives | CC BY 4.0 | `--n-positive` (at most 5 000) | 2.4 TB total — streamed, only the capped samples are kept | ~62 MB at 200 |
+| [`TigreGotico/not-wake-words-speech-en`](https://huggingface.co/datasets/TigreGotico/not-wake-words-speech-en) | Speech negatives (primary), also a voice-donor pool for VC | CC BY 4.0 | `--n-positive` | 320 MB | ~7 MB at 200 |
 | [`TigreGotico/synthetic-wakeword-<phrase>`](https://huggingface.co/collections/TigreGotico/wakeword-datasets) | Positives for a known phrase | CC BY 4.0 | `--n-positive` | ~90 MB per phrase | ~90 MB |
 
-Only datasets whose Hugging Face card states a permissive licence are read;
-the table `DATASET_LICENSES` in `ww_trainer/datagen.py` is the record and a
+Only datasets whose Hugging Face card states a permissive licence are read.
+The table `DATASET_LICENSES` in `ww_trainer/datagen.py` is the record, and a
 test refuses any dataset missing from it. Background noise, music and room
-impulse response augmentation ship no default source; pass
+impulse response augmentation have no default source. Pass
 `--bg-noise-folder`, `--music-folder` and `--rir-folder` with your own audio
 to use them.
 
@@ -71,8 +71,6 @@ Just type the phrase — no `--vc-refs`, no TTS plugins, no language tag.
 
 | Wake word phrase | HF dataset | Size |
 |---|---|---|
-| `hey jarvis` | [`TigreGotico/synthetic-wakeword-hey_jarvis`](https://huggingface.co/datasets/TigreGotico/synthetic-wakeword-hey_jarvis) | ~85 MB |
-| `ok google` | [`TigreGotico/synthetic-wakeword-ok_google`](https://huggingface.co/datasets/TigreGotico/synthetic-wakeword-ok_google) | ~85 MB |
 | `alexa` | [`TigreGotico/synthetic-wakeword-alexa`](https://huggingface.co/datasets/TigreGotico/synthetic-wakeword-alexa) | 73 MB |
 | `hey mycroft` | [`TigreGotico/synthetic-wakeword-hey_mycroft`](https://huggingface.co/datasets/TigreGotico/synthetic-wakeword-hey_mycroft) | 90 MB |
 | `hey siri` | [`TigreGotico/synthetic-wakeword-hey_siri`](https://huggingface.co/datasets/TigreGotico/synthetic-wakeword-hey_siri) | 81 MB |
@@ -120,16 +118,11 @@ download otherwise.
 
 VC is provided exclusively by the pure-ONNX
 [voiceclonnx](https://github.com/TigreGotico/voiceclonnx) library (install via
-`[vc]`, zero PyTorch at runtime). It exposes 14 audio-to-audio engines; the
-per-engine ONNX weights are downloaded on first use from the HuggingFace Hub
-(sizes vary by engine — the default `knnvc`/WavLM-based path is a few hundred
-MB; `linacodec` and others differ).
+`[vc]`, zero PyTorch at runtime). It exposes the voiceclonnx audio-to-audio
+engines. Each engine downloads its ONNX weights from the Hugging Face Hub on
+first use, and the download size differs by engine.
 
-| Engine | SR | Notes |
-|---|---|---|
-| `knnvc` (default) | 16 kHz | Zero-shot any-to-any, pure-numpy kNN matching. |
-| `facodec` / `freevc` / `openvoice` | 16–24 kHz | Zero-shot any-to-any neural converters. |
-| `linacodec` | 48 kHz | Codec-quality converter. |
+The engines are `bicodec`, `chatterbox`, `cosyvoice`, `facodec`, `focalcodec`, `knnvc` (the default), `lscodec`, `openvoice`, `rvc` and `triaan`. The [voiceclonnx engine pages](https://github.com/TigreGotico/voiceclonnx/tree/dev/docs/engines) give the sample rate, licence and reference type of each one.
 
 Set the engine with `WW_VC_ENGINE` (or `--vc-engine` / `--vc-backend`). See
 `voiceclonnx` for the full engine list.
@@ -170,7 +163,7 @@ ONNX sizes are estimates for the **head** only; SSL tiers also ship a
 | `ssl_small` | ~200 K | ~800 KB | ~300 MB (TinyHuBERT / DistilHuBERT) |
 | `large` | ~2 M | ~8 MB | ~1–2 GB (HuBERT base / Wav2Vec2-BERT) |
 
-Run `ww_trainer-tiers` to print the live table.
+Run `ww_trainer-train --list-tiers` to print the live table.
 
 Pre-exported feature-extractor ONNX files for SSL tiers live in the
 [`onnx-feature-extractors` collection](https://huggingface.co/collections/TigreGotico/onnx-feature-extractors-690a3d2bced386cc3c338c77):
@@ -219,6 +212,6 @@ In order of impact:
    reduces the positive footprint to a known number.
 2. `--no-augmentation-data` — drops bg_noise/music/RIR.
 3. `--reuse-dataset` — skip datagen on subsequent runs.
-4. `--n-positive 200` — fewer TTS calls and fewer mined negatives.
+4. `--n-positive 200` — fewer TTS calls. `--max-negative 200` — fewer mined negatives.
 5. `--tier esp32_nano` / `micro` — smallest models, no SSL featurizer.
 6. Skip `--vc-refs` — no VC engine download.

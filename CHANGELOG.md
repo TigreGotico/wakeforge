@@ -1,5 +1,335 @@
 # Changelog
 
+## [0.23.3a2](https://github.com/TigreGotico/wakeforge/tree/0.23.3a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.3a1...0.23.3a2)
+
+**Merged pull requests:**
+
+- refactor: pass engine params to phoonnx as SynthesisConfig.extra [\#116](https://github.com/TigreGotico/wakeforge/pull/116) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.23.3a1](https://github.com/TigreGotico/wakeforge/tree/0.23.3a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.2a1...0.23.3a1)
+
+**Merged pull requests:**
+
+- fix: shuffle a capped Parquet read one shard at a time [\#108](https://github.com/TigreGotico/wakeforge/pull/108) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.23.2a1](https://github.com/TigreGotico/wakeforge/tree/0.23.2a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a3...0.23.2a1)
+
+## [0.23.1a3](https://github.com/TigreGotico/wakeforge/tree/0.23.1a3) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a2...0.23.1a3)
+
+**Merged pull requests:**
+
+- fix: large tier uses the wakehubert featurizer key [\#115](https://github.com/TigreGotico/wakeforge/pull/115) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: fix CLI flags, tier names, links and version line [\#113](https://github.com/TigreGotico/wakeforge/pull/113) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.23.1a2](https://github.com/TigreGotico/wakeforge/tree/0.23.1a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.1a1...0.23.1a2)
+
+**Merged pull requests:**
+
+- docs: drop stale hard counts of heads, losses and examples [\#111](https://github.com/TigreGotico/wakeforge/pull/111) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.23.1a1](https://github.com/TigreGotico/wakeforge/tree/0.23.1a1) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.0a1...0.23.1a1)
+
+**Merged pull requests:**
+
+- fix: exact int8 kernels on AVX2 CPUs, with the test reference on the same kernel [\#110](https://github.com/TigreGotico/wakeforge/pull/110) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.23.0a1](https://github.com/TigreGotico/wakeforge/tree/0.23.0a1) (2026-10-09)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.22.0a1...0.23.0a1)
+
+**Merged pull requests:**
+
+- feat: stateful GRU head for streaming wake-word models [\#107](https://github.com/TigreGotico/wakeforge/pull/107) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.22.0a1](https://github.com/TigreGotico/wakeforge/tree/0.22.0a1) (2026-10-09)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.21.0a1...0.22.0a1)
+
+**Merged pull requests:**
+
+- feat: train and score wake-word heads on streamed WakeHuBERT features [\#106](https://github.com/TigreGotico/wakeforge/pull/106) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.21.0a1](https://github.com/TigreGotico/wakeforge/tree/0.21.0a1) (2026-10-09)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.20.0a2...0.21.0a1)
+
+**Merged pull requests:**
+
+- feat: calibrated head export for head\_bench [\#95](https://github.com/TigreGotico/wakeforge/pull/95) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.20.0a2](https://github.com/TigreGotico/wakeforge/tree/0.20.0a2) (2026-10-09)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.20.0a1...0.20.0a2)
+
+**Merged pull requests:**
+
+- docs\(notebook\): the configuration table states the defaults the cell reads [\#81](https://github.com/TigreGotico/wakeforge/pull/81) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.20.0a1](https://github.com/TigreGotico/wakeforge/tree/0.20.0a1) (2026-10-09)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.19.1a2...0.20.0a1)
+
+**Merged pull requests:**
+
+- feat: streaming stateful WakeHuBERT-tiny trunk [\#103](https://github.com/TigreGotico/wakeforge/pull/103) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.19.1a2](https://github.com/TigreGotico/wakeforge/tree/0.19.1a2) (2026-10-09)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.19.1a1...0.19.1a2)
+
+**Merged pull requests:**
+
+- test: hold the GRU statistics fit on the CPU [\#102](https://github.com/TigreGotico/wakeforge/pull/102) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.19.1a1](https://github.com/TigreGotico/wakeforge/tree/0.19.1a1) (2026-10-09)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.19.0a1...0.19.1a1)
+
+**Merged pull requests:**
+
+- fix: floor datasets at 4 in the dev and test extras [\#101](https://github.com/TigreGotico/wakeforge/pull/101) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.19.0a1](https://github.com/TigreGotico/wakeforge/tree/0.19.0a1) (2026-10-04)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.18.1a1...0.19.0a1)
+
+**Merged pull requests:**
+
+- feat: WakePhoneHuBERT pipeline scripts and registry entry [\#99](https://github.com/TigreGotico/wakeforge/pull/99) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.18.1a1](https://github.com/TigreGotico/wakeforge/tree/0.18.1a1) (2026-10-03)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.18.0a1...0.18.1a1)
+
+**Merged pull requests:**
+
+- fix: export\_plugin accepts the int8 WakeHuBERT featurizer [\#98](https://github.com/TigreGotico/wakeforge/pull/98) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.18.0a1](https://github.com/TigreGotico/wakeforge/tree/0.18.0a1) (2026-10-03)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.17.1a1...0.18.0a1)
+
+**Merged pull requests:**
+
+- feat: read Parquet dataset repos in datagen [\#97](https://github.com/TigreGotico/wakeforge/pull/97) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.17.1a1](https://github.com/TigreGotico/wakeforge/tree/0.17.1a1) (2026-10-03)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.17.0a1...0.17.1a1)
+
+**Merged pull requests:**
+
+- fix: friendly CLI errors, infer resampling, empty wake word, rerun guard [\#92](https://github.com/TigreGotico/wakeforge/pull/92) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.17.0a1](https://github.com/TigreGotico/wakeforge/tree/0.17.0a1) (2026-10-03)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.16.5a1...0.17.0a1)
+
+**Merged pull requests:**
+
+- feat: add ww\_trainer-voicegrid, a resumable parallel voice-grid data generator [\#96](https://github.com/TigreGotico/wakeforge/pull/96) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.16.5a1](https://github.com/TigreGotico/wakeforge/tree/0.16.5a1) (2026-10-03)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.16.4a1...0.16.5a1)
+
+**Merged pull requests:**
+
+- fix\(datagen\): silence and near-silence negative windows [\#57](https://github.com/TigreGotico/wakeforge/pull/57) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.16.4a1](https://github.com/TigreGotico/wakeforge/tree/0.16.4a1) (2026-10-03)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.16.3a1...0.16.4a1)
+
+**Merged pull requests:**
+
+- fix: stream a capped dataset download instead of filling the whole cache [\#89](https://github.com/TigreGotico/wakeforge/pull/89) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.16.3a1](https://github.com/TigreGotico/wakeforge/tree/0.16.3a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.16.2a1...0.16.3a1)
+
+**Merged pull requests:**
+
+- fix: read the CPU model from cpuinfo before platform.processor [\#93](https://github.com/TigreGotico/wakeforge/pull/93) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.16.2a1](https://github.com/TigreGotico/wakeforge/tree/0.16.2a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.16.1a1...0.16.2a1)
+
+**Merged pull requests:**
+
+- fix: resolve train metadata paths beside the CSV and report missing audio [\#94](https://github.com/TigreGotico/wakeforge/pull/94) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.16.1a1](https://github.com/TigreGotico/wakeforge/tree/0.16.1a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.16.0a1...0.16.1a1)
+
+**Merged pull requests:**
+
+- fix\(datagen\): fixed-length windows for every example and near-miss negatives from a phrase file [\#40](https://github.com/TigreGotico/wakeforge/pull/40) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.16.0a1](https://github.com/TigreGotico/wakeforge/tree/0.16.0a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.15.1a2...0.16.0a1)
+
+**Merged pull requests:**
+
+- feat: head bench ablation axes \(pretrained featurizer, factory heads, losses\) [\#88](https://github.com/TigreGotico/wakeforge/pull/88) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.15.1a2](https://github.com/TigreGotico/wakeforge/tree/0.15.1a2) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.15.1a1...0.15.1a2)
+
+**Merged pull requests:**
+
+- docs: honest first-run time, real datagen CSV layout, copy-paste-safe shell blocks [\#91](https://github.com/TigreGotico/wakeforge/pull/91) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.15.1a1](https://github.com/TigreGotico/wakeforge/tree/0.15.1a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.15.0a1...0.15.1a1)
+
+**Merged pull requests:**
+
+- fix: key the bench feature store by runtime and anneal the cosine schedule to the floor [\#90](https://github.com/TigreGotico/wakeforge/pull/90) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.15.0a1](https://github.com/TigreGotico/wakeforge/tree/0.15.0a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.14.0a1...0.15.0a1)
+
+**Merged pull requests:**
+
+- feat\(train\): keep the checkpoint with the best recall at zero false accepts on calibration audio [\#83](https://github.com/TigreGotico/wakeforge/pull/83) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.14.0a1](https://github.com/TigreGotico/wakeforge/tree/0.14.0a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.13.0a1...0.14.0a1)
+
+**Merged pull requests:**
+
+- feat\(export\): ww\_trainer-export-plugin writes a head or an ensemble in the OVOS plugin's bundled-model format [\#85](https://github.com/TigreGotico/wakeforge/pull/85) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.13.0a1](https://github.com/TigreGotico/wakeforge/tree/0.13.0a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.12.0a1...0.13.0a1)
+
+**Merged pull requests:**
+
+- feat\(research\): head\_bench content-addressed feature store and cosine learning-rate schedule [\#87](https://github.com/TigreGotico/wakeforge/pull/87) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.12.0a1](https://github.com/TigreGotico/wakeforge/tree/0.12.0a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.11.2a2...0.12.0a1)
+
+**Merged pull requests:**
+
+- feat\(augment\): device response augmentation \(microphone band, colour, level, compression, clipping, self-noise\) [\#82](https://github.com/TigreGotico/wakeforge/pull/82) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.11.2a2](https://github.com/TigreGotico/wakeforge/tree/0.11.2a2) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.11.2a1...0.11.2a2)
+
+**Merged pull requests:**
+
+- test\(feats\): deterministic DeltaExtractor ONNX parity check [\#86](https://github.com/TigreGotico/wakeforge/pull/86) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.11.2a1](https://github.com/TigreGotico/wakeforge/tree/0.11.2a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.11.1a1...0.11.2a1)
+
+**Merged pull requests:**
+
+- fix\(cli\): --aug-prob reaches the training loop, and --aug-warmup-epochs is exposed [\#84](https://github.com/TigreGotico/wakeforge/pull/84) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.11.1a1](https://github.com/TigreGotico/wakeforge/tree/0.11.1a1) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.11.0a3...0.11.1a1)
+
+**Merged pull requests:**
+
+- fix\(datagen\): a voice per synthesized clip, paced requests, and no file from a failed one [\#76](https://github.com/TigreGotico/wakeforge/pull/76) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.11.0a3](https://github.com/TigreGotico/wakeforge/tree/0.11.0a3) (2026-10-02)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.11.0a2...0.11.0a3)
+
+## [0.11.0a2](https://github.com/TigreGotico/wakeforge/tree/0.11.0a2) (2026-10-01)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.11.0a1...0.11.0a2)
+
+**Merged pull requests:**
+
+- perf\(feature\_store\): float16 features and a parallel prefill of augmented variants [\#80](https://github.com/TigreGotico/wakeforge/pull/80) ([JarbasAl](https://github.com/JarbasAl))
+- perf\(augment\): FFT reverb and a bounded cache of decoded augmentation clips [\#79](https://github.com/TigreGotico/wakeforge/pull/79) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.11.0a1](https://github.com/TigreGotico/wakeforge/tree/0.11.0a1) (2026-10-01)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.10.0a1...0.11.0a1)
+
+**Merged pull requests:**
+
+- feat: multi-speaker synthetic data and sound-alike negatives for the launch wake words [\#75](https://github.com/TigreGotico/wakeforge/pull/75) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.10.0a1](https://github.com/TigreGotico/wakeforge/tree/0.10.0a1) (2026-10-01)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.9.0a1...0.10.0a1)
+
+**Merged pull requests:**
+
+- feat: temporal relation distillation for the distillation trainer [\#63](https://github.com/TigreGotico/wakeforge/pull/63) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.9.0a1](https://github.com/TigreGotico/wakeforge/tree/0.9.0a1) (2026-10-01)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.8.0a1...0.9.0a1)
+
+**Merged pull requests:**
+
+- feat: margin-aware contrastive regularization loss [\#62](https://github.com/TigreGotico/wakeforge/pull/62) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.8.0a1](https://github.com/TigreGotico/wakeforge/tree/0.8.0a1) (2026-10-01)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.7.1a3...0.8.0a1)
+
+**Merged pull requests:**
+
+- feat: event-level false activations and FRR at a FA/hour budget [\#61](https://github.com/TigreGotico/wakeforge/pull/61) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.7.1a3](https://github.com/TigreGotico/wakeforge/tree/0.7.1a3) (2026-10-01)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.7.1a2...0.7.1a3)
+
+**Merged pull requests:**
+
+- chore\(ci\): add the Renovate rebase config, keep a smoke-job diagnostic step [\#53](https://github.com/TigreGotico/wakeforge/pull/53) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.7.1a2](https://github.com/TigreGotico/wakeforge/tree/0.7.1a2) (2026-10-01)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.7.1a1...0.7.1a2)
+
+**Merged pull requests:**
+
+- chore\(scripts\): drop the internal host from four scripts [\#55](https://github.com/TigreGotico/wakeforge/pull/55) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.7.1a1](https://github.com/TigreGotico/wakeforge/tree/0.7.1a1) (2026-10-01)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.7.0a1...0.7.1a1)
+
+**Merged pull requests:**
+
+- fix\(datagen\): split each label, so the test set is never one class [\#74](https://github.com/TigreGotico/wakeforge/pull/74) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.7.0a1](https://github.com/TigreGotico/wakeforge/tree/0.7.0a1) (2026-09-30)
 
 [Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.5.0a1...0.7.0a1)
@@ -160,19 +490,19 @@
 
 ## [0.4.0a3](https://github.com/TigreGotico/wakeforge/tree/0.4.0a3) (2026-05-13)
 
-[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.4.0a1...0.4.0a3)
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.4.0a2...0.4.0a3)
 
 **Merged pull requests:**
 
 - docs: publish-ready overhaul + repo cleanup + CI fixes [\#11](https://github.com/TigreGotico/wakeforge/pull/11) ([JarbasAl](https://github.com/JarbasAl))
 
-## [0.4.0a1](https://github.com/TigreGotico/wakeforge/tree/0.4.0a1) (2026-05-13)
-
-[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.4.0a2...0.4.0a1)
-
 ## [0.4.0a2](https://github.com/TigreGotico/wakeforge/tree/0.4.0a2) (2026-05-13)
 
-[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.3.0a1...0.4.0a2)
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.4.0a1...0.4.0a2)
+
+## [0.4.0a1](https://github.com/TigreGotico/wakeforge/tree/0.4.0a1) (2026-05-13)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.3.0a1...0.4.0a1)
 
 **Merged pull requests:**
 

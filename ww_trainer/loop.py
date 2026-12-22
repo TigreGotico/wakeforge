@@ -18,6 +18,7 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
+from ww_trainer.calibration_audio import build_calibration_set, calib_recall, calibration_scores
 from ww_trainer.checkpoint import save_intermediate_checkpoint
 from ww_trainer.mining import load_mining_cache, save_mining_cache
 from ww_trainer.dataset import AudioDataset, _load_audio, collate_fn
@@ -45,6 +46,10 @@ from ww_trainer.visualization import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class NoEpochsLeft(ValueError):
+    """A resumed checkpoint has already completed every requested epoch."""
 
 
 # ---------------------------------------------------------------------------
@@ -245,6 +250,15 @@ def _update_best_checkpoints(
     return updated
 
 
+def validation_loss(targets: List[int], probs: List[float]) -> float:
+    """Binary cross-entropy of validation probabilities *probs* against *targets*."""
+    if not targets:
+        return float("inf")
+    p = np.clip(np.asarray(probs, dtype=np.float64), 1e-7, 1 - 1e-7)
+    t = np.asarray(targets, dtype=np.float64)
+    return float(-np.mean(t * np.log(p) + (1 - t) * np.log(1 - p)))
+
+
 # ---------------------------------------------------------------------------
 # Public entry point
 # ---------------------------------------------------------------------------
@@ -297,6 +311,9 @@ def training_loop(
         cache_features: Optional[bool] = None,
         feature_cache_variants: int = 0,
         feature_cache_dir: Optional[str] = None,
+        feature_cache_workers: int = 0,
+        calib_speech: Optional[str] = None,
+        calib_seconds: float = 3600.0,
 ) -> float:
     """Run the full training loop for *trainer*.
 
@@ -361,6 +378,13 @@ def training_loop(
             draws are not kept). Mixup then blends stored features.
         feature_cache_dir: Directory where stored ONNX features persist across
             runs and processes.
+        calib_speech: Folder of held-out speech. When set, every epoch scores
+            a calibration set built from it (see
+            :mod:`~ww_trainer.calibration_audio`), logs ``calib_recall``,
+            keeps ``best_calib.pt`` on the best ``(calib_recall, -val_loss)``
+            and makes that checkpoint the final model.
+        calib_seconds: Seconds of calibration negatives, half speech and half
+            babble.
 
     Returns:
         Best F1 score achieved during training.
@@ -420,6 +444,9 @@ def training_loop(
         if resumed_metrics:
             # ``loaded_epoch`` is the last completed epoch → continue from the next.
             start_epoch = loaded_epoch + 1
+            if start_epoch >= epochs:
+                raise NoEpochsLeft(
+                    f"no epochs left to train (checkpoint is at epoch {start_epoch} of {epochs})")
             # Fast-forward the LR schedule so warmup/cosine resumes at the right point.
             for _ in range(start_epoch):
                 scheduler.step()
@@ -447,8 +474,24 @@ def training_loop(
     wakes = [x for x in train_data if x[1] == "1" and os.path.isfile(x[0])]
     nonwakes = [x for x in train_data if x[1] == "0" and os.path.isfile(x[0])]
     trainer.stream_window = clip_frames(wakes, fps)
+
+    calibration = None
+    if calib_speech:
+        calibration = build_calibration_set(
+            [x for x in test_data if x[1] == "1" and os.path.isfile(x[0])],
+            calib_speech, trainer.augment_opts.get("bg_noise_folder"), calib_seconds,
+        )
     logger.info("Total wake-word samples: %d", len(wakes))
     logger.info("Total not-wake-word samples: %d", len(nonwakes))
+    if feature_store is not None and feature_cache_workers > 0 and feature_store.cache_dir is not None:
+        from ww_trainer.feature_store import prefill
+        import time as _time
+        t0 = _time.time()
+        n = prefill(feature_store, wakes + nonwakes, feature_cache_variants, feature_cache_workers,
+                    {**trainer.augment_opts, "aug_prob": aug_prob})
+        n += prefill(feature_store, [x for x in test_data if os.path.isfile(x[0])], 0, feature_cache_workers)
+        logger.info("[FeatureStore] prefilled %d features with %d workers in %.0f s",
+                    n, feature_cache_workers, _time.time() - t0)
 
     # Log dataset + model stats as run params once
     if trainer.mlflow:
@@ -482,6 +525,8 @@ def training_loop(
         if _k in resumed_metrics:
             best_metrics[_k] = resumed_metrics[_k]
     best_fitness = -1.0
+    best_calib = (resumed_metrics.get("calib_recall", -1.0),
+                  -resumed_metrics.get("calib_val_loss", float("inf")))
     epochs_no_new = 0
     hard_negatives: List[Tuple[str, str]] = []
     easy_negatives: List[Tuple[str, str]] = []
@@ -557,7 +602,7 @@ def training_loop(
         has_aug_files = any(
             trainer.augment_opts.get(k)
             for k in ("bg_noise_folder", "music_folder", "rir_folder",
-                      "mic_noise_folder", "bg_speech_folder")
+                      "mic_noise_folder", "bg_speech_folder", "device_aug")
         )
         if has_aug_files and aug_prob > 0:
             current_aug_prob = aug_prob * min(1.0, (ep + 1) / max(1, aug_warmup_epochs))
@@ -602,6 +647,17 @@ def training_loop(
             f"hard={len(hard_negatives)}  thr={current_threshold:.3f}"
         )
         epoch_bar.set_postfix(loss=f"{avg_loss:.4f}", f1=f"{f1:.4f}", eer=f"{det_report.eer:.4f}")
+
+        calib_metrics: Dict[str, float] = {}
+        if calibration is not None:
+            pos_scores, neg_scores = calibration_scores(trainer.model, calibration, trainer.device,
+                                                        batch_size, feature_store)
+            calib_metrics = {"calib_recall": calib_recall(pos_scores, neg_scores),
+                             "val_loss": validation_loss(targets, probs)}
+            tqdm.write(f"  ep {ep+1:>3}/{epochs}  calib_recall={calib_metrics['calib_recall']:.4f}  "
+                       f"val_loss={calib_metrics['val_loss']:.4f}")
+            if trainer.mlflow:
+                trainer.mlflow_log("log_metrics", calib_metrics, step=ep + 1)
 
         if len(set(targets)) > 1:
             current_threshold, _ = find_optimal_threshold(
@@ -655,7 +711,8 @@ def training_loop(
                                 fp_per_hour, target_fp_per_hour, loss_manager.max_neg_weight)
 
         if metrics_log:
-            log_metrics_csv(str(output_dir / metrics_log), ep + 1, avg_loss, acc, prec, rec, f1, auc)
+            log_metrics_csv(str(output_dir / metrics_log), ep + 1, avg_loss, acc, prec, rec, f1, auc,
+                            extra=calib_metrics)
 
         log_confidence_histogram(targets, probs, ep + 1,
                                  output_dir / "viz" / "confidence", mlflow=trainer.mlflow)
@@ -766,6 +823,19 @@ def training_loop(
         if updated:
             logger.info("Updated best model(s): %s", ", ".join(updated))
 
+        if calib_metrics and (calib_metrics["calib_recall"], -calib_metrics["val_loss"]) > best_calib:
+            best_calib = (calib_metrics["calib_recall"], -calib_metrics["val_loss"])
+            save_intermediate_checkpoint(
+                trainer.model, trainer.wake_word, trainer.arch, ep,
+                {**best_metrics, "calib_recall": calib_metrics["calib_recall"],
+                 "calib_val_loss": calib_metrics["val_loss"]},
+                optimizer, output_dir / "best_calib.pt",
+                trainer.export_onnx, trainer.mlflow,
+                stream_window=trainer.stream_window,
+            )
+            logger.info("Updated best calibration checkpoint: calib_recall=%.4f",
+                        calib_metrics["calib_recall"])
+
         if ep == epochs - 1:
             break
 
@@ -801,6 +871,15 @@ def training_loop(
             logger.info("Early stopping — no new hard negatives for %d epochs.", patience)
             break
 
+    final_ep, final_metrics = ep, best_metrics
+    best_calib_ckpt = output_dir / "best_calib.pt"
+    if calibration is not None and best_calib_ckpt.exists():
+        final_ep, calib_ckpt_metrics = trainer.load_checkpoint(best_calib_ckpt)
+        final_metrics = {**best_metrics, "calib_recall": calib_ckpt_metrics["calib_recall"],
+                         "calib_val_loss": calib_ckpt_metrics["calib_val_loss"]}
+        logger.info("Final model is the best calibration checkpoint (epoch %d, calib_recall=%.4f)",
+                    final_ep + 1, calib_ckpt_metrics["calib_recall"])
+
     # Stage 2: fit OCSVM on positive embeddings if head supports it
     if hasattr(trainer.model.classifier, "fit_ocsvm"):
         try:
@@ -820,7 +899,7 @@ def training_loop(
         ckpt = output_dir / "final_model.pt"
         save_intermediate_checkpoint(
             trainer.model, trainer.wake_word, trainer.arch,
-            ep, best_metrics, optimizer, ckpt,
+            final_ep, final_metrics, optimizer, ckpt,
             trainer.export_onnx, trainer.mlflow,
             stream_window=trainer.stream_window,
         )

@@ -33,7 +33,7 @@ def test_get_tier_medium():
 def test_get_tier_large():
     cfg = get_tier("large")
     assert cfg.name == "large"
-    assert cfg.extractor_type == "hubert"
+    assert cfg.extractor_type == "wakehubert"
     assert cfg.head_arch == "gru"
     assert cfg.bidirectional is True
     assert cfg.gru_n_layers == 2
