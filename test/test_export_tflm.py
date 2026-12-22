@@ -7,6 +7,7 @@ overlap dropped) breaks the equality.
 The trunk has the published architecture with random weights, so nothing is downloaded."""
 import ctypes
 import importlib.util
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -110,6 +111,24 @@ def frontend(tw, tmp_path_factory):
     subprocess.run([cc, "-O2", "-shared", "-fPIC", f"-I{d}", "-o", str(lib), str(_DIR / "firmware/main/logmel.c"),
                     "-lm"], check=True, timeout=120)
     return lib
+
+
+def _c_floats(header, name):
+    body = re.search(rf"static const float {name}\[\d+\] = \{{(.*?)\}};", header, re.S).group(1)
+    literals = [v.strip() for v in body.split(",")]
+    for v in literals:
+        assert re.fullmatch(r"-?\d+(\.\d+(e[+-]?\d+)?|e[+-]?\d+)f", v), f"{name}: {v!r} is not a C float literal"
+    return np.array([v[:-1] for v in literals], np.float32)
+
+
+def test_frontend_consts_are_c_floats_equal_to_the_weights(tw, tmp_path):
+    et.write_frontend_consts(tw, tmp_path)
+    header = (tmp_path / "logmel_consts.h").read_text()
+    np.testing.assert_array_equal(_c_floats(header, "MWH_WINDOW_FN"), tw.window)
+    np.testing.assert_array_equal(_c_floats(header, "MWH_NORM_SCALE"), tw.norm_scale)
+    np.testing.assert_array_equal(_c_floats(header, "MWH_NORM_SHIFT"), tw.norm_shift)
+    fb = _c_floats(header, "MWH_FB")
+    np.testing.assert_array_equal(fb[fb != 0], tw.fb[tw.fb != 0])
 
 
 def _c_vs_numpy(tw, lib, wav, drop_overlap=False):
