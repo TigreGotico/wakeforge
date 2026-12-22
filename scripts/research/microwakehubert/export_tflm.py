@@ -517,7 +517,7 @@ def write_model_sources(out_dir, fw, gw):
 def write_frontend_consts(tw, fw):
     def arr(name, a):
         a = np.asarray(a, np.float32).ravel()
-        body = ",\n  ".join(", ".join(f"{v!r}f" for v in a[i:i + 8]) for i in range(0, len(a), 8))
+        body = ",\n  ".join(", ".join(f"{v!s}f" for v in a[i:i + 8]) for i in range(0, len(a), 8))
         return f"static const float {name}[{len(a)}] = {{\n  {body}\n}};\n"
 
     nf = tw.basis.shape[0] // 2
