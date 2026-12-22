@@ -86,11 +86,11 @@ Optional extras (`sweep`, `transformers`, `mlflow`, `datagen`, `voicegrid`, `vc`
 `viz`, `markov`, `ocsvm`, `torchcodec`) — see
 [`docs/faq.md`](docs/faq.md#2-install).
 
-A default quickstart run needs **≈ 6–8 GB disk** and **~5 GB download**
-(or ~1.5 GB with `--no-augmentation-data`). Voice cloning via `--vc-refs`
+A default quickstart run needs **≈ 2 GB disk** and **~2.5 GB download**.
+No background noise, music or room impulse response is downloaded. Voice cloning via `--vc-refs`
 adds the per-engine ONNX weights downloaded on first use from the
 HuggingFace Hub (size varies by `voiceclonnx` engine). A smoke run with a novel phrase
-takes about 70 min on 8 CPU cores, dominated by dataset downloads and
+takes up to about 70 min on 8 CPU cores, dominated by dataset downloads and
 edge-tts synthesis (which needs internet access). Full per-dataset
 budget: [`docs/getting_started/requirements.md`](docs/getting_started/requirements.md).
 ## 60-second quickstart

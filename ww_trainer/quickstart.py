@@ -32,7 +32,8 @@ class QuickstartConfig:
         adversarial_n: Number of adversarial confusable strings.
         vad_trim: Trim leading/trailing silence with Silero VAD.
         vc_refs_dir: Optional voice-conversion reference directory.
-        download_augmentation: Download bg_noise/music/RIR datasets from HF.
+        download_augmentation: Download the augmentation sources. No default
+            bg_noise/music/RIR source exists, so nothing is downloaded.
         max_negative: Cap on the number of clips taken from each negative
             dataset, drawn before anything is downloaded. ``None`` takes as many
             clips as *n_positive*; ``0`` takes every clip.
@@ -353,7 +354,8 @@ def cli_main() -> None:
     @click.option("--adversarial/--no-adversarial", default=True, show_default=True,
                   help="Generate grapheme-level hard-negative confusables.")
     @click.option("--augmentation-data/--no-augmentation-data", default=True, show_default=True,
-                  help="Download bg_noise/music/RIR augmentation datasets.")
+                  help="Download augmentation datasets. No default bg_noise/music/RIR source exists, "
+                       "so nothing is downloaded.")
     @click.option("--vc-refs", "vc_refs_dir", default=None, type=click.Path(exists=True),
                   help="Optional directory of reference voices (WAVs) for voice "
                        "conversion. Requires the [vc-onnx] or [vc-torch] extra. "

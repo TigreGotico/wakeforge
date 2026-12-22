@@ -142,7 +142,7 @@ result = run_datagen_pipeline(DatagenConfig(
     lang="en",
     adversarial=True,           # phonetically-similar hard negatives
     vad_trim=True,
-    download_augmentation=True, # bg-noise/music/RIR from HF
+    download_augmentation=True, # no default bg-noise/music/RIR source
 ))
 # result.train_csv, result.test_csv, result.bg_noise_dir
 ```

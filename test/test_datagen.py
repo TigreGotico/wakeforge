@@ -364,6 +364,25 @@ class TestPipelineMockedEndToEnd:
             assert label in (0, 1)
 
 
+    @patch("ww_trainer.datagen.download_hf_audio_dataset")
+    def test_augmentation_without_a_source_warns(
+        self, mock_download: MagicMock, tmp_path: Path, caplog
+    ) -> None:
+        def fake_download(dataset_id: str, output_dir: Path, **kwargs) -> list:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            return [_make_wav(output_dir / f"{i:04d}.wav") for i in range(5)]
+
+        mock_download.side_effect = fake_download
+        cfg = DatagenConfig(
+            wake_word="hey_mycroft", output_dir=tmp_path / "dataset", n_positive=5,
+            max_negative=5, vad_trim=False, download_augmentation=True, seed=42,
+        )
+        with caplog.at_level("WARNING", logger="ww_trainer.datagen"):
+            run_datagen_pipeline(cfg)
+
+        assert "No augmentation source exists" in caplog.text
+
+
 # ---------------------------------------------------------------------------
 # download_hf_audio_dataset decodes encoded bytes without torchcodec
 # ---------------------------------------------------------------------------

@@ -1,8 +1,8 @@
 """Synthetic data pipeline for wake-word training.
 
 Single-command UX: provide a wake word string, get a complete dataset
-ready for ``ww_trainer-train`` — including properly organised augmentation
-data for train-time use.
+ready for ``ww_trainer-train``. No augmentation data (background noise, music,
+room impulse responses) has a default source.
 
 Entry point: ``ww_trainer-datagen`` (see :func:`cli_main`).
 """
@@ -1301,6 +1301,12 @@ def run_datagen_pipeline(config: DatagenConfig) -> DatagenResult:
 
     # Augmentation resources (NOT in CSV)
     if config.download_augmentation:
+        if not any(NEGATIVE_DATASETS[c] for c in ("bg_noise", "music", "rir")):
+            logger.warning(
+                "No augmentation source exists: no background noise, music or room impulse "
+                "response is downloaded. To augment with your own audio, train with "
+                "ww_trainer-train --bg-noise-folder, --music-folder and --rir-folder."
+            )
         for source in NEGATIVE_DATASETS["bg_noise"]:
             ds_id, ds_config = split_source(source)
             ds_name = ds_id.split("/")[-1]
@@ -1643,7 +1649,7 @@ def cli_main() -> None:
     parser.add_argument(
         "--no-augmentation-data",
         action="store_true",
-        help="Skip downloading bg_noise/music/rir",
+        help="Skip the bg_noise/music/rir stage. No default source exists, so none is downloaded",
     )
     parser.add_argument(
         "--pre-augment",

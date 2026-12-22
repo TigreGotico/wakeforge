@@ -228,6 +228,9 @@ general negatives. Works in all dataset modes.
 | `EXTRA_MUSIC_HF=…` | music pool |
 | `EXTRA_RIR_HF=…` | room-impulse-response pool |
 
+The built-in background-noise, music and room-impulse-response lists are
+empty. These pools hold only the repos that you name.
+
 **Q: How do I point augmentation at local folders?**
 
 `BG_NOISE_DIR`, `MUSIC_DIR`, `RIR_DIR` to local paths. The corresponding
