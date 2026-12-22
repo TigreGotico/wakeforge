@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.23.3a3](https://github.com/TigreGotico/wakeforge/tree/0.23.3a3) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.3a2...0.23.3a3)
+
+**Merged pull requests:**
+
+- docs: correct citations and match the reference pages to the code [\#117](https://github.com/TigreGotico/wakeforge/pull/117) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.23.3a2](https://github.com/TigreGotico/wakeforge/tree/0.23.3a2) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.3a1...0.23.3a2)
