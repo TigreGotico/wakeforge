@@ -22,6 +22,8 @@ A typical wake-word recipe combines one classification loss with one metric loss
 
 OC-Softmax is built on the same idea. Classification losses (BCE, focal, ArcFace, Proxy-NCA, HALO) still score both classes, since they draw a boundary rather than a cluster.
 
+Full references are in [`../research/references.md`](../research/references.md).
+
 **Learned parameters train with the model.** ArcFace's class weights, the centers of center loss, Proxy-NCA's proxies, HALO's centroids and temperature, and OC-Softmax's wake direction are passed to the optimizer beside the model's parameters. They are not yet saved in checkpoints, so a resumed run starts them again from their initial values.
 
 ---
@@ -78,7 +80,7 @@ These act on the scalar logit and directly minimise classification error.
 
 **Intuition.** Standard BCE wastes gradient on easy examples. Once the model is confident-and-correct on the millions of obvious non-wake clips, those gradients add noise without improving the decision boundary. Focal loss multiplies BCE by `(1 - p_t)^γ` — a confident-correct prediction (p_t close to 1) gets its loss almost zeroed out, while a misclassified hard example keeps full weight. The `alpha` term separately re-weights the positive class to counter prior imbalance.
 
-**Theory.** `FL(p_t) = -α_t · (1 - p_t)^γ · log(p_t)` (Lin et al., *Focal Loss for Dense Object Detection*, ICCV 2017. ArXiv <https://arxiv.org/abs/1708.02002>). At `γ=0` reduces to weighted BCE. `α` in this implementation defaults to 0.90 (positive-class up-weight) — the paper's 0.25 default down-weights positives and is wrong for binary KWS with negative-heavy data.
+**Theory.** `FL(p_t) = -α_t · (1 - p_t)^γ · log(p_t)` (Lin et al., *Focal Loss for Dense Object Detection*, ICCV 2017. ArXiv <https://arxiv.org/abs/1708.02002>). At `γ=0` reduces to weighted BCE. `α` in this implementation defaults to 0.90 (positive-class up-weight). This is a project default. The paper found `α=0.25` best with `γ=2` for dense object detection (p. 5). That value down-weights the positive class.
 
 **Status:** `wakeforge`'s own implementation of the published loss, applied to binary KWS; the paper's own results are on dense object detection, not audio, and are not reproduced here.
 
@@ -92,11 +94,11 @@ These act on the scalar logit and directly minimise classification error.
 
 ### LabelSmoothingBCE — `loss.py:576`
 
-**Intuition.** Hard labels {0, 1} push the model to drive logits to ±∞ to minimise loss, even when the data doesn't justify that certainty. Soft labels (e.g. {0.1, 0.9}) cap the gradient: once the model is "smoothing-confident", it stops sharpening. Result: better-calibrated probabilities and less overconfident wake triggers on weird audio.
+**Intuition.** Hard labels {0, 1} push the model to drive logits to ±∞ to minimise loss, even when the data doesn't justify that certainty. Soft labels (e.g. {0.03, 0.97}) cap the gradient: once the model is "smoothing-confident", it stops sharpening. Result: better-calibrated probabilities and less overconfident wake triggers on weird audio.
 
-**Theory.** `y_smooth = y · (1 - ε) + 0.5 · ε`; standard BCE on the smoothed target. Originally proposed for ImageNet classification (Szegedy et al., 2016, "Rethinking the Inception Architecture"). Equivalent to adding a small KL penalty toward the uniform distribution.
+**Theory.** `y_smooth = y · (1 - s) + (1 - y) · s`; standard BCE on the smoothed target, so the targets are `{s, 1 - s}`. Label smoothing comes from ImageNet classification (Szegedy et al., 2016, "Rethinking the Inception Architecture"). The paper mixes the label with a uniform distribution with weight `ε`. For two classes, `s = ε/2`. The default `s = 0.03` is a project default. The paper uses `ε = 0.1`.
 
-**Config:** `{"name": "label_smoothing_bce", "weight": 1.0, "smoothing": 0.1}`
+**Config:** `{"name": "label_smoothing_bce", "weight": 1.0, "smoothing": 0.03}`
 
 **When to use:** When the model overfits to training labels, produces overconfident scores, or shows poor probability calibration in deployment. Good default replacement for plain BCE when production logging shows P(wake)=0.999 on borderline clips.
 
@@ -158,7 +160,7 @@ The shared intuition: pull same-class embeddings together, push different-class 
 
 **Intuition.** Most pair/triplet losses only worry about pulling positives together and pushing one negative away. CN₂⁺¹ also pushes *negatives apart from each other* — preventing the model from collapsing all non-wake clips onto a single point. For wake-word detection that matters: if "TV chatter" and "fridge hum" embed to the same vector, your model has no headroom to learn fine-grained NWW structure.
 
-**Theory.** (C_N,2 + 1)-pair loss (López-Espejo et al., TASLP 2021, "Improved External Speaker-Robust Keyword Spotting for Hearing Assistive Devices"). Adds a regulariser over all `C(N, 2)` negative-negative pair distances on top of the standard anchor-positive / anchor-negative terms. The `d_max` parameter caps the negative repulsion so it doesn't dominate.
+**Theory.** (C_N,2 + 1)-pair loss (López-Espejo, Tan, Jensen, `A Novel Loss Function and Training Strategy for Noise-Robust Keyword Spotting`, IEEE/ACM TASLP 29, 2254-2266, 2021. <https://doi.org/10.1109/TASLP.2021.3092567>). This implementation computes `softplus(D_ap − (Σ D_an + mean D_nn) / N + (N − 1) · d_max / 2 + margin)` on L2-normalised embeddings. `D` is a squared distance, `N` is the number of negatives, and `D_nn` covers all `C(N, 2)` negative-negative pairs. `d_max` sets a constant offset in the softplus argument.
 
 **Config:** `{"name": "cn2pair", "weight": 0.5, "d_max": 2.0, "margin": 0.0}`
 
@@ -202,7 +204,7 @@ These use *all* pairs in the batch — no explicit mining needed. Cheaper in cod
 
 ### AngularLoss — `loss.py:245`
 
-**Intuition.** Cosine similarity, not Euclidean distance, often matches how voice embeddings actually behave — scale doesn't matter, direction does. Angular loss enforces a margin in *angle* between positive and negative pairs.
+**Intuition.** Cosine similarity, not Euclidean distance, often matches how voice embeddings actually behave — scale doesn't matter, direction does. Angular loss enforces a margin in *cosine similarity* between positive and negative pairs.
 
 **Theory.** A hinge `max(0, cos(a, n) − cos(a, p) + margin)` on semi-hard mined triplets with wake anchors: zero once the positive is more similar than the negative by `margin`. Margin is in cosine units, typically 0.3–0.5. This is a cosine triplet loss; the angle-at-the-negative construction of Wang et al. (ICCV 2017, "Deep Metric Learning with Angular Loss") is not what is implemented.
 
@@ -222,7 +224,7 @@ These use *all* pairs in the batch — no explicit mining needed. Cheaper in cod
 
 **Status:** `wakeforge`'s own implementation of the published loss, applied to a supervised binary-label setting rather than the paper's self-supervised one; the paper's own results are not reproduced here.
 
-**Config:** `{"name": "ntxent", "weight": 0.5, "temperature": 0.07}`
+**Config:** `{"name": "ntxent", "weight": 0.5, "temperature": 0.07}`. 0.07 is a project default.
 
 **When to use:** Large batches (32+); when you have data augmentation generating positive pairs cheaply; when you want a strong "spread everything apart" pressure.
 
@@ -236,7 +238,7 @@ These use *all* pairs in the batch — no explicit mining needed. Cheaper in cod
 
 **Theory.** Supervised Contrastive Loss (Khosla et al., NeurIPS 2020. ArXiv <https://arxiv.org/abs/2004.11362>). Generalises NTXent to multiple positives per anchor. The source paper reports more stable training than triplet loss on its own benchmarks; that comparison is not reproduced by this project for wake-word data.
 
-**Config:** `{"name": "supcon", "weight": 0.5, "temperature": 0.07}`
+**Config:** `{"name": "supcon", "weight": 0.5, "temperature": 0.07}`. 0.07 is a project default. The paper uses `τ = 0.1`.
 
 **When to use:** Default "good metric loss" — pair with BCE and you have a strong baseline. Works at any batch size ≥ 4 with both classes present.
 
@@ -250,7 +252,7 @@ These use *all* pairs in the batch — no explicit mining needed. Cheaper in cod
 
 **Theory.** Multi-Similarity Loss (Wang et al., CVPR 2019, "Multi-Similarity Loss with General Pair Weighting"). For each wake anchor, pairs are mined with margin `ε`, then `1/α · log(1 + Σ_P exp(−α(S − λ))) + 1/β · log(1 + Σ_N exp(β(S − λ)))`. `α` controls positive-pair pulling strength, `β` negative-pair pushing strength, and `λ` (`base`) is the similarity threshold. The `1 +` makes each term a soft hinge that goes to zero once pairs sit on the right side of `λ`.
 
-**Config:** `{"name": "multi_similarity", "weight": 0.5, "alpha": 2.0, "beta": 50.0, "base": 0.5, "epsilon": 0.1}`
+**Config:** `{"name": "multi_similarity", "weight": 0.5, "alpha": 2.0, "beta": 50.0, "base": 0.5, "epsilon": 0.1}`. `base = 0.5` is a project default. The paper uses `λ = 1`.
 
 **When to use:** When you want strong metric-learning behaviour without tuning triplet mining; when batches are 32+ and contain many pair candidates.
 
@@ -284,7 +286,7 @@ These keep *learnable parameters* (class centers or proxies) updated during trai
 
 **Status:** `wakeforge`'s own implementation of the published loss, applied to binary KWS; the paper's face-verification results are not reproduced here.
 
-**Config:** `{"name": "arcface", "weight": 0.5, "embed_dim": 128, "margin": 0.5, "scale": 30.0}`
+**Config:** `{"name": "arcface", "weight": 0.5, "embed_dim": 128, "margin": 0.5, "scale": 30.0}`. `scale = 30` is a project default. The paper uses `s = 64`.
 
 **When to use:** When you want maximum inter-class separation (verification-style tasks); when you plan to threshold cosine similarity at inference for a yes/no decision.
 
@@ -355,7 +357,7 @@ These keep *learnable parameters* (class centers or proxies) updated during trai
  "label_smoothing": 0.1}
 ```
 
-**When to use:** When you need well-calibrated confidence scores and rejection of non-wake-word audio (e.g. far-field deployments hearing arbitrary noise). An alternative to BCE worth comparing against on your own data — not verified to be better by this project.
+**When to use:** As an alternative to BCE to compare on your own data, when rejection of non-wake-word audio matters (e.g. far-field deployments with arbitrary noise). This project does not measure its calibration or its rejection.
 
 **When NOT to use:** When `emb_dims` doesn't match the model's embedding size — fails at first forward pass. When the model has no `embed()` method.
 
@@ -384,7 +386,7 @@ These keep *learnable parameters* (class centers or proxies) updated during trai
 | BCE | `alpha` | Standard binary cross-entropy | — |
 | Proto-softmax | `beta` | Classify against EMA wake prototype + NWW mean prototype | Snell et al. 2017 |
 | Center loss | `delta` | Pull wake embeddings toward the wake prototype | Wen et al. 2016 |
-| Hard-neg diversity | `gamma` | Spread confusable negatives apart (hinge form) | Boudiaf et al. 2020 |
+| Hard-neg diversity | `gamma` | Spread confusable negatives apart (hinge form) | Related to Zhang et al. 2017 (spread-out) |
 | Proto-ranked consistency | `eta` | Augmented view must classify correctly against shared prototypes | BYOL / MeanTeacher / SupCon |
 
 **Full config:**
@@ -455,4 +457,4 @@ Starting points based on each loss's design intent above, not a benchmarked rank
 | Noisy labels | LabelSmoothing (1.0) + MultiSimilarity (0.3) | Tolerates label noise |
 | Maximum accuracy | BCE (0.5) + ArcFace (0.3) + SupCon (0.2) | Heavy but effective |
 | Large NWW pool + infinite training | RPPL (1.0) | Best when mining loop provides hard negatives every epoch |
-| MCU / genetic architecture search | SizeAware (1.0, λ=0.001) | Biases search toward smaller models |
+| MCU / genetic architecture search | SizeAware (1.0, `param_budget` 1024) | Sparse weights, and a higher loss for an over-budget model |
