@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.23.4a1](https://github.com/TigreGotico/wakeforge/tree/0.23.4a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.3a3...0.23.4a1)
+
+**Merged pull requests:**
+
+- chore: TFLite Micro export and test firmware of the streamed trunk for the ESP32-S3 [\#104](https://github.com/TigreGotico/wakeforge/pull/104) ([JarbasAl](https://github.com/JarbasAl))
+- fix\(datagen\): read only permissively licensed datasets [\#35](https://github.com/TigreGotico/wakeforge/pull/35) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.23.3a3](https://github.com/TigreGotico/wakeforge/tree/0.23.3a3) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/wakeforge/compare/0.23.3a2...0.23.3a3)
@@ -516,7 +525,6 @@
 
 - feat: add OCSVMHead — two-stage FFN backbone + One-Class SVM classifier [\#9](https://github.com/TigreGotico/wakeforge/pull/9) ([JarbasAl](https://github.com/JarbasAl))
 - Update actions/setup-python action to v6 [\#4](https://github.com/TigreGotico/wakeforge/pull/4) ([renovate[bot]](https://github.com/apps/renovate))
-- Update actions/checkout action to v6 [\#3](https://github.com/TigreGotico/wakeforge/pull/3) ([renovate[bot]](https://github.com/apps/renovate))
 
 ## [0.3.0a1](https://github.com/TigreGotico/wakeforge/tree/0.3.0a1) (2026-05-13)
 
