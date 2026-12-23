@@ -1,7 +1,7 @@
 """
 Full multi-architecture training run for "hey mycroft".
 
-Trains 6 safe CPU architectures sequentially with full augmentation:
+Trains 6 safe CPU architectures sequentially:
   micro          MFCC-40  + FFN       ~50K params
   delta_micro    ΔMFCC-13 + FFN       ~55K params
   small          MFCC-40  + GRU       ~200K params
@@ -11,8 +11,9 @@ Trains 6 safe CPU architectures sequentially with full augmentation:
 
 Steps:
   1. Reuse the existing dataset (already downloaded)
-  2. Download augmentation data once (bg_noise, music, RIR) if not cached
-  3. Train each arch for 50 epochs with augmentation
+  2. Find your augmentation audio in the dataset's augmentation/ folders. No default
+     source exists, so nothing is downloaded
+  3. Train each arch for 50 epochs, augmented with the folders that hold audio
   4. Export featurizer + head ONNX for each
   5. Print comparison table
 
@@ -70,29 +71,7 @@ TEST_CSV     = DATASET_DIR / "test"  / "metadata.csv"
 if not TRAIN_CSV.exists():
     sys.exit(f"Dataset not found at {TRAIN_CSV}. Run train_hey_mycroft.py first.")
 
-# ── Step 1: download augmentation data (once) ─────────────────────────────
-from ww_trainer.datagen import download_hf_audio_dataset, NEGATIVE_DATASETS
-
-def _download_aug_split(ds_ids, root):
-    for ds_id in ds_ids:
-        name = ds_id.split("/")[-1]
-        download_hf_audio_dataset(ds_id, root / name, sr=16000)
-
-already_have_bg    = any(BG_DIR.rglob("*.wav"))
-already_have_music = any(MUSIC_DIR.rglob("*.wav"))
-already_have_rir   = any(RIR_DIR.rglob("*.wav"))
-
-if not (already_have_bg and already_have_music and already_have_rir):
-    logger.info("Downloading augmentation datasets …")
-    if not already_have_bg:
-        _download_aug_split(NEGATIVE_DATASETS["bg_noise"], BG_DIR)
-    if not already_have_music:
-        _download_aug_split(NEGATIVE_DATASETS["music"], MUSIC_DIR)
-    if not already_have_rir:
-        _download_aug_split(NEGATIVE_DATASETS["rir"], RIR_DIR)
-else:
-    logger.info("Augmentation data already present — skipping download")
-
+# ── Step 1: find augmentation audio ──────────────────────────────────────
 bg_wav_count    = len(list(BG_DIR.rglob("*.wav")))
 music_wav_count = len(list(MUSIC_DIR.rglob("*.wav")))
 rir_wav_count   = len(list(RIR_DIR.rglob("*.wav")))

@@ -1,8 +1,8 @@
 """Synthetic data pipeline for wake-word training.
 
 Single-command UX: provide a wake word string, get a complete dataset
-ready for ``ww_trainer-train`` — including properly organised augmentation
-data for train-time use.
+ready for ``ww_trainer-train``. No augmentation data (background noise, music,
+room impulse responses) has a default source.
 
 Entry point: ``ww_trainer-datagen`` (see :func:`cli_main`).
 """
@@ -49,33 +49,43 @@ KNOWN_POSITIVE_DATASETS: Dict[str, str] = {
     "home_assistant": "TigreGotico/synthetic-wakeword-home_assistant",
 }
 
+# Every dataset the pipeline reads, with the licence its Hugging Face card
+# states. Only permissive licences (CC0, CC BY, Apache, MIT) may enter a
+# training set that becomes a published model; a dataset whose card states no
+# licence, or a NC / ND one, is not listed here and must not be added below.
+DATASET_LICENSES: Dict[str, str] = {
+    "agkphysics/AudioSet": "cc-by-4.0",
+    "TigreGotico/not-wake-words-speech-en": "cc-by-4.0",
+    "TigreGotico/synthetic-wakeword-alexa": "cc-by-4.0",
+    "TigreGotico/synthetic-wakeword-hey_mycroft": "cc-by-4.0",
+    "TigreGotico/synthetic-wakeword-hey_siri": "cc-by-4.0",
+    "TigreGotico/synthetic-wakeword-wake_up": "cc-by-4.0",
+    "TigreGotico/synthetic-wakeword-hey_computer": "cc-by-4.0",
+    "TigreGotico/synthetic-wakeword-voice_assistant": "cc-by-4.0",
+    "TigreGotico/synthetic-wakeword-home_assistant": "cc-by-4.0",
+}
+
+PERMISSIVE_LICENSES = {"cc0-1.0", "cc-by-4.0", "cc-by-3.0", "apache-2.0", "mit", "bsd-3-clause"}
+
 #: A source is ``repo`` or ``repo:config``. A negative repo that declares several Parquet configs must name
 #: one, because configs can overlap: AudioSet's ``full`` holds ``balanced`` and ``unbalanced``, so reading
 #: every config writes a clip twice. ``balanced`` (about 22,000 clips) covers the 5,000-clip cap.
 NEGATIVE_DATASETS: Dict[str, List[str]] = {
-    # Non-speech environmental sounds (label=0)
+    # Non-speech general audio (label=0)
     "general": [
-        "TigreGotico/ESC-50",
-        "TigreGotico/NAR",
         "agkphysics/AudioSet:balanced",  # large general audio; capped by max_negative
     ],
     # Human speech that is NOT the wake word — critical for preventing
     # models from learning "speech vs silence" instead of the specific phrase.
-    # These are downloaded alongside "general" negatives and mixed in.
     "speech": [
-        "TigreGotico/not-wake-words-speech-en",        # primary: curated NWW speech
+        "TigreGotico/not-wake-words-speech-en",        # curated NWW speech
     ],
-    "bg_noise": [
-        "TigreGotico/ambient_noises",
-        "TigreGotico/building_106_kitchen_3secs",
-        "TigreGotico/public_domain_sounds_3secs",
-    ],
-    "music": [
-        "TigreGotico/FMA_3secs",
-    ],
-    "rir": [
-        "davidscripka/MIT_environmental_impulse_responses",
-    ],
+    # Augmentation sources (background noise, music, room impulse responses)
+    # are empty until a permissively licensed source is listed in
+    # DATASET_LICENSES; pass the folders explicitly to use your own.
+    "bg_noise": [],
+    "music": [],
+    "rir": [],
 }
 
 AUDIO_EXTS = {".wav", ".flac", ".mp3", ".m4a", ".ogg"}
@@ -1291,6 +1301,12 @@ def run_datagen_pipeline(config: DatagenConfig) -> DatagenResult:
 
     # Augmentation resources (NOT in CSV)
     if config.download_augmentation:
+        if not any(NEGATIVE_DATASETS[c] for c in ("bg_noise", "music", "rir")):
+            logger.warning(
+                "No augmentation source exists: no background noise, music or room impulse "
+                "response is downloaded. To augment with your own audio, train with "
+                "ww_trainer-train --bg-noise-folder, --music-folder and --rir-folder."
+            )
         for source in NEGATIVE_DATASETS["bg_noise"]:
             ds_id, ds_config = split_source(source)
             ds_name = ds_id.split("/")[-1]
@@ -1633,7 +1649,7 @@ def cli_main() -> None:
     parser.add_argument(
         "--no-augmentation-data",
         action="store_true",
-        help="Skip downloading bg_noise/music/rir",
+        help="Skip the bg_noise/music/rir stage. No default source exists, so none is downloaded",
     )
     parser.add_argument(
         "--pre-augment",

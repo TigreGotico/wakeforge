@@ -52,7 +52,7 @@ pip install "wakeforge[datagen,torchcodec]"
 jupyter notebook notebooks/kaggle_quickstart.ipynb
 ```
 
-Use `TIER=micro`, `N_POSITIVE=100`, `DOWNLOAD_AUGMENT=false` — expect 30–60 min.
+Use `TIER=micro`, `N_POSITIVE=100` — expect 30–60 min.
 
 ---
 
@@ -72,7 +72,7 @@ All other variables have safe defaults.
 | `N_POSITIVE` | `500` | TTS utterances synthesised |
 | `LANG` | `en` | BCP-47 language code |
 | `ADVERSARIAL` | `true` | Hard-negative confusable phrases |
-| `DOWNLOAD_AUGMENT` | `true` | Download background noise / reverb |
+| `DOWNLOAD_AUGMENT` | `true` | Download augmentation sources; none exists by default |
 | `REUSE_DATASET` | `true` | Skip datagen if dataset exists |
 
 ### Cell 3 — Install
@@ -88,21 +88,21 @@ Installs `wakeforge[datagen,torchcodec]`.  Takes 3–5 min on Kaggle.
 ### Cell 5 — Generate dataset
 
 Synthesises positive utterances via edge-tts, downloads negative speech from
-HuggingFace public datasets, and optionally downloads background noise / music /
-room impulse responses for augmentation.
+HuggingFace public datasets. No background noise, music or room impulse response
+has a default source, so none is downloaded.
 
 Expected time: **15–20 min** on Kaggle.  
 `REUSE_DATASET=true` (default): completes instantly on subsequent runs.
 
 Troubleshooting:
 - *`datasets` not found* → re-run Cell 3.
-- *Not enough disk space* → set `DOWNLOAD_AUGMENT=false`.
+- *Not enough disk space* → lower `N_POSITIVE`.
 - *VAD fails* → `!pip install -q "git+https://github.com/TigreGotico/vadonnx.git"` then re-run.
 
 ### Cell 6 — Train
 
-Calls `train_from_wakeword()`.  The augmentation assets from Cell 5 are picked up
-automatically.  Best checkpoint and both ONNX files are saved to
+Calls `train_from_wakeword()`.  No augmentation audio is downloaded; to add your own,
+pass `bg_noise_folder`, `music_folder` or `rir_folder` to that call.  Best checkpoint and both ONNX files are saved to
 `OUTPUT_DIR/model/`.
 
 Expected time: **5–15 min** on Kaggle GPU T4 (50 epochs, `small` tier).

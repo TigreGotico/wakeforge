@@ -1,21 +1,19 @@
 # Quickstart — Single String to Trained ONNX Model
 
 > **Before you start — resource budget.** The default run downloads
-> several HF datasets (≈ 2.9 GB upstream) plus another ~5 GB if you opt
-> into voice cloning. Plan for **≈ 6–8 GB free disk and 5 GB download**
-> on the default preset, **~30–60 min on CPU** (or ~10–15 min on a
-> mid-range GPU). Smoke runs with `--no-augmentation-data --n-positive
-> 200` need ≈ 1.5 GB of disk. With a novel phrase they take about **70 min
-> on an 8-core CPU**, almost all of it in datagen rather than training: one
-> HTTP round trip per downloaded file (ESC-50 ≈ 2 000, NAR ≈ 850,
-> `not-wake-words-speech-en` up to 10 000), AudioSet streamed as parquet
-> and capped at 5 000 rows, and about 11 min of sequential edge-tts
-> synthesis. Each negative source is capped at `--n-positive` clips by
-> default (`--max-negative`; `0` takes every clip), so the file counts
-> above apply only to a larger cap or `--max-negative 0`. Synthesis needs internet access, because
-> edge-tts calls an online service. A phrase with a prebuilt positives
-> dataset (such as `"hey mycroft"`) skips the synthesis. Full per-dataset
-> breakdown: [`requirements.md`](requirements.md).
+> negative audio from Hugging Face, plus voice conversion weights if you opt
+> into voice cloning. Plan for **≈ 3 GB free disk and 2.5 GB download**
+> (estimates) on the default preset, **~30–60 min on CPU** (or ~10–15 min on a
+> mid-range GPU). Smoke runs with `--n-positive 200` need ≈ 1.5 GB of disk.
+> With a novel phrase they take up to about **70 min on an 8-core CPU**,
+> almost all of it in datagen rather than training: the negative downloads
+> (AudioSet is streamed as parquet and capped at 5 000 rows) and about 11 min
+> of sequential edge-tts synthesis. Each negative source is capped at
+> `--n-positive` clips by default (`--max-negative`; `0` takes every clip).
+> Synthesis needs internet access, because edge-tts calls an online service.
+> A phrase with a prebuilt positives dataset (such as `"hey mycroft"`) skips
+> the synthesis. No background noise, music or room impulse response is
+> downloaded. Full per-dataset breakdown: [`requirements.md`](requirements.md).
 
 Goal: go from typing a phrase like `"hey toaster"` to a deployable ONNX model in **one command**, on a laptop. Training a micro-tier model takes minutes; the wall-clock time of a first run is set by the dataset downloads and the TTS synthesis described above.
 
@@ -23,9 +21,8 @@ How it works under the hood — `train_from_wakeword` — `ww_trainer/quickstart
 
 1. **Synthesise positives** — TTS produces 1000 utterances of the phrase in varied voices/speeds/pitches.
 2. **Mine negatives** — short common-speech clips that do *not* contain the phrase, optionally adversarial graphemes ("hay janice", "hey jarvi…").
-3. **Optionally download augmentation** — background noise, music, and Room Impulse Responses to simulate distance and reverberation.
-4. **Train** a chosen hardware tier (defaults to `small` — MFCC + GRU, ~50 K params).
-5. **Export two ONNX files** — featurizer + head — for PyTorch-free runtime.
+3. **Train** a chosen hardware tier (defaults to `small` — MFCC + GRU, ~50 K params).
+4. **Export two ONNX files** — featurizer + head — for PyTorch-free runtime.
 
 ### When to use the quickstart vs. the full pipeline
 
@@ -63,8 +60,11 @@ ww_trainer-quickstart \
 ```
 
 `--tier small`, `--epochs 50` and `--n-positive 1000` repeat the defaults and
-can be dropped. `--no-augmentation-data` skips the background-noise, music
-and RIR downloads; the negative datasets are still downloaded.
+can be dropped. No background noise, music or room impulse response has a
+default source, so nothing is downloaded for augmentation.
+`--no-augmentation-data` states that choice and silences the warning about it.
+`ww_trainer-quickstart` has no folder options for your own audio: see
+[`requirements.md`](requirements.md#datasets-downloaded).
 
 On completion:
 ```
@@ -91,7 +91,7 @@ All options:
 | `--lang` | `en` | BCP-47 language for TTS (e.g. `en-us`, `nl-nl`, `pt-br` — pass a region for best voice selection) |
 | `--adversarial/--no-adversarial` | on | Grapheme hard-negatives |
 | `--vc-refs` | unset | Dir of reference WAVs for voice conversion (needs the `[vc]` extra) |
-| `--augmentation-data/--no-augmentation-data` | on | Download bg_noise/music/RIR |
+| `--augmentation-data/--no-augmentation-data` | on | Download augmentation datasets (none has a default source) |
 | `--reuse-dataset` | off | Skip datagen if dataset exists |
 | `--device` | `auto` | `auto`, `cpu`, or `cuda` |
 | `--export-onnx/--no-export-onnx` | on | Export ONNX after training |
@@ -152,7 +152,7 @@ wrong score. Pass 16 kHz mono, for example after
     test/metadata.csv
     <slug>/positives/
     <slug>/negatives/
-    augmentation/bg_noise/   # if download_augmentation=True
+    augmentation/bg_noise/   # only if an augmentation source is added
     augmentation/music/
     augmentation/rir/
   model/

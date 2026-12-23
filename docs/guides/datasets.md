@@ -274,6 +274,7 @@ validation sets (`cli.py:280`–`286`).
 
 ## 4. Augmentation Data
 
+The datagen pipeline downloads no augmentation data: supply your own audio.
 All augmentation folders are optional.  When a folder is omitted or empty the corresponding
 augmentation type is silently skipped (`dataset.py:136-140`).
 
@@ -304,7 +305,6 @@ clips (5–30 s) give better voice conversion quality.
 | Type | Source | Notes |
 |---|---|---|
 | Background noise | [MUSAN](https://www.openslr.org/17/) | noise/ subdirectory |
-| Background noise | [ESC-50](https://github.com/karolpiczak/ESC-50) | 2 000 environmental clips |
 | Background speech | [MUSAN](https://www.openslr.org/17/) | speech/ subdirectory |
 | Music | [MUSAN](https://www.openslr.org/17/) | music/ subdirectory |
 | Music | [FMA](https://github.com/mdeff/fma) | Free Music Archive |
@@ -312,7 +312,6 @@ clips (5–30 s) give better voice conversion quality.
 | RIRs | [OpenSLR RIR + Noise](https://www.openslr.org/28/) | Simulated + real |
 | VC reference voices | [LibriSpeech](https://www.openslr.org/12) | `dev-clean` or `test-clean` splits |
 | VC reference voices | [MLCommons Multilingual Spoken Words](https://mlcommons.org/datasets/multilingual-spoken-words/) | Near-infinite speaker variety |
-| HuggingFace datasets (used by `ww_dataset_generator_ovos_vc.ipynb`) | `TigreGotico/public_domain_sounds_3secs`, `TigreGotico/ESC-50` | Pre-cut 3 s clips |
 
 ---
 

@@ -4,14 +4,16 @@ What `ww_trainer-quickstart` will actually cost you before you run it.
 
 ## TL;DR — pick a preset
 
+The disk and download sizes on this page are estimates, not measurements.
+
 | Preset | Flags | Disk (HF cache + outputs) | Network, first run | Peak RAM | Time, CPU | Time, GPU |
 |---|---|---|---|---|---|---|
-| **Smoke** | `--no-augmentation-data --n-positive 200 --epochs 10 --tier micro` | ~1.5 GB | ~1.3 GB | ~4.5 GB | ~70 min, measured with a novel phrase on 8 cores (download- and synthesis-bound) | download- and synthesis-bound, as on CPU |
+| **Smoke** | `--no-augmentation-data --n-positive 200 --epochs 10 --tier micro` | ~1.5 GB | ~1.3 GB | ~4.5 GB | up to ~70 min with a novel phrase on 8 cores (download- and synthesis-bound) | download- and synthesis-bound, as on CPU |
 | **Known phrase** | `--wake-word "hey mycroft"` (any phrase in [§ Pre-built positives](#pre-built-positives-skip-the-synth-step)) | ~3 GB | ~2.5 GB | ~2 GB | ~10 min | ~3 min |
-| **Default** | (no flags, novel phrase) | ~6–8 GB | ~5 GB | ~3 GB | ~30–60 min | ~10–15 min |
+| **Default** | (no flags, novel phrase) | ~3 GB | ~2.5 GB | ~3 GB | ~30–60 min | ~10–15 min |
 | **Default + VC** | `--vc-refs <dir>` | + engine ONNX | + engine ONNX (voiceclonnx, downloaded on first use) | ~5 GB | + ~15 min | + ~5 min |
-| **Production** | `--n-positive 5000 --epochs 100 --tier large` | ~15–20 GB | ~7 GB | ~8 GB | not recommended | ~1–2 h |
-| **Kitchen sink** | every dataset + VC engine weights + all SSL featurizers — see [§ All-in](#all-in-budget) | ~30–35 GB | ~25 GB | ~8 GB | — | — |
+| **Production** | `--n-positive 5000 --epochs 100 --tier large` | ~11–16 GB | ~4.5 GB | ~8 GB | not recommended | ~1–2 h |
+| **Kitchen sink** | every dataset + VC engine weights + all SSL featurizers — see [§ All-in](#all-in-budget) | ~27–32 GB | ~22 GB | ~8 GB | — | — |
 
 HF caches the raw dataset under `~/.cache/huggingface/` and wakeforge
 re-writes each used sample as a 16 kHz mono WAV into
@@ -26,25 +28,25 @@ The default cap is `--max-negative`, which defaults to `--n-positive` clips per 
 loaded non-streaming). "Local output" is what wakeforge writes under
 `<output-dir>/dataset/` after sampling and resampling to 16 kHz WAV.
 
-| Dataset | Role | Default cap | Upstream | Local output |
-|---|---|---|---|---|
-| [`TigreGotico/ESC-50`](https://huggingface.co/datasets/TigreGotico/ESC-50) | General negatives (env. sounds) | `--n-positive` (~2 000 clips upstream) | 883 MB | ~32 MB at 200 |
-| [`TigreGotico/NAR`](https://huggingface.co/datasets/TigreGotico/NAR) | General negatives | `--n-positive` | 45 MB | ~4 MB at 200 |
-| [`agkphysics/AudioSet`](https://huggingface.co/datasets/agkphysics/AudioSet) | General negatives | `--n-positive` (at most 5 000) | 2.4 TB total — streamed, only the capped samples are kept | ~62 MB at 200 |
-| [`TigreGotico/not-wake-words-speech-en`](https://huggingface.co/datasets/TigreGotico/not-wake-words-speech-en) | Speech negatives (primary), also a voice-donor pool for VC | `--n-positive` | 320 MB | ~7 MB at 200 |
-| [`TigreGotico/ambient_noises`](https://huggingface.co/datasets/TigreGotico/ambient_noises) | `bg_noise/` augmentation | none | 297 MB | ~250 MB |
-| [`TigreGotico/building_106_kitchen_3secs`](https://huggingface.co/datasets/TigreGotico/building_106_kitchen_3secs) | `bg_noise/` augmentation | none | 432 MB | ~400 MB |
-| [`TigreGotico/public_domain_sounds_3secs`](https://huggingface.co/datasets/TigreGotico/public_domain_sounds_3secs) | `bg_noise/` augmentation | none | 902 MB | ~850 MB |
-| [`TigreGotico/FMA_3secs`](https://huggingface.co/datasets/TigreGotico/FMA_3secs) | `music/` augmentation | none | 5 MB | ~5 MB |
-| [`davidscripka/MIT_environmental_impulse_responses`](https://huggingface.co/datasets/davidscripka/MIT_environmental_impulse_responses) | `rir/` augmentation | none | 8 MB | ~8 MB |
+| Dataset | Role | Licence | Default cap | Upstream | Local output |
+|---|---|---|---|---|---|
+| [`agkphysics/AudioSet`](https://huggingface.co/datasets/agkphysics/AudioSet) | General negatives | CC BY 4.0 | `--n-positive` (at most 5 000) | 2.4 TB total — streamed, only the capped samples are kept | ~62 MB at 200 |
+| [`TigreGotico/not-wake-words-speech-en`](https://huggingface.co/datasets/TigreGotico/not-wake-words-speech-en) | Speech negatives (primary), also a voice-donor pool for VC | CC BY 4.0 | `--n-positive` | 320 MB | ~7 MB at 200 |
+| [`TigreGotico/synthetic-wakeword-<phrase>`](https://huggingface.co/collections/TigreGotico/wakeword-datasets) | Positives for a known phrase | CC BY 4.0 | `--n-positive` | ~90 MB per phrase | ~90 MB |
+
+Only datasets whose Hugging Face card states a permissive licence are read.
+The table `DATASET_LICENSES` in `ww_trainer/datagen.py` is the record, and a
+test refuses any dataset missing from it. Background noise, music and room
+impulse response augmentation have no default source, so none is downloaded.
+`ww_trainer-quickstart` has no folder options. To augment with your own audio,
+pass `--bg-noise-folder`, `--music-folder` and `--rir-folder` to
+`ww_trainer-train`, or pass `bg_noise_folder`, `music_folder` and `rir_folder`
+to `train_from_wakeword` in Python.
 
 Sum of upstream sizes, default preset (excluding AudioSet which is
-streamed): ~2.9 GB. Add locally written outputs (~2 GB) plus HF cache
-Parquet/Arrow intermediates (~30–50 % overhead) → ~6–8 GB for the
-default run.
-
-Pass `--no-augmentation-data` to skip the bottom five rows — saves
-~1.6 GB upstream + ~1.5 GB local.
+streamed): ~0.4 GB. Add locally written outputs (~1 GB) plus HF cache
+Parquet/Arrow intermediates (~30–50 % overhead) → about 2 GB. Allow ~3 GB for the
+default run, to cover the ~2.5 GB download.
 
 ### If you already cached the full AudioSet by mistake
 
@@ -182,14 +184,14 @@ engine weights cached and one cached SSL featurizer per tier:
 
 | Category | Subtotal |
 |---|---|
-| Negative + augmentation HF datasets (table above, AudioSet capped) | ~3.4 GB |
+| Negative HF datasets (table above, AudioSet capped) | ~0.4 GB |
 | All pre-built positive wake-word datasets + OpenVoiceOS megapack | ~2.9 GB |
 | Pre-exported ONNX feature extractors (full collection) | ~155 MB |
 | voiceclonnx VC engine weights (`[vc]`, per-engine ONNX from HF, downloaded on first use) | varies by engine |
 | Auto-downloaded HuggingFace SSL weights for SSL tier training (HuBERT-base + Wav2Vec2-base + Wav2Vec2-BERT) | ~3 GB |
 | Local outputs (one training run, default tier) | ~2 GB |
 | HF cache Parquet/Arrow overhead | ~2 GB |
-| **Total** | **~30–35 GB** |
+| **Total** | **~27–32 GB** |
 
 Per-tier SSL featurizer weights are downloaded lazily by `transformers`
 on first use of a tier — only the tiers you actually train pay this
@@ -212,8 +214,7 @@ In order of impact:
 
 1. Use a phrase from the pre-built collection above — drops TTS and
    reduces the positive footprint to a known number.
-2. `--no-augmentation-data` — drops bg_noise/music/RIR.
-3. `--reuse-dataset` — skip datagen on subsequent runs.
-4. `--n-positive 200` — fewer TTS calls. `--max-negative 200` — fewer mined negatives.
-5. `--tier esp32_nano` / `micro` — smallest models, no SSL featurizer.
-6. Skip `--vc-refs` — no VC engine download.
+2. `--reuse-dataset` — skip datagen on subsequent runs.
+3. `--n-positive 200` — fewer TTS calls. `--max-negative 200` — fewer mined negatives.
+4. `--tier esp32_nano` / `micro` — smallest models, no SSL featurizer.
+5. Skip `--vc-refs` — no VC engine download.
